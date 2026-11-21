@@ -1,762 +1,142 @@
-<!doctype html><html lang="en"><head><link rel="icon" href="./art/valley/icon-192.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./art/valley/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Piano"><meta name="theme-color" content="#e6f4ff"><link rel="preload" as="image" href="./art/valley/bg_shared_layer0.webp"><link rel="preload" as="image" href="./art/valley/bg_map_layer1.webp"><link rel="preload" as="image" href="./art/valley/bg_map_layer2.webp"><link rel="preload" as="image" href="./art/valley/cake.webp"><link rel="preload" as="image" href="./art/valley/characters_family_child1_card.webp"><link rel="preload" as="image" href="./art/valley/family_adult1_idle.webp"><link rel="preload" as="image" href="./art/valley/family_adult2_idle.webp"><link rel="preload" as="image" href="./art/valley/family_grandpa_idle.webp"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta charset="utf-8"><title>Birthday Piano</title><style>
-/* Birthday Piano: one layout system (redesign item 3, Nov 16 2026). Replaces about 40 stacked patch layers.
-   The screen is two bands: the party (who it is for, the cake) on top, the keys below. Three size classes:
-   phone landscape (height up to 500px), tablet landscape, portrait. Sizes come from the custom properties below.
-   Child surfaces are image art (Balk's Chrome force-darkens CSS colour fills); CSS supplies geometry and motion only. */
-:root{color-scheme:only light;--band:38vh;--edge:8px;--btn:64px}
-/* Derived sizes live on body so they follow body.cake-stage's bigger band. */
-body{--cake-h:calc(var(--band) * .82);--cake-w:calc(var(--cake-h) * 1.5);--guest-h:calc(var(--band) - 14px)}
-@media (orientation:landscape) and (min-height:501px){:root{--band:36vh;--edge:12px}body{--cake-h:calc(var(--band) * .78)}}
-@media (orientation:portrait){:root{--band:34vh}body{--cake-h:min(calc(var(--band) * .6),calc(52vw / 1.5));--guest-h:calc(var(--band) * .62)}}
-/* The ending: the party band grows, the keys shrink a little and stay fully visible and playable. */
-body.cake-stage{--band:50vh;--cake-h:calc(var(--band) - 22px)}
-@media (orientation:landscape) and (min-height:501px){body.cake-stage{--band:44vh;--cake-h:calc(var(--band) - 34px)}}
-@media (orientation:portrait){body.cake-stage{--band:40vh;--cake-h:min(calc(var(--band) * .66),calc(64vw / 1.5))}}
-
-html,body{margin:0;height:100%;overflow:hidden;background:#e6f4ff;color:#4a3b34;font:18px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-[hidden]{display:none!important}
-img{user-select:none;-webkit-user-drag:none}
-button{font:inherit;color:inherit;cursor:pointer}
-main{position:fixed;inset:0;margin:0;padding:0}
-.valley-backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.valley-backdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* Text the child never needs stays in the page for screen readers only. */
-.scroll-controls{display:none!important}
-.topbar h1,.topbar span,.topbar svg,#key-cue,#lyrics,.status,#who,label[for="who"]{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#friend{display:none}  /* Pip lives on the first key; the sky Pip had no job. */
-
-/* ---- Corners: Home top-left; sound and the quiet gear top-right; free play and songbook beside them. ---- */
-.topbar{position:fixed;z-index:56;inset:var(--edge) var(--edge) auto;height:var(--btn);pointer-events:none}
-.topbar>*{pointer-events:auto}
-.topbar a,.topbar button,#child-free,#child-book{position:absolute;top:0;box-sizing:border-box;width:var(--btn);height:var(--btn);padding:0;border:0;border-radius:50%;background:transparent center/contain no-repeat;box-shadow:none}
-.topbar a{left:0;background-image:url('./art/valley/ui_home.webp')}
-.topbar #mute{right:0;background-image:url('./art/valley/ui_sound_on.webp')}
-.topbar #mute[aria-pressed="true"]{background-image:url('./art/valley/ui_sound_off.webp')}
-.topbar #stages{right:calc(var(--btn) + 6px);top:8px;width:48px;height:48px;background-image:url('./art/pastels/parent-badge.png');opacity:.6}
-.topbar #help{display:none}
-/* Fullscreen (Balk, Nov 20): beside the gear, one tap, image art like the other corner buttons. Hidden where the browser
-   can't do fullscreen (iPhone Safari) or the game already runs as an installed app. */
-.topbar #fullscreen{right:calc(var(--btn) + 60px);top:8px;width:48px;height:48px;background-image:url('./art/valley/ui_fullscreen.webp');opacity:.8}
-.topbar #fullscreen[aria-pressed="true"]{background-image:url('./art/valley/ui_fullscreen_exit.webp')}
-#child-free,#child-book{position:fixed;z-index:42;top:var(--edge);color:transparent;font-size:0;background-image:url('./art/valley/piano-controls.webp');background-size:300% 100%;border-radius:14px}
-#child-free{right:calc(var(--edge) + var(--btn) + 114px);background-position:left center}
-/* Batch B row 16: in free play the button becomes the song's own picture (cake or star) on a card, nudging now and then, so
-   she can see the way back; the cake, candles, jar and stars step away so the keys are just for playing. */
-body.free-play #child-free{background:url('./art/valley/cake.webp') center/84% no-repeat,url('./art/pastels/card-face.png') center/100% 100% no-repeat;animation:backNudge 6s ease-in-out 2s infinite}
-body.free-play.twinkle #child-free{background:url('./art/valley/star_hero.webp') center/80% no-repeat,url('./art/pastels/card-face.png') center/100% 100% no-repeat}
-body.free-play #cake,body.free-play #firefly-jar,body.free-play #star-row,body.free-play #candle-paw{visibility:hidden}
-@keyframes backNudge{0%,84%,100%{transform:none}88%{transform:rotate(-8deg) scale(1.06)}92%{transform:rotate(7deg) scale(1.06)}96%{transform:rotate(-3deg)}}
-@media(prefers-reduced-motion:reduce){body.free-play #child-free{animation:none}}
-#child-book{right:calc(var(--edge) + var(--btn) * 2 + 120px);background-position:right center}
-#child-voice{display:none!important}
-#tone-choices{position:fixed;z-index:42;top:calc(var(--edge) + var(--btn) + 8px);right:var(--edge);display:flex;gap:6px}
-#tone-choices button{width:var(--btn);height:var(--btn);padding:0;border:0;border-radius:14px;background:transparent url('./art/valley/tone-choices.webp') left center/300% 100% no-repeat}
-#tone-choices button:nth-child(2){background-position:center}
-#tone-choices button:nth-child(3){background-position:right}
-#tone-choices button[aria-pressed="true"]{outline:3px solid #6b4834;outline-offset:1px}
-#child-shelf{position:fixed;z-index:55;top:calc(var(--edge) + var(--btn) + 6px);right:var(--edge);width:min(440px,94vw);height:96px;box-sizing:border-box;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:4px;background:transparent url('./art/valley/songbook-shelf.webp') center/100% 100% no-repeat}
-#child-shelf button{flex:0 0 64px;width:64px;height:64px;padding:4px;border:0;background:transparent url('./art/pastels/card-face.png') center/100% 100% no-repeat}
-#child-shelf button img{width:100%;height:100%;object-fit:contain}
-.topbar a:focus-visible,.topbar button:focus-visible,.key:focus-visible,#child-free:focus-visible,#child-book:focus-visible{outline:3px solid #785c94}
-/* Hold-to-activate ring for Home and the gear (P09). */
-.topbar a,.topbar #stages{-webkit-touch-callout:none;touch-action:none}
-.topbar a::before,.topbar #stages::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(#ffc93c calc(var(--hold,0) * 360deg),#ffffffb0 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
-.topbar a.holding::before,.topbar #stages.holding::before{opacity:1}
-.topbar #stages.holding{opacity:1}
-.topbar #stages.has-news::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#ffcf4a;border:2px solid #6b4a2b}
-.topbar #mute.sound-fault::after{content:"!";position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#fff1bb;color:#633e27;border:2px solid #633e27;font:bold 17px/22px system-ui;text-align:center}
-
-/* ---- The party band: the birthday person on the left, the cake in the centre, the jar beside it. ---- */
-#birthday-guest{position:fixed;z-index:24;left:calc(var(--edge) + var(--btn) + 10px);top:calc(var(--band) - var(--guest-h) - 6px);height:var(--guest-h);width:calc(var(--guest-h) * .8);pointer-events:none;transform-origin:50% 100%;transition:filter .3s ease-in-out,transform .3s ease-in-out}
-#birthday-guest-art{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 2px #4a3b3440)}
-#birthday-guest .guest-cake{display:none}
-#birthday-guest.guest-dear{filter:drop-shadow(0 0 10px #ffd875) drop-shadow(0 0 3px #ffbf3a);transform:scale(1.08)}
-#birthday-guest.guest-hop{animation:guestHop .32s ease-out 1}
-#birthday-guest.guest-cheer{animation:guestCheer .7s cubic-bezier(.3,.7,.4,1) 1}
-.play-area{position:fixed;inset:0;z-index:20;pointer-events:none}
-.play-area>*{pointer-events:auto}
-#cake{position:fixed;z-index:30;top:calc(var(--band) - var(--cake-h) - 4px);left:calc(50% - var(--cake-w) / 2);width:var(--cake-w);height:var(--cake-h);pointer-events:none}
-#cake .cake-art{position:absolute;inset:auto 0 0 0;width:100%;height:76%;object-fit:contain;object-position:50% 100%;pointer-events:none}
-#candles{position:absolute;z-index:2;left:4%;right:4%;top:0;height:46%;display:flex;justify-content:center;pointer-events:auto}
-#candles button{position:relative;flex:1 1 0;height:100%;min-width:0;padding:0;margin:0;border:0;background:none;overflow:visible}
-/* Nov 20: each button is a wide invisible touch target; the candle inside it (.candle) is placed by layoutCandles() so it
-   stands on the top of the cake picture at every size. */
-#candles button .candle{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#candles button img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-#candles button img.reward-flame{position:absolute;left:50%;top:-59%;width:120%;height:82%;transform:translateX(-50%);transform-origin:50% 85%;animation:rewardFlameSway 1.3s ease-in-out infinite}
-#candles.help{outline:4px solid #e6bd75;border-radius:18px}
-#candle-paw{position:absolute;z-index:5;top:var(--paw-top,46%);width:clamp(40px,8vh,72px);height:clamp(40px,8vh,72px);margin-left:calc(clamp(40px,8vh,72px) / -2);object-fit:contain;pointer-events:none;animation:candleTap 20s ease-in-out infinite}
-.candle-smoke{position:fixed;z-index:47;object-fit:contain;transform-origin:50% 100%;pointer-events:none;opacity:0;animation:smokeRise 1.5s ease-out var(--d,0s) forwards}
-.blow-spark{position:fixed;z-index:47;width:26px;height:26px;margin:-13px 0 0 -13px;background:transparent url('./art/valley/firefly-glow.webp') center/350% 350% no-repeat;pointer-events:none;animation:sparkOut .9s cubic-bezier(.2,.7,.3,1) forwards}
-/* A finger coming near a flame: the flame shivers and leans away from it, before anything goes out. */
-#candles button.near img.reward-flame{animation:flameShiver .16s ease-in-out infinite alternate}
-@keyframes flameShiver{from{transform:translateX(-50%) rotate(calc(var(--away,1) * 12deg)) scale(1,1.06)}to{transform:translateX(-50%) rotate(calc(var(--away,1) * 24deg)) scale(.9,1.14)}}
-@keyframes smokeRise{0%{opacity:0;transform:translate(0,0) scale(.5) rotate(0)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--sx,6px),-70%) scale(1.25) rotate(var(--sr,12deg))}}
-@keyframes sparkOut{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
-#cake.puff::after{content:"";position:absolute;left:38%;top:4%;width:24%;height:22%;border-radius:50%;background:radial-gradient(ellipse,#fffbe8b0,transparent 70%);animation:puffAway 1s ease-out both;pointer-events:none}
-/* The candle row is the only touch target on the cake; at the ending every candle is at least 64x64. */
-body.cake-stage #candles{left:50%;right:auto;width:max(92%,272px);transform:translateX(-50%)}
-body.cake-stage #candles button{min-width:64px;min-height:64px}
-/* Play Again and the next-person picture share the space right of the cake; on small phones they shrink to fit. */
-body{--jar:min(calc(var(--cake-h) * .5),110px);--again:min(calc(var(--cake-h) * .7),150px,calc((50vw - var(--cake-w) / 2 - var(--edge) - 30px) / 1.8))}
-#firefly-jar{position:fixed;z-index:24;top:calc(var(--band) - var(--jar) - 4px);left:calc(50% + var(--cake-w) / 2 + 6px);width:var(--jar);height:var(--jar);pointer-events:none}
-#firefly-jar>img{width:100%;height:100%;object-fit:contain}
-#jar-lights{position:absolute;inset:0}
-.jar-light,.flying-firefly,.party-firefly{position:absolute;width:22px;height:22px;background:transparent url('./art/valley/firefly-glow.webp') center/350% 350% no-repeat;pointer-events:none}
-.jar-light{transform:translate(-50%,-50%)}
-.flying-firefly{position:fixed;z-index:45;animation:fireflyFlight .5s ease-in-out forwards}
-#firefly-jar.jar-full{animation:jarSway 2s ease-in-out 1;filter:drop-shadow(0 0 8px #ffd875)}
-body.party #firefly-jar{visibility:hidden}
-/* Play Again: a big picture beside the cake once the party starts. */
-#child-again{position:fixed;z-index:46;top:calc(var(--band) - var(--again) - 10px);left:calc(50% + var(--cake-w) / 2 + var(--jar) + 14px);width:var(--again);height:var(--again);padding:0;border:0;background:transparent url('./art/valley/play-again.webp') center/contain no-repeat}
-body.party #child-again{left:calc(50% + var(--cake-w) / 2 + 10px);animation:againBreath 2.4s ease-in-out infinite}
-body.choosing #child-again{display:none!important}
-/* During the candle moment only the candles, sound and keys can be touched. */
-body.cake-ready .topbar a,body.cake-ready #stages,body.cake-ready #fullscreen,body.party #fullscreen,body.cake-ready #child-free,body.cake-ready #child-book,body.cake-ready #child-shelf,
-body.party #stages,body.party #child-free{visibility:hidden;opacity:0;pointer-events:none}
-body.party #candle-paw{display:none!important}
-body.book-open #cake,body.book-open #firefly-jar,body.book-open #birthday-guest{visibility:hidden}
-
-/* ---- The keys: the whole lower band, nearly full width. ---- */
-.keyboard-window{position:fixed;z-index:22;left:1%;right:1%;top:var(--band);bottom:6px;overflow:visible;background:transparent url('./art/valley/frame.webp') center/100% 100% no-repeat;transition:top .35s ease-in-out}
-.piano{position:relative;box-sizing:border-box;width:100%;height:100%;padding:1.5% 1%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;touch-action:none}
-@media (orientation:landscape) and (min-height:501px){.piano{padding:clamp(24px,5vh,50px) 8%}}
-.key{position:relative;min-width:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent center/100% 100% no-repeat;touch-action:none;user-select:none;forced-color-adjust:none}
-.key[data-note="G4"]{background-image:url('./art/pastels/G4-face.png')}.key[data-note="A4"]{background-image:url('./art/pastels/A4-face.png')}
-.key[data-note="B4"]{background-image:url('./art/pastels/B4-face.png')}.key[data-note="C5"]{background-image:url('./art/pastels/C5-face.png')}
-.key[data-note="D5"]{background-image:url('./art/pastels/D5-face.png')}.key[data-note="E5"]{background-image:url('./art/pastels/E5-face.png')}
-.key[data-note="F5"]{background-image:url('./art/pastels/F5-face.png')}.key[data-note="G5"]{background-image:url('./art/pastels/G5-face.png')}
-.key img{position:absolute;left:4%;bottom:3%;width:92%;height:54%;object-fit:contain;pointer-events:none}
-.key[data-note="F5"] img{left:-34%;width:155%;height:52%;bottom:0;clip-path:inset(0 14% 0 22%)}
-.accidental{position:absolute;z-index:12;box-sizing:border-box;background:transparent url('./art/pastels/accidental-face.png') center/100% 100% no-repeat;pointer-events:none}
-/* Friends sing their note: idle and singing frames cross-fade; the friend pops up. */
-.key img.sing{opacity:0;transition:opacity 80ms ease-out}.key img.idle{opacity:1;transition:opacity 80ms ease-out}
-.key.pressed img.sing,.key.sing-now img.sing{opacity:1}.key.pressed img.idle,.key.sing-now img.idle{opacity:0}
-.key.pressed img{animation:friendSing .34s cubic-bezier(.3,.7,.4,1) both}
-.key.hop img{animation:friendHop .55s cubic-bezier(.3,.7,.4,1) both}
-.key.replay-note{outline:5px solid #ffe49a;outline-offset:-5px}
-/* Hints: the glowing key keeps its colour; other keys dim slightly; quiet cues in later stages. */
-.key.cue-active{z-index:6;overflow:visible}
-#keys>.key{transition:filter 300ms ease-in-out}
-/* Balk, Nov 16: the glow must read from across the room, like v87, without hiding the friend. The whole key brightens and
-   pulses with a wide soft gold halo, a thick outline and a warm wash; the friend is drawn above the wash. */
-#keys>.key.cue-active:not(.quiet-cue){animation:keyGlow 1.5s ease-in-out infinite}
-#keys>.key.cue-active:not(.quiet-cue)::before{content:"";position:absolute;z-index:1;inset:2% 3%;border-radius:36px;background:radial-gradient(ellipse at 50% 60%,#fff7cfe6 0%,#ffe08acc 45%,#ffd06b66 75%,transparent 100%);pointer-events:none}
-#keys>.key.cue-active:not(.quiet-cue)::after{content:"";position:absolute;z-index:3;inset:-4px 1%;border:9px solid #ffb52e;border-radius:40px;box-shadow:0 0 16px 8px #ffd36bcc,0 0 38px 18px #ffc84a99;pointer-events:none}
-#keys>.key img{z-index:2}
-#keys:has(.key.cue-active:not(.quiet-cue))>.key:not(.cue-active){filter:grayscale(18%) brightness(.88)}
-@keyframes keyGlow{0%,100%{filter:brightness(1.12) drop-shadow(0 0 10px #ffc84a)}50%{filter:brightness(1.3) drop-shadow(0 0 26px #ffcf5c)}}
-@media(prefers-reduced-motion:reduce){#keys>.key.cue-active:not(.quiet-cue){animation:none!important;filter:brightness(1.25) drop-shadow(0 0 18px #ffc84a)}}
-.key.cue-active.quiet-cue::after{content:"";position:absolute;inset:-3px 2%;border:6px solid #ffb52e;border-radius:40px;pointer-events:none;opacity:0}
-.key.cue-active.quiet-cue.hint::after{opacity:1}
-#keys>.key.cue-active.nudge{animation:gentlePoint .7s ease-in-out 1}
-.hand-cue{position:absolute;z-index:13;width:70px;height:70px;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 3px #80572c)}
-.hand-cue img{width:100%;height:100%;object-fit:contain;transform:rotate(200deg)}
-.hand-cue.demonstrate{opacity:1;animation:pawTap 1.5s ease-in-out infinite}
-.key-note{position:fixed;z-index:30;width:24px;height:28px;margin-left:-12px;pointer-events:none;animation:keyNoteRise 1s ease-out forwards}
-.sung-note{position:fixed;z-index:46;width:30px;height:35px;margin-left:-15px;pointer-events:none;animation:noteRise 1.6s ease-out forwards}
-#party-sky{position:fixed;inset:0;z-index:44;pointer-events:none;overflow:hidden}
-.party-firefly{opacity:0;width:var(--size,22px);height:var(--size,22px);animation:fireflyDrift 7s ease-in-out infinite}
-.candle-firefly{width:30px;height:30px;margin-left:-15px;animation:fireflyFlight 1.2s ease-out forwards}
-
-/* ---- Picker: choose whose birthday. ---- */
-#picker-invite,#birthday-pictures{display:none}
-body.choosing #birthday-pictures{position:fixed;z-index:50;inset:0;box-sizing:border-box;padding:calc(var(--edge) + var(--btn) + 4vh) 3vw 4vh;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.55fr);align-items:end;gap:8px}
-body.choosing #picker-invite{display:block;position:fixed;z-index:51;top:var(--edge);left:50%;transform:translateX(-50%);width:clamp(110px,22vh,180px);height:clamp(74px,15vh,120px);padding:0;border:0;background:none}
-#picker-invite img{width:100%;height:100%;object-fit:contain}
-#birthday-pictures button{position:relative;box-sizing:border-box;height:min(56vh,300px);min-width:0;padding:6%;border:0;background:transparent url('./art/pastels/card-face.png') center/100% 100% no-repeat;transition:filter .3s ease-in-out}
-#birthday-pictures button[data-who="Valley friend"]{height:min(30vh,140px)}
-#birthday-pictures button img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-#birthday-pictures button.picker-hint{filter:drop-shadow(0 0 8px #eab44b) drop-shadow(0 0 4px #ffd970)}
-#birthday-pictures button.chosen{animation:cardHop .35s ease-out}
-body.choosing #birthday-guest,body.choosing #firefly-jar,body.choosing #child-free,body.choosing #child-book,body.choosing #child-shelf,body.choosing #tone-choices{display:none!important}
-body.choosing .play-area{visibility:hidden}body.choosing.selecting .play-area{visibility:visible}
-
-/* ---- Boot guard (update-proofing). ---- */
-#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;pointer-events:none;opacity:0;animation:bootShow .4s ease-out 1.2s forwards}
-#boot img{width:min(30vh,180px);height:auto;animation:bootFloat 2.4s ease-in-out infinite}
-html.boot-ok #boot{display:none}
-html.boot-failed #boot{animation:none;opacity:1}html.boot-failed main{visibility:hidden}
-
-/* ---- Grown-up panel (item 8): one screen, light or dark, nothing from the game draws over it. ---- */
-.sr,#settings .panel-data{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#settings:not([open]){display:none}
-#settings[open]{--p-bg:#fffaf1;--p-fg:#3d3346;--p-card:#fff1dc;--p-line:#e2cfb8;--p-accent:#8a5cc2;position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,880px);max-height:94vh;box-sizing:border-box;overflow:hidden;margin:0;padding:10px 16px;border-radius:20px;background:var(--p-bg);color:var(--p-fg);box-shadow:0 8px 32px #58433d66;font:15px/1.3 system-ui,sans-serif;text-align:left;touch-action:pan-y;-webkit-user-select:text;user-select:text}
-#settings[data-theme="dark"][open]{--p-bg:#2b2733;--p-fg:#f3eefa;--p-card:#3d3747;--p-line:#544b62;--p-accent:#c9a6ff}
-@media (prefers-color-scheme:dark){#settings[data-theme="auto"][open]{--p-bg:#2b2733;--p-fg:#f3eefa;--p-card:#3d3747;--p-line:#544b62;--p-accent:#c9a6ff}}
-#settings[open] *{touch-action:pan-y}
-#settings button{box-sizing:border-box;min-height:40px;min-width:40px;margin:0;padding:6px 12px;border:1px solid var(--p-line);border-radius:12px;background:var(--p-card);color:var(--p-fg);font:600 14px system-ui,sans-serif;box-shadow:none}
-#settings button[aria-pressed="true"]{outline:3px solid var(--p-accent);outline-offset:1px}
-#settings h2{margin:0;font-size:17px}#settings h3{margin:4px 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
-.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-#panel-close{width:40px;padding:0!important;font-size:18px!important}
-#gate-view{display:grid;justify-items:center;gap:6px;padding-top:2vh}
-#gate-view[hidden],#settings-view[hidden]{display:none}
-#gate-question{margin:0;font-size:17px;font-weight:600}#gate-answer{margin:0;min-width:3ch;font-size:24px;font-weight:700;text-align:center;border-bottom:2px solid var(--p-line)}
-#gate-pad{display:grid;grid-template-columns:repeat(6,52px);gap:6px}#gate-pad button{height:46px;font-size:18px}
-#gate-view.nope{animation:gateNope .4s ease-in-out}@keyframes gateNope{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#parent-note{margin:0 0 6px;padding:6px 10px;border-radius:12px;background:var(--p-card)}
-.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
-.panel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
-#auto-move-row{display:flex;align-items:center;gap:8px;font-weight:600}#auto-move,#together-box{width:22px;height:22px}
-#stage-pictures{display:flex;gap:4px;margin:4px 0}
-#stage-pictures button{width:56px;height:62px;padding:2px!important;display:flex;flex-direction:column;align-items:center}
-#stage-pictures button img{width:100%;height:40px;object-fit:contain}#stage-pictures button span{font-size:11px}
-#sound-choices{display:flex;gap:6px}
-#volume{flex:1;min-width:120px;accent-color:var(--p-accent)}
-#who-choices{display:flex;gap:6px}#who-choices button{width:46px;height:46px;padding:2px!important}#who-choices img{width:100%;height:100%;object-fit:contain}
-#theme-row button{min-height:32px;padding:4px 10px}
-#how-to{margin-top:4px;font-size:13px}#how-to summary{cursor:pointer;font-weight:600}#how-to p{margin:4px 0}
-@media (orientation:landscape) and (max-height:420px){#settings[open]{font-size:13px;padding:8px 12px}#settings button{min-height:34px;padding:4px 9px;font-size:13px}#stage-pictures button{height:50px;width:50px}#stage-pictures button img{height:32px}#who-choices button{width:38px;height:38px}#parent-note{font-size:12px;padding:4px 8px}#gate-pad button{height:40px}}
-@media (orientation:portrait){.panel-grid{grid-template-columns:1fr}#settings[open]{overflow:auto}}
-#gate-view{padding:2vh 0 3vh}
-
-/* ---- Portrait keeps one left-to-right row of keys under a shorter party band. ---- */
-@media (orientation:portrait){
- .keyboard-window{top:calc(var(--band) + 2vh);bottom:auto;height:min(46vh,92vw)}
- #birthday-guest{left:var(--edge);width:calc(var(--guest-h) * .7)}
- body.choosing #birthday-pictures{grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;padding-top:calc(var(--btn) + 18vh)}
- #birthday-pictures button{height:24vh}#birthday-pictures button[data-who="Valley friend"]{height:16vh}
-}
-
-/* Candles (redesign item 4). */
-#candles button.just-lit img.reward-flame{animation:flameCatch .5s ease-out .45s both,rewardFlameSway 1.3s ease-in-out .95s infinite}
-#candles button.flicker img.reward-flame{animation:flameFlicker .3s ease-in-out 1}
-.flying-flame{position:fixed;z-index:47;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;animation:flameFly .55s cubic-bezier(.3,.6,.4,1) forwards}
-.blown-flame{position:fixed;z-index:47;pointer-events:none;transform-origin:50% 90%;animation:flameBlow .55s ease-out forwards}
-.orbit-firefly{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;background:transparent url('./art/valley/firefly-glow.webp') center/350% 350% no-repeat;animation:fireflyOrbit 4.2s linear infinite;pointer-events:none}
-#candle-paw{animation:pawSwipe 3s ease-in-out infinite}
-@keyframes flameCatch{0%{opacity:0;transform:translateX(-50%) scale(.2)}60%{opacity:1;transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}
-@keyframes flameFlicker{0%,100%{transform:translateX(-50%) rotate(0) scaleY(1)}30%{transform:translateX(-50%) rotate(-12deg) scaleY(.85)}65%{transform:translateX(-50%) rotate(9deg) scaleY(.92)}}
-@keyframes flameFly{0%{transform:translate(0,0) scale(.6);opacity:.9}50%{transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5 - 40px)) scale(1.1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.7);opacity:0}}
-@keyframes flameBlow{0%{opacity:1;transform:rotate(0) scale(1)}30%{opacity:1;transform:rotate(calc(var(--lean) * 30deg)) scale(1.25,.85)}60%{opacity:.85;transform:rotate(calc(var(--lean) * 55deg)) scale(.9,.55)}100%{opacity:0;transform:rotate(calc(var(--lean) * 70deg)) scale(.1)}}
-@keyframes fireflyOrbit{from{transform:rotate(0deg) translateX(var(--r)) rotate(0deg) scaleY(.55)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg) scaleY(.55)}}
-@keyframes pawSwipe{0%,15%{transform:translateX(0);opacity:1}60%{transform:translateX(var(--swipe,0px));opacity:1}75%,100%{transform:translateX(0);opacity:.0}}
-/* Picker (redesign item 6): the family stand in the scene, big, no boxes; Pip small at the side; the cake in front. */
-body.choosing #birthday-pictures{padding:calc(var(--edge) + var(--btn)) 4vw 7vh;gap:2vw;align-items:end}
-#birthday-pictures button{height:min(62vh,440px);padding:0;background:none;filter:drop-shadow(0 4px 3px #4a3b3440)}
-#birthday-pictures button img{object-position:50% 100%}
-#birthday-pictures button[data-who="Valley friend"]{height:min(28vh,170px)}
-#birthday-pictures button.chosen{animation:cardHop .4s ease-out}
-#birthday-pictures button.family-hop{animation:cardHop .45s ease-out}
-body.choosing #picker-invite{top:auto;bottom:2vh;width:calc(20vh * 1.5);height:20vh;transform:translateX(calc(-50% + var(--slide,0px)));transition:transform .45s cubic-bezier(.3,.7,.4,1);pointer-events:none;z-index:52}
-body.choosing.selecting #birthday-pictures{opacity:0;transition:opacity .35s ease-out .25s;pointer-events:none}
-#child-pick{position:fixed;z-index:46;top:calc(var(--band) - var(--again) * .8 - 10px);left:calc(50% + var(--cake-w) / 2 + var(--again) + 18px);width:calc(var(--again) * .8);height:calc(var(--again) * .8);padding:8px;box-sizing:border-box;border:0;background:transparent url('./art/pastels/card-face.png') center/100% 100% no-repeat}
-#child-pick img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-body.choosing #child-pick{display:none!important}
-@media (orientation:portrait){body.choosing #picker-invite{bottom:4vh}#birthday-pictures button{height:28vh}#birthday-pictures button[data-who="Valley friend"]{height:16vh}}
-/* Item 7: the friend on the glowing key looks eager, a small hop every 1.5 s, inviting her. */
-#keys>.key.cue-active:not(.quiet-cue):not(.pressed):not(.sing-now) img{animation:eagerHop 1.5s ease-in-out infinite}
-@keyframes eagerHop{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(-6%) rotate(-2deg)}88%{transform:translateY(0) scaleY(.97)}}
-/* Item 10: Twinkle Twinkle. Stars instead of the cake; night falls at the end. */
-#star-row,#night-sky,#song-choices{display:none}
-body.choosing #star-row,body.choosing #night-sky{display:none!important}
-body.twinkle #cake,body.twinkle #candle-paw{display:none!important}
-body.twinkle #firefly-jar{left:calc(50% + var(--cake-w) * .64 + 6px)}
-body.twinkle #child-again{left:calc(50% + var(--cake-w) * .64 + var(--jar) + 14px)}
-body.twinkle.party #child-again{left:calc(50% + var(--cake-w) * .64 + 10px)}
-body.twinkle #child-pick{left:calc(50% + var(--cake-w) * .64 + var(--again) + 18px)}
-/* Nov 20 (Balk: "each star its own person"): six generated star characters, one per line (sleepy, giggly, show-off, shy,
-   silly, grumpy). Each has asleep, awake and singing frames stacked and cross-faded. Asleep is full colour with closed
-   eyes (not grey); the line's star wakes when she finishes that line and sings when the band plays its line back. The row
-   spans the free sky between the birthday person and the jar, so the stars are 55 px+ on phones (were about 22 px). */
-body.twinkle #star-row{display:flex;position:fixed;z-index:30;left:calc(var(--edge) + var(--btn) + 18px + var(--guest-h) * .8);right:calc(50% - var(--cake-w) * .64 + 2px);top:calc(var(--edge) + 4px);height:calc(var(--band) - var(--edge) - 14px);justify-content:space-between;align-items:center;pointer-events:none}
-.song-star{position:relative;flex:0 0 calc(100% / 6 - 1px);max-width:110px;aspect-ratio:1}
-.song-star img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s ease-in-out}
-.song-star .sleep{opacity:.92}.song-star.lit .sleep{opacity:0}.song-star.lit .idle{opacity:1}
-.song-star.lit.singing .idle{opacity:0;transition-duration:80ms}.song-star.lit.singing .sing{opacity:1;transition-duration:80ms}
-.song-star:nth-child(odd){margin-top:-18%}.song-star:nth-child(even){margin-top:14%}
-.song-star.lit{filter:drop-shadow(0 0 8px #ffe48a)}
-.song-star.singing{animation:starSing .45s cubic-bezier(.3,.7,.4,1) 1}
-@keyframes starSing{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-8%) scale(1.08) rotate(-4deg)}}
-.song-star.wake{animation:starWake .6s cubic-bezier(.3,.7,.4,1)}
-body.night .song-star.lit{animation:starTwinkle 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * .27s)}
-body.twinkle #night-sky{display:block;position:fixed;z-index:21;left:0;right:0;top:0;width:100%;height:calc(var(--band) + 4vh);opacity:0;pointer-events:none;transition:opacity 1.2s ease-in-out}
-body.twinkle.night #night-sky{opacity:.9}
-body.choosing #song-choices{display:flex;position:fixed;z-index:53;top:var(--edge);left:50%;transform:translateX(-50%);gap:14px}
-/* Batch B row 20: bigger (was 64-96 px), the song not chosen stays in full colour (was 55% opacity), and the star wobbles
-   once per visit so she notices there is a second song. */
-#song-choices button{width:clamp(76px,22vh,124px);height:clamp(76px,22vh,124px);padding:6px;border:0;border-radius:50%;background:transparent url('./art/pastels/card-face.png') center/100% 100% no-repeat;opacity:.9;transition:transform .2s,opacity .2s}
-#song-choices button.wobble{animation:songWobble 1.1s ease-in-out 1}
-@keyframes songWobble{0%,100%{transform:none}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(10deg) scale(1.12)}60%{transform:rotate(-6deg) scale(1.06)}80%{transform:rotate(3deg)}}
-#song-choices button[aria-pressed="true"]{opacity:1;transform:scale(1.12);filter:drop-shadow(0 0 8px #ffd875)}
-#song-choices img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-@keyframes starWake{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes starTwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(6deg)}}
-/* Stress report, Nov 16: portrait stays usable and unbroken. Narrow phones held upright (keys under about 55 px) show a
-   friendly picture asking to turn the phone sideways instead of a cramped keyboard; tablets in portrait stay playable. */
-#turn-sideways{display:none}
-@media (orientation:portrait) and (max-width:560px){
- #turn-sideways{display:grid;position:fixed;inset:0;z-index:150;place-items:center;background:#e6f4ff url('./art/valley/bg_map_layer2.webp') center/cover no-repeat}
- #turn-sideways img{width:min(70vw,320px);height:auto;animation:turnHint 2.6s ease-in-out infinite}
- main{visibility:hidden}
-}
-@keyframes turnHint{0%,30%{transform:rotate(0)}55%,80%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
-@media (orientation:portrait){
- body.cake-stage #firefly-jar{display:none}
- #child-again,body.party #child-again,body.twinkle #child-again,body.twinkle.party #child-again{top:auto;bottom:3vh;left:calc(50% - var(--again) - 8px)}
- #child-pick,body.twinkle #child-pick{top:auto;bottom:calc(3vh + var(--again) * .1);left:calc(50% + 8px)}
- body{--again:min(15vh,140px)}
- body.cake-stage .keyboard-window{height:min(36vh,92vw)}
-}
-@media (prefers-reduced-motion:reduce){#turn-sideways img{animation:none}}
-/* Ba, Veer and Ishan (Balk, Nov 16). The picker shows the five closest family in the scene; a small picture button with two
-   little faces slides in the second group (Veer, Ishan, Pip) and back. People keep their natural sizes on one ground line. */
-body.choosing #birthday-pictures{grid-template-columns:repeat(5,minmax(0,1fr)) var(--btn)!important;padding-right:calc(3vw + var(--btn) + 8px)}
-body.choosing.picker-group-2 #birthday-pictures{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-left:12vw;padding-right:calc(12vw + var(--btn))}
-body:not(.picker-group-2) #birthday-pictures button[data-group="2"],body.picker-group-2 #birthday-pictures button[data-group="1"]{display:none!important}
-body.choosing #birthday-pictures button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;animation:groupIn .35s ease-out}
-#birthday-pictures button img{height:100%;width:100%}
-/* All family sprites are trimmed to the figure, so these heights are their natural sizes beside each other. */
-#birthday-pictures button[data-who="Ba"] img{height:94%}#birthday-pictures button[data-who="Mommy"] img{height:95%}
-#birthday-pictures button[data-who="Rayna"] img{height:64%}#birthday-pictures button[data-who="Veer"] img{height:66%}
-#birthday-pictures button[data-who="Ishan"] img{height:46%}
-#birthday-pictures button[data-who="Valley friend"]{height:min(56vh,300px)}
-#birthday-pictures button[data-who="Valley friend"] img{height:46%}
-#picker-more{display:none}
-body.choosing #picker-more{display:flex;position:fixed;z-index:52;right:calc(var(--edge) + 4px);bottom:calc(7vh + 10px);width:max(var(--btn),12vh);height:max(var(--btn),12vh);padding:6px;border:0;align-items:flex-end;justify-content:center;gap:2px;background:transparent url('./art/pastels/card-face.png') center/100% 100% no-repeat}
-#picker-more img{height:80%;width:auto;max-width:48%;object-fit:contain;pointer-events:none}
-#picker-more img+img{height:58%}
-body.choosing #picker-invite{display:none!important}
-@keyframes groupIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){body.choosing #birthday-pictures button{animation:none}}
-@media (orientation:portrait){body.choosing #birthday-pictures{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-right:3vw}}
-/* The birthday person on stage keeps natural size too. */
-body:has(#who option[value="Ishan"]:checked) #birthday-guest-art{height:66%;margin-top:auto}
-/* Learning ladder: step-4 help peeks (the right friend bounces) before its key glows; by-heart shooting stars. */
-#keys>.key.peek img{animation:eagerHop .7s ease-in-out 1}
-.shooting-star{position:fixed;z-index:43;left:-60px;width:44px;height:44px;pointer-events:none;filter:drop-shadow(-18px 6px 10px #ffe48a);animation:shoot 2.4s cubic-bezier(.4,.1,.6,1) forwards}
-@keyframes shoot{from{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}to{transform:translate(110vw,10vh) rotate(160deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.shooting-star{display:none}}
-/* Nov 20 (docs/LEARNING_STEPS_20261120.md). Step 2's glow, toned down (Balk: "the keys are too bright"): a soft warm wash low
-   in the key, a thin pale-gold rim, a slow gentle breath; the other keys are left alone. Steps 3-4 use the same look when
-   help arrives. Step 1 keeps its bright glow. */
-#keys>.key.cue-active.soft-cue:not(.quiet-cue){animation:softGlow 2.6s ease-in-out infinite}
-#keys>.key.cue-active.soft-cue:not(.quiet-cue)::before,#keys>.key.cue-active.quiet-cue.hint::before{content:"";position:absolute;z-index:1;inset:32% 6% 3%;border-radius:30px;background:radial-gradient(ellipse at 50% 70%,#fff3c473 0%,#ffe69a40 55%,transparent 100%);pointer-events:none}
-#keys>.key.cue-active.soft-cue:not(.quiet-cue)::after,#keys>.key.cue-active.quiet-cue.hint::after{content:"";position:absolute;z-index:3;inset:0 2%;border:4px solid #ffd77a;border-radius:36px;box-shadow:0 0 10px 2px #ffdf8a99;opacity:1;pointer-events:none}
-#keys:has(.key.cue-active.soft-cue:not(.quiet-cue))>.key:not(.cue-active){filter:none}
-#keys>.key.cue-active.soft-cue:not(.quiet-cue):not(.pressed):not(.sing-now) img{animation:eagerHop 2.6s ease-in-out infinite}
-@keyframes softGlow{0%,100%{filter:brightness(1.03)}50%{filter:brightness(1.09)}}
-/* Steps 3-4: the friend calls her. It hops and opens its singing mouth, then rests, over and over until she taps it. */
-#keys>.key.call img{animation:friendCall 1.6s ease-in-out infinite}
-#keys>.key.call img.sing{animation:friendCall 1.6s ease-in-out infinite,callSing 1.6s linear infinite}
-#keys>.key.call img.idle{animation:friendCall 1.6s ease-in-out infinite,callIdle 1.6s linear infinite}
-@keyframes friendCall{0%,60%,100%{transform:none}12%{transform:translateY(-12%) rotate(-4deg) scale(1.06)}26%{transform:translateY(0) scaleY(.95)}40%{transform:translateY(-5%) rotate(3deg)}}
-@keyframes callSing{0%,42%{opacity:1}50%,100%{opacity:0}}
-@keyframes callIdle{0%,42%{opacity:0}50%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#keys>.key.cue-active.soft-cue:not(.quiet-cue){animation:none!important;filter:brightness(1.06)}
- #keys>.key.call img.sing{animation:none!important;opacity:1}#keys>.key.call img.idle{animation:none!important;opacity:0}}
-/* Family scene: placed by layoutFamily(); pops in, then sways gently. */
-#family-scene{position:fixed;inset:0;pointer-events:none;z-index:22}
-#family-scene .fam{position:fixed;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px #4a3b3440);animation:famIn .5s cubic-bezier(.3,.7,.4,1) var(--d) backwards,famSway 3.2s ease-in-out calc(var(--d) + .5s) infinite}
-@keyframes famIn{from{opacity:0;transform:translateY(25%) scale(.6)}to{opacity:1;transform:none}}
-@keyframes famSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){#family-scene .fam{animation:none}}
-#party-ticks{display:flex;gap:6px;flex-wrap:wrap}#party-ticks button{width:46px;height:46px;padding:2px!important}#party-ticks img{width:100%;height:100%;object-fit:contain}
-#party-ticks button[aria-pressed="false"] img{opacity:.3;filter:grayscale(1)}
-@media (orientation:landscape) and (max-height:420px){#party-ticks button{width:38px;height:38px}}
-/* Cut list (Nov 16): the songbook no longer appears on the child's end screen. The end screen keeps to its jobs (blow the
-   candles, Play Again, next person) and the band already plays her tune back; the book also overlapped the 4th candle on
-   small phones. The code stays, so it can come back. */
-#child-book,#child-shelf{display:none!important}
-/* ---- Motion ---- */
-@keyframes rewardFlameSway{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(3deg)}}
-@keyframes candleTap{0%,10%,100%{transform:translateY(0)}5%{transform:translateY(-5px)}}
-@keyframes smokeCurl{from{opacity:.65;transform:translateY(0) rotate(0)}to{opacity:0;transform:translateY(-18px) rotate(35deg)}}
-@keyframes puffAway{from{opacity:.7;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-25px) scale(1.5)}}
-@keyframes fireflyFlight{0%{transform:translate(0,0) scale(.8);opacity:.9}50%{transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5 - 28px)) scale(1.1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.8);opacity:0}}
-@keyframes jarSway{0%,100%{transform:rotate(0)}33%{transform:rotate(-5deg)}66%{transform:rotate(5deg)}}
-@keyframes againBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes guestHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-5%) rotate(2deg)}}
-@keyframes guestCheer{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-12%) scale(1.06) rotate(-4deg)}70%{transform:translateY(0) scale(.98)}}
-@keyframes friendSing{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-7%) scale(1.07) rotate(-3deg)}70%{transform:translateY(1%) scale(.98)}100%{transform:translateY(0) scale(1)}}
-@keyframes friendHop{0%{transform:translateY(0)}38%{transform:translateY(-16%) rotate(-3deg)}70%{transform:translateY(0) scaleY(.95)}100%{transform:translateY(0)}}
-@keyframes cueBreath{0%,100%{box-shadow:0 0 6px 2px #ffd36b88}50%{box-shadow:0 0 18px 8px #ffcf5ccc}}
-@keyframes gentlePoint{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes pawTap{0%,100%{transform:translateY(-8px)}50%{transform:translateY(7px)}}
-@keyframes keyNoteRise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--sway),-70px) scale(1)}}
-@keyframes noteRise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--sway),-90px) scale(1.05)}}
-@keyframes fireflyDrift{0%{opacity:0;transform:translate(0,0)}20%{opacity:.95}50%{transform:translate(var(--drift),-60px)}80%{opacity:.85}100%{opacity:0;transform:translate(0,-130px)}}
-@keyframes cardHop{50%{transform:translateY(-15px)}100%{transform:translateY(0)}}
-@keyframes bootShow{to{opacity:1}}
-@keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
- .party-firefly{opacity:.9}.candle-firefly,.key-note,.sung-note,.flying-firefly,.candle-smoke,.blow-spark{display:none}
-}
-</style><script>
-// Update-proofing: if the game module cannot load (for example a phone still holding an old cached song.mjs after an update),
-// hide the half-built page, show the butterfly, and reload once with a fresh URL. Never loops.
-(function(){var KEY='piano-boot-reload';function fail(){if(window.__pianoReady)return;document.documentElement.classList.add('boot-failed');try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,'1');var u=new URL(location.href);u.searchParams.set('fresh',Date.now());location.replace(u.toString())}catch(e){}}
-window.addEventListener('error',function(e){if(!window.__pianoReady&&(e.error instanceof SyntaxError||/module|export|import/i.test(String(e.message))))fail()});
-setTimeout(fail,10000)})();
-</script></head><body class="choosing"><div id="turn-sideways" aria-hidden="true"><img src="./art/valley/turn-sideways.webp" alt=""></div><div id="boot" aria-hidden="true"><img src="./art/valley/characters_pip_idle.webp" alt=""></div><div class="valley-backdrop" aria-hidden="true"><img src="./art/valley/bg_shared_layer0.webp" alt=""><img src="./art/valley/bg_map_layer1.webp" alt=""><img src="./art/valley/bg_map_layer2.webp" alt=""></div><main><nav class="topbar" aria-label="Piano navigation"><a aria-label="Home to the Valley" href="https://bpatel814.github.io/valley/"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 27 32 8 56 27M15 24v31h34V24M26 55V38h12v17"/></svg><span>Home</span></a><h1>Birthday Piano</h1><button id="help" aria-label="Show me what to do"><img src="./art/v8/help.webp" alt=""><span>Help</span></button><button id="stages" aria-label="Open grown-up stage settings" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M27 6h10l2 7 6 3 7-3 7 8-4 6v10l4 6-7 8-7-3-6 3-2 7H27l-2-7-6-3-7 3-7-8 4-6V27l-4-6 7-8 7 3 6-3z" fill="#d9c7ff"/><circle cx="32" cy="32" r="10" fill="#fffdf8"/></svg><span>Stages</span></button><button id="fullscreen" type="button" aria-label="Fullscreen" aria-pressed="false" hidden></button><button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="M43 22q12 10 0 20M51 14q21 18 0 36"/></svg><span>Sound</span></button></nav><label for="who" hidden>Birthday recipient</label><select id="who" hidden><option value="Rayna">● Rayna</option><option value="Mommy">♥ Mommy</option><option value="Daddy">◆ Daddy</option><option value="Ba">Ba</option><option value="Grandpa">▲ Grandpa</option><option value="Veer">Veer</option><option value="Ishan">Ishan</option><option value="Valley friend">★ Valley friend</option></select><button id="picker-invite" type="button" aria-label="Choose a birthday person"><img src="./art/valley/cake.webp" alt=""></button><div id="song-choices" aria-label="Choose a song"><button type="button" data-song="birthday" aria-label="Happy Birthday" aria-pressed="true"><img src="./art/valley/cake.webp" alt=""></button><button type="button" data-song="twinkle" aria-label="Twinkle Twinkle Little Star" aria-pressed="false"><img src="./art/valley/star_hero.webp" alt=""></button></div><div id="birthday-pictures" aria-label="Choose whose birthday"></div><button id="picker-more" type="button" aria-label="More family: Veer, Ishan and Pip"><img src="./art/valley/family_child2_idle.webp" alt=""><img src="./art/valley/family_ishan_idle.webp" alt=""></button><div id="star-row" aria-hidden="true"></div><img id="night-sky" src="./art/valley/night-sky.webp" alt="" aria-hidden="true"><div id="birthday-guest" aria-label="Birthday person"><img id="birthday-guest-art" alt=""><img class="guest-cake" src="./art/valley/cake.webp" alt=""></div><div id="firefly-jar" class="firefly-jar" aria-hidden="true"><img src="./art/valley/firefly-jar-face.webp" alt=""><div id="jar-lights"></div></div><section class="play-area" aria-label="Piano and birthday cake"><div id="cake" aria-label="Birthday cake"><div id="candles" aria-label="Birthday candles"></div><img id="candle-paw" src="./art/valley/ui_hand.webp" alt="" aria-hidden="true" hidden><img class="cake-art" src="./art/valley/cake.webp" alt=""></div><div class="keyboard-window" id="keyboard-window"><div class="piano" id="keys" aria-label="Piano keys"></div><div class="hand-cue demonstrate" id="hand-cue" aria-hidden="true"><img src="./art/valley/ui_hand.webp" alt=""></div></div><p id="key-cue" aria-live="polite"></p><div class="scroll-controls"><button id="left" aria-label="Show lower keys">◀</button> <button id="right" aria-label="Show higher keys">▶</button></div></section><button id="child-again" type="button" aria-label="Play the birthday song again" hidden></button><button id="child-pick" type="button" aria-label="Play for someone else" hidden><img alt="" draggable="false"></button><button id="child-free" type="button" aria-label="Free play">♫</button><button id="child-voice" type="button" aria-label="Change free play sound" data-tone="sine" hidden>♪</button><div id="tone-choices" aria-label="Choose a free play sound" hidden><button id="tone-musicbox" type="button" aria-label="Music box sound"></button><button id="tone-piano" type="button" aria-label="Piano sound"></button><button id="tone-bells" type="button" aria-label="Bell sound"></button></div><button id="child-book" type="button" aria-label="Open my songbook" aria-controls="child-shelf" aria-expanded="false" hidden>♪</button><div id="child-shelf" aria-label="My song stickers" hidden></div><p class="status" id="status" aria-live="polite">Magic play</p><p id="lyrics" aria-label="Song words"></p><div class="friend" id="friend"><img src="./art/valley/characters_pip_idle.webp" alt="Pip, the Valley butterfly"></div><div class="controls"><details id="settings" data-theme="auto"><summary class="sr">Grown-up settings</summary><div class="panel-head"><h2>Grown-ups</h2><button id="panel-close" type="button" aria-label="Close grown-up settings">&#10005;</button></div><div id="gate-view"><p id="gate-question">Grown-up check</p><p id="gate-answer" aria-live="polite">&nbsp;</p><div id="gate-pad" aria-label="Number pad"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back" aria-label="Delete">&#9003;</button></div></div><div id="settings-view" hidden><p id="parent-note">Progress will appear here.</p><div class="panel-grid"><section aria-label="Step"><h3>Step</h3><label id="auto-move-row"><input type="checkbox" id="auto-move" disabled checked> Automatic (recommended)</label><div id="stage-pictures" aria-label="Or choose a step"></div><details id="how-to"><summary>How to play</summary><p>Pick who the party is for, then let her play. Each line lights a candle; at the end she swipes the cake to blow them out and the family cheers (pick who comes under Coming to the party). Four steps: Magic (any key plays the next note), Follow (the song waits for the glowing key), Follow the friend (no glow: the friend on the right key hops and sings to call her; the glow comes back only if she needs it), By heart (nothing at first; a friend calls if she pauses). With Automatic on she moves up after two good songs and back if she gets stuck.</p></details><div class="panel-row"><button id="fullscreen-retry" type="button">Fullscreen</button><button id="choose-birthday" type="button" disabled>Big picker</button><button id="reset-progress" type="button">Reset progress</button></div><div class="panel-row" id="theme-row">Panel <button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div></section><section aria-label="Sound and party"><h3>Sound</h3><div id="sound-choices"><button type="button" data-tone="sine">Music box</button><button type="button" data-tone="triangle">Soft piano</button><button type="button" data-tone="bell">Bells</button></div><label class="panel-row" for="volume">Volume <input type="range" id="volume" min="20" max="100" step="5" value="100"></label><h3>Party for</h3><div id="who-choices"></div><h3>Coming to the party</h3><div id="party-ticks" aria-label="Who comes to the party after the song"></div></section></div></div><div class="panel-data" hidden><p id="fullscreen-status" role="status">Fullscreen is requested when you choose a birthday.</p><p id="sound-warning" role="status" hidden>Sound could not start.</p><select id="sound" disabled><option value="sine">Music box</option><option value="triangle">Soft piano</option><option value="bell">Bells</option></select><select id="stage" disabled><option value="1">Magic play</option><option value="2">Glow follow</option><option value="3">Follow the friend</option><option value="4">By heart</option></select><button id="next" hidden><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M12 32h40M38 18l14 14-14 14"/></svg><span>Try next</span></button><button id="free"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>Free play</span></button><button id="together" aria-pressed="false" disabled><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M20 44V16l25-6v29"/><circle cx="14" cy="44" r="6" fill="currentColor"/><circle cx="39" cy="39" r="6" fill="currentColor"/></svg><span>Together: off</span></button><button id="again" aria-label="Play again"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 26a19 19 0 1 1 0 17M15 13v13h13"/></svg><span>Play again</span></button><div id="stickers"></div><button id="songbook"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M32 18Q20 10 8 15v37q12-4 24 4 12-8 24-4V15q-12-5-24 3Zm0 0v38"/></svg><span>Songbook: replay my song</span></button></div></details></div></main><script type="module">
-import {KEYS,PHRASES,SONGS,SONG_ID,useSong,newSong,press,newPractice,practicePress,restoreProgress,markStageCompleted,validPerformance,validFinalDraft,compatibleSave,visualDelay,keyDirection,magicIncentive,validIncentive,autoStageAfterSong,migrateSave,copyPiece,validCopyAt,validSongHits,validPlayedToday,validAway,FAMILY} from './song.mjs?v=044caba';
-// Call 3: she moves between Magic play and Glow follow by herself (logic in song.mjs). A stage a grown-up picks is pinned.
-let away=[];
-let autoMove=true,songHits=[],nextStage=null,songTapCount=0,songHitCount=0,songWrong=0,songMaxGap=0,lastTapAt=0,byHeart=null;
-// Item 6: who she has played for today, so the picker can show them in their party hat.
-const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};let playedToday={date:todayKey(),who:[]};const helpLines=new Set();
-const lines=[['Hap','py','birth','day','to','you'],['Hap','py','birth','day','to','you'],['Hap','py','birth','day','dear','Ray','na'],['Hap','py','birth','day','to','you']];const lyric=document.querySelector('#lyrics');function words(phrase,note){if(SONG_ID!=='birthday'||!lines[phrase]){lyric.replaceChildren();return}const line=[...lines[phrase]];if(phrase===2){line[5]=document.querySelector('#who').value;line[6]='♪'}lyric.replaceChildren(...line.map((word,i)=>{let s=document.createElement('span');s.textContent=word+' ';if(i===note)s.style.fontWeight='bold';return s}))}words(0,0);
-const friendArt=['characters_pip_idle','characters_unicorn_idle','characters_caterpillar_idle','stories_black-cat','squishy_spider_idle','plush_unicorn_kitty_idle','characters_family_child1_idle','plush_bear_idle'];const colors=['#bfe3ff','#b3aef0','#d9c7ff','#ffb3c8','#ffd3ab','#fff2a8','#b8f0d2','#9fd0ff'], shapes=['●','◆','★','♥','▲','☀','■','◉'];let state=newSong(1),incentive={hits:0,taps:0,fireflies:0,lineHits:0,lineTaps:0,invite:false},audio,master,muted=false,hintTimer,clearTimer,idleTimer,lastVisualAt=-Infinity,lastGlowAt=-Infinity,playback=[],free=false,together=false,pendingHintScroll=false,cueNote=null,voices=[],fadingVoices=[],lastPadKey=null,padUntil=0,lightTimers=new Map(),completedStages=[],performances={},sessionNotes=[],startedAt=0,tooLong=false,captureEligible=true,cakeReady=false,candles=[false,false,false,false];const active=new Set();let wrongStreak=0,lastWrongAt=-Infinity,hasInvited=false,inviteTimer,practiceFinished=false,masteredPhrases=[];const box=document.querySelector('#keys');const status=document.querySelector('#status');
-const freq={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
-const settingsPanel=document.querySelector('#settings');
-const handCue=document.querySelector('#hand-cue');let lastCueAt=performance.now(),lastManualHelpAt=-Infinity,helpTimer,helpTarget;function positionHandCue(){const note=free?KEYS[0]:PHRASES[state.phrase]?.[state.note],key=note&&box.querySelector(`[data-note="${note}"]`);if(!key)return;const size=Math.round(Math.max(44,Math.min(84,key.offsetWidth*.72,key.offsetHeight*.34)));handCue.style.width=handCue.style.height=`${size}px`;handCue.style.left=`${Math.max(0,Math.min(box.clientWidth-size,key.offsetLeft+key.offsetWidth/2-size/2))}px`;handCue.style.top=`${Math.max(0,key.offsetTop+key.offsetHeight*.25-size/2)}px`;handCue.style.bottom="auto";handCue.dataset.note=note}
-// P06: the one way to show the paw. Always called after the song state has moved on, so paw and glow agree.
-function showPaw(){positionHandCue();handCue.hidden=false;handCue.classList.remove('demonstrate');void handCue.offsetWidth;handCue.classList.add('demonstrate')}function scheduleIdleCue(delay){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(document.hidden||(!free&&(cakeReady||state.complete||practiceFinished)))return;if(!free&&state.stage>=3&&!state.extraHelp)return;const remaining=Math.max(0,3000-(performance.now()-lastCueAt));if(remaining){scheduleIdleCue(remaining);return}lastCueAt=performance.now();const cueKey=box.querySelector(`[data-note="${free?KEYS[0]:PHRASES[state.phrase][state.note]}"]`);if(cueKey){box.querySelectorAll('.cue-active').forEach(k=>k.classList.remove('cue-active'));if(!free){cueKey.classList.add('cue-active');if(state.stage===2)cueKey.classList.add('soft-cue')}}showPaw();scheduleIdleCue(3000)},delay)}function activity(){box.querySelectorAll('.cue-active').forEach(k=>k.classList.remove('cue-active'));handCue.hidden=true;handCue.classList.remove('demonstrate');lastCueAt=-Infinity;scheduleIdleCue(3000)}scheduleIdleCue(3000);document.addEventListener('pointerdown',e=>{const shelf=document.querySelector('#child-shelf');if(!shelf.hidden&&!e.target?.closest?.('#child-shelf, #child-book'))setShelfOpen(false);if(!e.target?.closest?.('#help, .key'))activity()});document.addEventListener('keydown',e=>{const shelf=document.querySelector('#child-shelf');if(!shelf.hidden&&(e.key==='Escape'||((e.key==='Enter'||e.key===' ')&&!e.target?.closest?.('#child-shelf, #child-book'))))setShelfOpen(false);if(!e.target?.closest?.('#help, .key'))activity()});function highlightHelp(target){clearTimeout(helpTimer);if(helpTarget&&helpTarget!==target)helpTarget.classList.remove('help');helpTarget=target;target.classList.add('help');helpTimer=setTimeout(()=>{target.classList.remove('help');if(helpTarget===target)helpTarget=null},1500)}document.querySelector('#help').onclick=()=>{if(!free&&cakeReady){const row=document.querySelector('#candles');highlightHelp(row);return}if(!free&&state.complete){const again=document.querySelector('#again');highlightHelp(again);again.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}const now=performance.now();if(now-lastManualHelpAt<1000&&!handCue.hidden)return;lastManualHelpAt=now;lastCueAt=now;showPaw();scheduleIdleCue(20000)};
-// Give the standalone activity one history entry so device Back returns to Valley.
-// Stress report, Nov 16: a stray Back or a resting finger must never drop her out of the game mid-song.
-// Back (and holding Home) during the song or the ending goes to the picker; only from the picker does it leave.
-const VALLEY_URL='https://bpatel814.github.io/valley/';
-function leaveOrPicker(){if(document.body.classList.contains('choosing')){interruptPiano();window.location?.assign(VALLEY_URL);return}openPicker()}
-try{window.history?.pushState({birthdayPiano:true},'');window.addEventListener('popstate',()=>{const choosing=document.body.classList.contains('choosing');leaveOrPicker();if(!choosing)try{window.history.pushState({birthdayPiano:true},'')}catch{}})}catch{}
-function setSoundFault(fault){const button=document.querySelector('#mute'),warning=document.querySelector('#sound-warning');if(fault)button.classList.add('sound-fault');else button.classList.remove('sound-fault');warning.hidden=!fault;button.setAttribute('aria-label',fault?'Sound could not start. Tap a piano key to try again.':(muted?'Turn sound on':'Mute sound'))}
-// P04: a warm instrument instead of a bare oscillator. Each note is a few sine partials, each with its own attack and
-// decay, so it rings like a music box, a soft piano or bells. Gain structure: the voice itself is loud enough
-// (melody peaks about -4 dBFS); a gentle glue compressor and a -1 dB limiter are only a safety net for mashing.
-// Off-target notes in Magic play are about 8 dB softer, never harsh. At most 6 melody notes and 4 pad notes ring at once.
-// One audio engine for notes and effects; created on the first touch (audio unlock), resumed if the device suspended it.
-function audioReady(){audio??=new AudioContext();
-if(!master){master=audio.createGain();master.gain.value=typeof volume==='number'?volume:1;const glue=audio.createDynamicsCompressor();glue.threshold.value=-10;glue.knee.value=6;glue.ratio.value=3;glue.attack.value=.005;glue.release.value=.25;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-1.5;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.001;limiter.release.value=.1;master.connect(glue).connect(limiter).connect(audio.destination)}
-if(audio.state==='suspended'){audio.resume()?.then(()=>setSoundFault(false)).catch(()=>{setSoundFault(true);status.textContent='Tap a key to turn on sound.'})}else setSoundFault(false);
-return true}
-function sound(note, harmony=false, soft=false){if(muted)return;try{audio??=new AudioContext();
-audioReady();
-const t=audio.currentTime,tone=document.querySelector('#sound').value;
-// [frequency ratio, amplitude, decay seconds]. Music box: bright tine with a quick metallic ping. Soft piano: warm
-// harmonics, a slightly detuned twin for body, fast first drop then a long tail. Bells: inharmonic partials, long ring.
-const VOICES={sine:{attack:.003,partials:[[1,1,1.5],[2,.3,.55],[3,.1,.3],[5.4,.07,.09]]},
- triangle:{attack:.006,partials:[[1,.75,1.8],[1.0016,.3,1.4],[2,.32,.7],[3,.13,.4],[4,.06,.25]]},
- bell:{attack:.002,partials:[[1,.68,2.4],[2,.3,1.6],[2.76,.22,1.1],[5.4,.1,.5],[8.93,.04,.25]]}},
- PAD={attack:.05,partials:[[1,1,1.6],[2,.22,.8],[3,.06,.4]]},MELODY_LEVEL=.25,SOFT_LEVEL=.1,PAD_LEVEL=.029,ECHO_LEVEL=.045;
-function release(v,when){try{v.gain.gain.cancelScheduledValues(when);v.gain.gain.setValueAtTime(v.level,when);v.gain.gain.linearRampToValueAtTime(0,when+.015);v.oscs.forEach(o=>{try{o.stop(when+.02)}catch{}})}catch{}}
-function strike(f,level,shape,pad=false){voices=voices.filter(v=>v.until>t);if(!pad)voices.filter(v=>!v.pad&&v.f===f).forEach(v=>{voices.splice(voices.indexOf(v),1);fadingVoices.push({...v,until:t+.08});try{v.gain.gain.cancelScheduledValues(t);v.gain.gain.setValueAtTime(v.level,t);v.gain.gain.linearRampToValueAtTime(0,t+.06);v.oscs.forEach(o=>{try{o.stop(t+.07)}catch{}})}catch{}});const same=voices.filter(v=>v.pad===pad);
- if(same.length>=(pad?5:6)){const old=same[0];voices.splice(voices.indexOf(old),1);if(old.pad)lastPadKey=null;fadingVoices=fadingVoices.filter(v=>v.until>t);fadingVoices.push({...old,until:t+.02});release(old,t)}
- const out=audio.createGain();out.gain.value=level;out.connect(master);const oscs=[];let end=t;
- for(const [ratio,amp,decay] of shape.partials){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f*ratio;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+shape.attack);g.gain.setTargetAtTime(0,t+shape.attack,decay/4.5);
-  o.connect(g).connect(out);const stop=t+shape.attack+decay*1.5;o.start(t);o.stop(stop);end=Math.max(end,stop);oscs.push(o)}
- const v={f,oscs,gain:out,level,pad,until:end,node:{stop:()=>release(v,audio.currentTime)}};voices.push(v)}
-// soft==='echo': the band answering in the background (Balk, Nov 20: line-end extras drowned the song), 15 dB under.
-const shape=VOICES[tone]||VOICES.sine;strike(freq[note],soft==='echo'?ECHO_LEVEL:soft?SOFT_LEVEL:MELODY_LEVEL,shape);
-if(harmony){const chord=note==='F5'||note==='A4'?[174.61,261.63,349.23,440]:note==='B4'||note==='D5'?[196,246.94,293.66,349.23,392]:[130.81,261.63,329.63,392];const signature=chord.join(',');
- if(signature!==lastPadKey||t>=padUntil){chord.forEach((f,i)=>strike(f,PAD_LEVEL*(i===0?.7:1)*(chord.length===5?.85:1),PAD,true));lastPadKey=signature;padUntil=t+.66}}
-}catch(e){setSoundFault(true);status.textContent='Sound is unavailable in this browser.'}}
-// Redesign item 5: small synthesised effects, all well under the melody (measured 8 to 20 dB under one note), none sudden.
-// Mute silences them. light: whoosh + sparkle; pff: a candle going out; firefly: a chime that climbs as the jar fills;
-// hello: choosing a person; again: Play Again; jarfull: a soft shimmer.
-let noiseBuf=null;
-const FIREFLY_NOTES=[783.99,880,987.77,1174.66,1318.51,1567.98,1760,1975.53,2349.32,2637.02,3135.96];
-function sfx(kind,n=0){if(muted)return;try{audioReady();const t=audio.currentTime;
- const tone=(f,at,dur,level)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(level,t+at+.006);g.gain.setTargetAtTime(0,t+at+.006,dur/4.5);o.connect(g).connect(master);o.start(t+at);o.stop(t+at+dur*1.4)};
- const noise=(at,dur,level,from,to,q=.8)=>{if(!noiseBuf){noiseBuf=audio.createBuffer(1,Math.round(audio.sampleRate*.6),audio.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
-  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=noiseBuf;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(from,t+at);f.frequency.exponentialRampToValueAtTime(to,t+at+dur);
-  g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(level,t+at+dur*.3);g.gain.linearRampToValueAtTime(0,t+at+dur);src.connect(f).connect(g).connect(master);src.start(t+at);src.stop(t+at+dur+.02)};
- // light (a star or candle lighting at the end of a line): halved Nov 20 so it decorates the line instead of covering it.
- if(kind==='light'){noise(0,.35,.04,400,2400);tone(1567.98,.24,.45,.016);tone(2093,.31,.45,.013);tone(2637,.38,.55,.011)}
- // pff: a candle going out, a soft breath with a low whoosh under it (Nov 20: was about 21 dB under a note, now about 10).
- else if(kind==='pff'){noise(0,.3,.3,2600,650,.7);noise(.03,.36,.16,700,180,.9)}
- // tada: the last candle; a bright little rising chord under the party arpeggio.
- else if(kind==='tada'){[783.99,987.77,1174.66,1567.98].forEach((f,k)=>tone(f,k*.06,1.1,.03))}
- // firefly: batch B row 13, was 1046.5*2^(n/40) Hz, so every other jar count was 50 cents off the key. Now it climbs the G
- // major pentatonic (G A B D E) from G5 to G7, one step for every 4 fireflies.
- else if(kind==='firefly'){const f=FIREFLY_NOTES[Math.min(FIREFLY_NOTES.length-1,Math.max(0,Math.round(Math.min(n,40)/4)))];tone(f,0,.3,.035);tone(f*1.5,.05,.3,.018)}
- else if(kind==='hello'){tone(523.25,0,.55,.07);tone(659.25,.17,.7,.07)}
- else if(kind==='again'){tone(392,0,.45,.06);tone(523.25,.12,.45,.06);tone(659.25,.24,.7,.06)}
- else if(kind==='jarfull'){[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,k*.07,1.3,.035))}
-}catch{}}
-// Step 4 help: the wait before the glow starts at 1.5 s, stretches 0.5 s for every line played without help (up to 6 s)
-// and shrinks 1 s when she needs help.
-let helpWait=1500;
-
-// Step 3, Follow the friend (docs/LEARNING_STEPS_20261120.md; replaced Copy me on Nov 20). No glow: the friend on the next
-// key calls her (hops, opens its singing mouth, sings its own note softly) and keeps bobbing until she taps it. After two
-// wrong keys, or a wait that adapts (2 s to start, 1.2-3.5 s: +0.3 s per line she manages alone, -0.5 s when she needed
-// help), the soft step-2 glow joins the friend. Step 4 uses the same call, only after its own pause (helpWait).
-// The copy* names stay so the save/resume/picker hooks did not have to move.
-const copy={phase:null,wrong:0,rescued:false,lineRescued:false,timers:[]};
-let loadedCopyAt=null,callWait=2000;
-function copyClear(){copy.timers.splice(0).forEach(clearTimeout);box.querySelectorAll('.key.call').forEach(k=>k.classList.remove('call'))}
-function copyStop(){copyClear();copy.phase=null;copy.rescued=false}
-function copyLater(fn,ms){copy.timers.push(setTimeout(fn,ms))}
-function copyActive(){return state.stage===3&&!free&&!state.complete&&!practiceFinished&&!document.body.classList.contains('choosing')}
-// The friend on `note` calls her. Its note sounds softly only once sound is already running (never before her first touch).
-function callFriend(note){const key=note&&box.querySelector(`[data-note="${note}"]`);if(!key)return;key.classList.remove('call');void key.offsetWidth;key.classList.add('call');if(!muted&&audio?.state==='running')sound(note,false,true)}
-function startPiece(delay=450){copyStop();if(!copyActive())return;copy.phase='call';copy.wrong=0;refreshNextCue();hints();
- const note=PHRASES[state.phrase][state.note];copyLater(()=>{if(copy.phase==='call')callFriend(note)},delay);copyLater(rescue,delay+callWait)}
-function rescue(){if(copy.phase!=='call'||copy.rescued||!copyActive())return;copy.rescued=true;copy.lineRescued=true;helpLines.add(state.phrase);hints()}
-function copyBeforeTap(){return false}
-function copyAfterTap(prior,result){if(prior.stage!==3)return;
- if(!result.advanced){copy.wrong++;if(copy.wrong>=2)rescue();return}
- const lineDone=state.complete||state.phrase!==prior.phrase;
- if(lineDone){callWait=copy.lineRescued?Math.max(1200,callWait-500):Math.min(3500,callWait+300);copy.lineRescued=false}
- copyStop();if(copyActive())startPiece(lineDone?700:380)}
-function hints(){
-  clearTimeout(hintTimer);clearTimeout(clearTimer);
-  const now=performance.now();
-  const wait=visualDelay(now,lastVisualAt);
-  const render=(showHint)=>{
-    lastVisualAt=performance.now();
-    box.querySelectorAll('.key').forEach(b=>b.classList.remove('hint','look','peek',...(state.stage===3?[]:['call'])));
-    if(state.complete||practiceFinished||free)return;
-    const notes=PHRASES[state.phrase];
-    if(!showHint)return;
-    const current=box.querySelector(`[data-note="${notes[state.note]}"]`);
-    if(state.stage===4&&current){callFriend(notes[state.note]);helpLines.add(state.phrase);hintTimer=setTimeout(()=>current.classList.add('hint'),1500);return}
-    current?.classList.add('hint');
-    if(state.stage===2)box.querySelector(`[data-note="${notes[state.note+1]}"]`)?.classList.add('look');
-  };
-  const visible=state.stage===2||state.stage===3&&copy.rescued||state.stage!==3&&state.extraHelp;
-  if(visible){if(wait)hintTimer=setTimeout(()=>render(true),wait);else render(true)}
-  else if(state.stage===4&&!state.complete){if(wait)clearTimer=setTimeout(()=>render(false),wait);else render(false);hintTimer=setTimeout(()=>render(true),Math.max(wait+350,helpWait))}
-  else{if(wait)hintTimer=setTimeout(()=>render(false),wait);else render(false)}
-}
-function refreshNextCue(){box.querySelectorAll('.key').forEach(k=>k.classList.remove('cue-active','quiet-cue','soft-cue'));if(free||state.complete||practiceFinished)return;const next=PHRASES[state.phrase]?.[state.note],key=next&&box.querySelector(`[data-note="${next}"]`);if(key){key.classList.add('cue-active');if(state.stage===2)key.classList.add('soft-cue');if(state.stage>=3)key.classList.add('quiet-cue')}}
-const tapQueue=[];function acceptTap(key){tapQueue.push(key);while(tapQueue.length)hit(tapQueue.shift())}
-const pressTimers=new Map();const singAt=new Map();function friendSings(el){if(!el)return;const now=performance.now();if(now-(singAt.get(el)??-1e9)<180||document.querySelectorAll('.key-note').length>=6)return;singAt.set(el,now);const r=el.getBoundingClientRect(),n=document.createElement('img');n.className='key-note';n.src='./art/valley/music-note.png';n.alt='';n.style.left=`${r.left+r.width*(.5+(Math.random()-.5)*.3)}px`;n.style.top=`${r.top+r.height*.42}px`;n.style.setProperty('--sway',`${Math.round(Math.random()*30-15)}px`);document.body.append(n);setTimeout(()=>n.remove(),1100)}
-function hit(key){const demo=state.stage===3&&copy.phase==='demo';if(playback.length)silencePiano();activity();
-if(demo&&copyBeforeTap()){sound(key,false,true);const k=box.querySelector(`[data-note="${key}"]`);if(k){k.classList.remove('pressed');void k.offsetWidth;k.classList.add('pressed');setTimeout(()=>k.classList.remove('pressed'),340)}return}const pressed=box.querySelector(`[data-note="${key}"]`);if(pressed){clearTimeout(pressTimers.get(pressed));pressed.classList.remove('pressed');void pressed.offsetWidth;pressed.classList.add('pressed');pressTimers.set(pressed,setTimeout(()=>{pressed.classList.remove('pressed');pressTimers.delete(pressed)},340));friendSings(pressed)}document.querySelector('#friend').classList.remove('celebrate');void document.querySelector('#friend').offsetWidth;document.querySelector('#friend').classList.add('celebrate');if(free||state.complete||practiceFinished){sound(key);return}let prior=state,nudgePending=false;const wanted=PHRASES[prior.phrase]?.[prior.note],correct=prior.stage===1&&key===wanted,phraseEnd=prior.note===PHRASES[prior.phrase].length-1;if(prior.stage===1){songTapCount++;if(correct)songHitCount++;const oldFlies=incentive.fireflies;incentive=magicIncentive(incentive,wanted,key,phraseEnd);renderJar();if(correct&&incentive.fireflies>oldFlies)flyToJar(pressed);const now=Date.now();wrongStreak=correct?0:(now-lastWrongAt<1200?wrongStreak+1:1);if(!correct)lastWrongAt=now;if(wrongStreak>=3){wrongStreak=0;nudgePending=true}if(oldFlies<40&&incentive.fireflies===40){const jar=document.querySelector("#firefly-jar");jar.classList.add("jar-full");sfx("jarfull");setTimeout(()=>jar.classList.remove("jar-full"),2000);const cake=document.querySelector("#cake");cake.classList.add("puff");setTimeout(()=>cake.classList.remove("puff"),1100)}if(incentive.invite&&!hasInvited){hasInvited=true;document.querySelector("#friend").classList.add("celebrate");document.querySelector("#stages").classList.add("has-news")}}let result=state.stage===1?press(state,key):practicePress(state,key);state=result.state;copyAfterTap(prior,result);
-if(prior.stage>1){const tnow=performance.now();if(lastTapAt)songMaxGap=Math.max(songMaxGap,tnow-lastTapAt);lastTapAt=tnow;if(!result.advanced)songWrong++;
- else if(prior.mistakes===0&&!prior.complete){const before=incentive.fireflies;incentive={...incentive,fireflies:Math.min(40,before+1)};if(incentive.fireflies>before){renderJar();flyToJar(pressed);setTimeout(()=>sfx('firefly',incentive.fireflies),480)}}
- if(result.advanced&&prior.stage===4&&prior.note===PHRASES[prior.phrase].length-1)helpWait=helpLines.has(prior.phrase)?Math.max(1500,helpWait-1000):Math.min(6000,helpWait+500)}if(prior.stage>1&&state.extraHelp&&!prior.extraHelp)helpLines.add(prior.phrase);if(result.sound&&result.advanced&&!prior.complete&&captureEligible){const now=performance.now();if(sessionNotes.length===0)startedAt=now;let ms=now-startedAt;if(sessionNotes.length<400&&ms<=600000)sessionNotes.push({key:result.sound,ms:Math.round(ms)});else tooLong=true}if(result.advanced&&prior.stage>1&&!prior.joining&&prior.clean&&prior.repetitions>=2&&prior.note===PHRASES[prior.phrase].length-1){const segment=validPerformance(sessionNotes);if(segment&&segment.length===PHRASES[prior.phrase].length&&segment.every((n,i)=>n.key===PHRASES[prior.phrase][i]))masteredPhrases[prior.phrase]=segment}if(result.advanced){words(prior.phrase,prior.note);if(prior.phrase===2&&prior.note===5)guestHop(true);if(prior.note===PHRASES[prior.phrase].length-1&&SONG_ID==='twinkle'){lightStar(prior.phrase,pressed);guestHop(true);singNote()}
-else if(prior.note===PHRASES[prior.phrase].length-1){candles[prior.phrase]=true;justLit=prior.phrase;guestHop(true);singNote();if(candles.every(Boolean))cakeReady=state.stage===1||state.complete;renderCandles();flyFlame(pressed,prior.phrase)}}if(result.sound)sound(result.sound,prior.stage===1?correct:result.advanced,prior.stage===1&&!correct||prior.stage>1&&!result.advanced);let echoMs=0;if(prior.stage===1&&result.advanced&&!state.complete&&state.phrase!==prior.phrase&&!muted)echoMs=echoLine(prior.phrase);let el=box.querySelector(`[data-note="${result.sound}"]`);if(el&&state.stage===1){cueNote=result.sound;showCue()}if(el){const now=performance.now();if(now-lastGlowAt>=1000){lastGlowAt=now;el.classList.add('lit');clearTimeout(lightTimers.get(el));lightTimers.set(el,setTimeout(()=>{el.classList.remove('lit');lightTimers.delete(el)},150))}}const completedNow=(state.stage===1&&!prior.complete&&state.complete)||(state.stage>1&&result.completed===true);if(completedNow){if(state.stage>1)practiceFinished=true;{const who=document.querySelector('#who').value;if(playedToday.date!==todayKey())playedToday={date:todayKey(),who:[]};if(!playedToday.who.includes(who))playedToday.who.push(who)}const playedByHeart=state.stage===4&&helpLines.size===0;if(playedByHeart)byHeart=todayKey();
-if(autoMove&&state.stage>=1&&state.stage<=4){const song=state.stage===1?(songTapCount>=PHRASES.flat().length?{hitPercent:Math.round(100*songHitCount/songTapCount)}:null):{wrong:songWrong,maxGapMs:Math.round(songMaxGap),rescuedLines:helpLines.size,lines:PHRASES.length};if(song){const moved=autoStageAfterSong(state.stage,songHits,song);songHits=moved.songHits;nextStage=moved.stage!==state.stage?moved.stage:null}}if(SONG_ID==='twinkle')starryFinale();else{if(candles.every(Boolean)){cakeReady=true;renderCandles()}if(cakeReady)startCelebration()}if(playedByHeart)shootingStars();completedStages=markStageCompleted(completedStages,state.stage);let recorded;if(captureEligible&&sessionNotes.length===PHRASES.flat().length&&sessionNotes.every((n,i)=>n.key===PHRASES.flat()[i]))recorded=validPerformance(sessionNotes);else if(masteredPhrases.length===4&&[0,1,2,3].every(i=>Array.isArray(masteredPhrases[i]))){let offset=0,joined=[];for(const segment of masteredPhrases){for(const n of segment)joined.push({key:n.key,ms:offset+n.ms});offset=joined.at(-1).ms+350}recorded=validPerformance(joined)}if(recorded&&!tooLong&&captureEligible)performances[state.stage]=recorded;sessionNotes=[];tooLong=false;captureEligible=true;showStickers()}if(state.complete||completedNow)status.textContent='Happy birthday!';else status.textContent=['','Magic play','Glow follow','Color path','Little hints','By heart'][state.stage];document.querySelector('#birthday-guest')?.classList.toggle('guest-dear',!state.complete&&state.phrase===2&&state.note>=4);hints();refreshNextCue();if(result.advanced&&!completedNow&&state.phrase!==prior.phrase&&state.stage<=3)scheduleIdleCue(500+echoMs);if(nudgePending&&!state.complete&&!cakeReady){showPaw();const target=box.querySelector(`[data-note="${PHRASES[state.phrase]?.[state.note]}"]`);if(target){target.classList.add("nudge");setTimeout(()=>target.classList.remove("nudge"),700)}}updateParentNote();save()}
-function renderJar(){const jar=document.querySelector('#firefly-jar'),lights=document.querySelector('#jar-lights');lights.replaceChildren();for(let i=0;i<Math.min(40,incentive.fireflies);i++){const light=document.createElement('span');light.className='jar-light';light.style.left=`${31+(i%5)*9.5}%`;light.style.top=`${68-Math.floor(i/5)*6}%`;lights.append(light)}jar.hidden=false}
-function flyToJar(key){const source=key?.getBoundingClientRect?.(),target=document.querySelector('#firefly-jar')?.getBoundingClientRect?.();if(!source||!target||!document.body?.append)return;const fly=document.createElement('span');fly.className='flying-firefly';const x=source.left+source.width/2,y=source.top+source.height/2;fly.style.left=`${x}px`;fly.style.top=`${y}px`;fly.style.setProperty('--dx',`${target.left+target.width/2-x}px`);fly.style.setProperty('--dy',`${target.top+target.height/2-y}px`);document.body.append(fly);setTimeout(()=>sfx('firefly',incentive.fireflies),480);setTimeout(()=>fly.remove(),550)}function syncAutoSwitch(){const box=document.querySelector('#auto-move');if(box)box.checked=autoMove}
-function pinStage(){autoMove=false;nextStage=null;songHits=[];syncAutoSwitch()}
-document.querySelector('#auto-move').addEventListener('change',e=>{autoMove=e.currentTarget.checked;nextStage=null;songHits=[];updateParentNote();save()});
-const STEP_WORDS=['','any key plays the song','she follows the softly glowing key','she follows the friend who calls her (no glow unless she needs it)','by heart, a friend calls only after a pause'];
-function updateParentNote(){const pct=incentive.taps?Math.round(100*incentive.hits/incentive.taps):0,who=document.querySelector('#who').value;let t=`She's on step ${state.stage}: ${STEP_WORDS[state.stage]}.`;
- if(state.stage===1&&incentive.taps)t+=` She hit the glowing key ${pct}% of the time.`;
- t+=autoMove?' Automatic: she moves up or back by herself.':' Step chosen by you.';if(byHeart)t+=` She played it by heart on ${byHeart}.`;
- t+=` Playing for ${who==='Valley friend'?'Pip':who}.`;if(playedToday.who.length)t+=` Played for today: ${playedToday.who.map(n=>n==='Valley friend'?'Pip':n).join(', ')}.`;document.querySelector('#parent-note').textContent=t}
-// P05: every new finger plays, whatever else is resting on the screen. No global lock; instead:
-// a contact much bigger than a fingertip is a resting palm and is ignored, and a second report of the same key within
-// SAME_KEY_MS is one press, not two. Pointers are tracked per id and can never stay stuck.
-const PALM_CONTACT_PX=90, SAME_KEY_MS=40, POINTER_STALE_MS=4000;
-const lastPressAt=new Map(), pointerTimers=new Map();
-function isPalm(e){return e.pointerType==='touch'&&(e.width>PALM_CONTACT_PX||e.height>PALM_CONTACT_PX)}
-function doubleFire(key){const now=performance.now(),last=lastPressAt.get(key)??-Infinity;lastPressAt.set(key,now);return now-last<SAME_KEY_MS}
-function trackPointer(id){active.add(id);clearTimeout(pointerTimers.get(id));pointerTimers.set(id,setTimeout(()=>{active.delete(id);pointerTimers.delete(id)},POINTER_STALE_MS))}
-// Each friend has a singing frame (eyes closed, mouth open) stacked on its idle sprite and cross-faded in while its note sounds.
-// Both images are in the page from the start, so the first press never waits for a download.
-const SING_ART=['pip','unicorn','caterpillar','cat','spider','unicorn_kitty','rayna','bear'];
-const toyKeyNames={D5:'Squishy Spider',E5:'Unicorn Kitty',G5:'Teddy Bear'};
-KEYS.forEach((key,i)=>{let b=document.createElement('button');b.className='key';b.dataset.note=key;b.style.setProperty('--c',colors[i]);b.setAttribute('aria-label',toyKeyNames[key]?`${key} piano key, ${toyKeyNames[key]}`:`${key} piano key`);b.innerHTML=`<img class="idle" src="./art/valley/${friendArt[i]}.webp" alt="" draggable="false"><img class="sing" src="./art/valley/sing_${SING_ART[i]}.webp" alt="" draggable="false">`;b.addEventListener('pointerdown',e=>{e.preventDefault();if(isPalm(e)||doubleFire(key))return;trackPointer(e.pointerId);acceptTap(key)});b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();acceptTap(key)}});box.append(b)});function releasePointer(e){active.delete(e.pointerId);if(!active.size&&pendingHintScroll){pendingHintScroll=false;const current=box.querySelector(`[data-note="${PHRASES[state.phrase][state.note]}"]`),view=document.querySelector('#keyboard-window');if(current&&!free&&!state.complete&&(current.offsetLeft<view.scrollLeft||current.offsetLeft+current.offsetWidth>view.scrollLeft+view.clientWidth))view.scrollLeft=Math.max(0,current.offsetLeft-(view.clientWidth-current.offsetWidth)/2)}}const accidentalNotes=['G4','A4','C5','D5','F5'];const accidentals=accidentalNotes.map(note=>{const a=document.createElement('div');a.className='accidental';a.setAttribute('aria-hidden','true');a.dataset.after=note;box.append(a);return a});function layoutAccidentals(){accidentals.forEach(a=>{const k=box.querySelector(`[data-note="${a.dataset.after}"]`);if(!k)return;const w=k.offsetWidth;a.style.width=`${w*.38}px`;a.style.height=`${k.offsetHeight*.5}px`;a.style.left=`${k.offsetLeft+w-w*.19-1}px`;a.style.top=`${k.offsetTop}px`})}if(typeof ResizeObserver!=='undefined')new ResizeObserver(layoutAccidentals).observe(box);layoutAccidentals();window.addEventListener('resize',layoutAccidentals);window.addEventListener('pointerup',releasePointer);window.addEventListener('pointercancel',e=>{active.delete(e.pointerId);if(!active.size)pendingHintScroll=false});function silencePiano(){playback.forEach(clearTimeout);playback=[];box.querySelectorAll('.key').forEach(k=>{if(k.classList.contains('replay-note')){clearTimeout(lightTimers.get(k));lightTimers.delete(k);k.classList.remove('replay-note')}});[...voices,...fadingVoices].forEach(v=>{try{v.node.stop()}catch{}});voices=[];fadingVoices=[];lastPadKey=null;padUntil=0}function interruptPiano(){copyStop();clearTimeout(idleTimer);handCue.hidden=true;pendingHintScroll=false;active.clear();clearTimeout(hintTimer);clearTimeout(clearTimer);lightTimers.forEach(clearTimeout);lightTimers.clear();box.querySelectorAll('.key').forEach(b=>b.classList.remove('lit','replay-note','hop','sing-now','pressed'));document.querySelectorAll('.key-note,.sung-note,.flying-flame,.blown-flame,.flying-firefly').forEach(n=>n.remove());silencePiano()}document.querySelector('#mute').onclick=()=>{muted=!muted;if(muted)silencePiano();const b=document.querySelector('#mute');b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="${muted?'m44 24 13 16m0-16L44 40':'M43 22q12 10 0 20M51 14q21 18 0 36'}"/></svg><span>${muted?'Muted':'Sound'}</span>`;b.setAttribute('aria-pressed',String(muted));b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')};window.addEventListener('blur',interruptPiano);window.addEventListener('focus',()=>{hints();scheduleIdleCue(8000);if(copyActive()&&!copy.phase)startPiece(600)});document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptPiano();else{hints();scheduleIdleCue(8000);if(copyActive()&&!copy.phase)startPiece(600)}});// P03: the celebration. When the last note lands the band plays the tune back once while each friend hops on its note,
-// fireflies drift up and the birthday person stands beside the cake. Each candle she puts out answers with its own chime
-// and a hop. After the last candle: a hop wave, a soft chord, and a big picture Play Again beside the cake.
-// Calm: one note at a time, no flashing, soft levels. Reduced motion keeps the music and a still, festive scene.
-let partyTime=false;const partyTimers=[];
-const TUNE_BEATS=[[.75,.25,1,1,1,2],[.75,.25,1,1,1,2],[.75,.25,1,1,1,1,2],[.75,.25,1,1,1,3]],BEAT_MS=300;
-function later(fn,ms){partyTimers.push(setTimeout(fn,ms))}
-function hopKey(note,delay=0){const key=box.querySelector(`[data-note="${note}"]`);if(!key)return;later(()=>{key.classList.remove('hop');void key.offsetWidth;key.classList.add('hop','sing-now');later(()=>key.classList.remove('hop'),600);later(()=>key.classList.remove('sing-now'),360)},delay)}
-function hopWave(){KEYS.forEach((note,i)=>hopKey(note,i*140))}
-function partySky(count){let sky=document.querySelector('#party-sky');if(!sky){sky=document.createElement('div');sky.id='party-sky';sky.setAttribute('aria-hidden','true');document.body.append(sky)}
- for(let i=0;i<count;i++){const f=document.createElement('span');f.className='party-firefly';f.style.left=`${4+Math.random()*92}%`;f.style.top=`${30+Math.random()*60}%`;f.style.setProperty('--size',`${16+Math.random()*16}px`);f.style.setProperty('--drift',`${Math.round(Math.random()*60-30)}px`);f.style.animationDelay=`${(Math.random()*4).toFixed(2)}s`;f.style.animationDuration=`${(6+Math.random()*3).toFixed(2)}s`;sky.append(f)}}
-// Item 7, echo: after she finishes a line in Magic play, the band plays that line back once, quickly, lighting the keys
-// and making each friend sing in order, so she sees where the tune lives. Any key she touches skips it. Nov 20: it starts
-// 700 ms after her last note (once that note has rung) and plays 15 dB under her (ECHO_LEVEL), a background answer.
-const ECHO_BEAT_MS=230;let echoUntil=0;
-function echoLine(p){let at=700;PHRASES[p].forEach((note,n)=>{const beat=SONGS[SONG_ID].beats[p][n];playback.push(setTimeout(()=>{sound(note,false,'echo');const key=box.querySelector(`[data-note="${note}"]`);if(key){key.classList.add('replay-note','sing-now');clearTimeout(lightTimers.get(key));lightTimers.set(key,setTimeout(()=>{key.classList.remove('replay-note','sing-now');lightTimers.delete(key)},Math.min(300,beat*ECHO_BEAT_MS)))}},at));at+=beat*ECHO_BEAT_MS});playback.push(setTimeout(()=>{playback=[]},at));echoUntil=performance.now()+at;return at}
-function playTuneBack(){let at=450;PHRASES.forEach((line,p)=>line.forEach((note,n)=>{const beat=SONGS[SONG_ID].beats[p][n];playback.push(setTimeout(()=>{sound(note,n===2||n===line.length-1);const key=box.querySelector(`[data-note="${note}"]`);if(key){key.classList.add('replay-note');clearTimeout(lightTimers.get(key));lightTimers.set(key,setTimeout(()=>{key.classList.remove('replay-note');lightTimers.delete(key)},Math.min(520,beat*BEAT_MS)))}hopKey(note);guestHop();if(n%2===0)singNote();if(SONG_ID==='twinkle')starSing(p,Math.min(420,beat*BEAT_MS))},at));at+=beat*BEAT_MS}));playback.push(setTimeout(()=>{playback=[]},at))}
-// The birthday person's cheering sprite (party hat drawn in) from the last note to Play Again; preloaded so the swap is instant.
-const CELEBRATE_ART={Rayna:'rayna',Mommy:'mommy',Daddy:'daddy',Ba:'ba',Grandpa:'grandpa',Veer:'veer',Ishan:'ishan','Valley friend':'pip'};Object.values(CELEBRATE_ART).forEach(n=>{const i=new Image();i.src=`./art/valley/celebrate_${n}.webp`});
-const GUEST_ART={Rayna:'characters_family_child1_card',Mommy:'family_adult1_idle',Daddy:'family_adult2_idle',Ba:'family_grandma_idle',Grandpa:'family_grandpa_idle',Veer:'family_child2_idle',Ishan:'family_ishan_idle','Valley friend':'characters_pip_idle'};
-function guestArt(party){const who=document.querySelector('#who').value,art=GUEST_ART[who]||GUEST_ART.Rayna,img=document.querySelector('#birthday-guest-art');if(img)img.src=party?`./art/valley/celebrate_${CELEBRATE_ART[who]||'rayna'}.webp`:`./art/valley/${art}.webp`}
-
-// Family scene (Balk, Nov 16): when the song ends, everyone else at the party pops in around the band, smaller than the
-// birthday person, and cheers. They stand in whatever room is free above the piano (measured each time, one row or two),
-// so they never cover the candles, cake, keys, buttons or the birthday person. Grown-ups tick who is coming (save: away).
-const FAMILY_ART={Rayna:[304,440],Mommy:[240,440],Daddy:[260,440],Ba:[254,440],Grandpa:[224,440],Veer:[275,440],Ishan:[252,330],'Valley friend':[422,440]};
-function partyPeople(){const who=document.querySelector('#who').value;return FAMILY.filter(n=>n!==who&&!away.includes(n))}
-function hideFamily(){document.querySelector('#family-scene')?.remove()}
-function showFamily(){hideFamily();if(free)return;const people=partyPeople();if(!people.length)return;
- const layer=document.createElement('div');layer.id='family-scene';layer.setAttribute('aria-hidden','true');
- people.forEach((n,i)=>{const img=document.createElement('img');img.src=`./art/valley/celebrate_${CELEBRATE_ART[n]}.webp`;img.alt='';img.className='fam';img.dataset.who=n;img.style.setProperty('--d',`${(.25+i*.16).toFixed(2)}s`);layer.append(img)});
- document.body.append(layer);layoutFamily();[120,450,1000].forEach(t=>setTimeout(layoutFamily,t))}
-// Pictures count only where they are drawn (object-fit: contain), so people can stand close beside the cake and the birthday person.
-function drawnRect(e){const r=e.getBoundingClientRect();if(e.tagName!=='IMG'||!e.naturalWidth)return r;const k=Math.min(r.width/e.naturalWidth,r.height/e.naturalHeight),w=e.naturalWidth*k,h=e.naturalHeight*k,[px,py]=getComputedStyle(e).objectPosition.split(' ').map(v=>parseFloat(v)/100),l=r.left+(r.width-w)*(isNaN(px)?.5:px),t=r.top+(r.height-h)*(isNaN(py)?.5:py);return {left:l,right:l+w,top:t,bottom:t+h,width:w,height:h}}
-function familyObstacles(kbTop){const out=[];document.querySelectorAll('button,#cake .cake-art,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star').forEach(e=>{if(e.closest('#settings,.keyboard-window,#family-scene,#birthday-pictures,.panel-data'))return;const r=drawnRect(e);if(!r.width||!r.height||r.top>=kbTop||r.width>innerWidth*.7)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||cs.opacity==='0')return;
- // The family stands behind the birthday person and the cake (drawn on top of them), so only their middles are kept clear.
- const keep=e.id==='birthday-guest-art'?.5:e.classList.contains('cake-art')?.8:1,trim=r.width*(1-keep)/2,pad=keep<1?0:6;out.push({l:r.left+trim-pad,r:r.right-trim+pad,t:r.top-4,b:r.bottom+4})});return out}
-function layoutFamily(){const layer=document.querySelector('#family-scene'),kbEl=document.querySelector('.keyboard-window');if(!layer||!kbEl)return;
- const base=kbEl.getBoundingClientRect().top-2,obs=familyObstacles(base+2),imgs=[...layer.children],edge=8;if(base<60)return;
- const gaps=(top,bot)=>{let free=[[edge,innerWidth-edge]];obs.filter(o=>o.b>top&&o.t<bot).forEach(o=>{free=free.flatMap(([a,b])=>o.r<=a||o.l>=b?[[a,b]]:[[a,o.l],[o.r,b]].filter(([x,y])=>y-x>8))});return free};
- const size=(img,H)=>{const [w,h]=FAMILY_ART[img.dataset.who];return {h:H*h/440,w:H*w/440}};
- const place=(H,rows,partial)=>{const slots=[];for(let r=0;r<rows;r++){const bottom=base-r*H*.5,hh=H*(r?.88:1);gaps(bottom-hh,bottom).forEach(([a,b])=>slots.push({a,b,bottom,row:r,H:hh,used:0,people:[]}))}
-  for(const img of imgs){let best=null;for(const sl of slots){const {w}=size(img,sl.H),need=sl.people.length?w*.7:w;if(sl.used+need>sl.b-sl.a)continue;const room=sl.b-sl.a-sl.used-need-(sl.row?40:0);if(!best||room>best.room)best={sl,need,room}}
-   if(!best){if(partial)continue;return null}best.sl.used+=best.need;best.sl.people.push(img)}
-  return slots};
- const guestH=document.querySelector('#birthday-guest')?.getBoundingClientRect().height||base,maxH=Math.min(base*.66,guestH*.62,180),minH=Math.max(38,base*.24);let plan=null;
- for(let H=maxH;H>=minH&&!plan;H*=.92)for(const rows of [1,2])if(!plan)plan=place(H,rows,false);
- if(!plan)plan=place(minH,2,true);
- imgs.forEach(img=>img.style.display='none');
- plan.forEach(sl=>{let x=sl.a+(sl.b-sl.a-sl.used)/2;sl.people.forEach((img,k)=>{const {w,h}=size(img,sl.H);if(k)x-=w*.3;Object.assign(img.style,{display:'block',left:`${x}px`,top:`${sl.bottom-h}px`,width:`${w}px`,height:`${h}px`,zIndex:String(sl.row?20:22)});x+=w})})}
-// Batch B row 11: the cheer runs as its own Web Animation on top of the CSS ones. Swapping a .cheer class used to replace and
-// then restart the entry animation (famIn, delayed, filled backwards), so each person vanished for up to 1.2 s.
-function familyCheer(){if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('#family-scene .fam').forEach((img,k)=>{try{img.animate([{transform:'none'},{transform:'translateY(-12%)',offset:.4},{transform:'none'}],{duration:700,delay:80+k*90,easing:'cubic-bezier(.3,.7,.4,1)'})}catch{}})}
-window.addEventListener('resize',()=>layoutFamily());if(typeof ResizeObserver!=='undefined'&&document.querySelector('.keyboard-window'))new ResizeObserver(()=>layoutFamily()).observe(document.querySelector('.keyboard-window'));document.querySelector('.keyboard-window')?.addEventListener('transitionend',()=>layoutFamily());
-function guestHop(big=false){const g=document.querySelector('#birthday-guest');if(!g)return;g.classList.remove('guest-hop','guest-cheer');void g.offsetWidth;g.classList.add(big?'guest-cheer':'guest-hop')}
-function singNote(){const g=document.querySelector('#birthday-guest')?.getBoundingClientRect?.();if(!g||!g.width)return;const n=document.createElement('img');n.className='sung-note';n.src='./art/valley/music-note.png';n.alt='';n.style.left=`${g.left+g.width*(.25+Math.random()*.5)}px`;n.style.top=`${g.top+g.height*.2}px`;n.style.setProperty('--sway',`${Math.round(Math.random()*40-20)}px`);document.body.append(n);setTimeout(()=>n.remove(),1700)}
-// Item 10: Twinkle Twinkle. One star per line waits in the sky; a finished line sends a sparkle up from her key and the
-// star wakes up. At the end the sky turns to night, every star twinkles, the band plays it back and the friends hop.
-const STAR_ART=['star1_sleepy','star2_giggly','star3_showoff','star4_shy','star5_silly','star6_grumpy'];
-function renderStars(){const sky=document.querySelector('#star-row');if(!sky)return;const lit=state.complete?PHRASES.length:(state.phrase||0);
- sky.replaceChildren(...PHRASES.map((_,i)=>{const s=document.createElement('span'),n=STAR_ART[i%STAR_ART.length];s.className='song-star'+(i<lit?' lit':'');s.dataset.star=n;s.style.setProperty('--i',String(i));
-  s.innerHTML=`<img class="sleep" src="./art/valley/${n}_sleep.webp" alt="" draggable="false"><img class="idle" src="./art/valley/${n}_idle.webp" alt="" draggable="false"><img class="sing" src="./art/valley/${n}_sing.webp" alt="" draggable="false">`;return s}))}
-// A star sings (mouth open) for a moment: when it wakes, and on each note of its line when the band plays the song back.
-function starSing(i,ms=420){const star=document.querySelectorAll('#star-row .song-star')[i];if(!star)return;star.classList.remove('singing');void star.offsetWidth;star.classList.add('singing');clearTimeout(star._sing);star._sing=setTimeout(()=>star.classList.remove('singing'),ms)}
-function lightStar(i,fromKey){const star=document.querySelectorAll('#star-row .song-star')[i];if(!star)return;const to=star.getBoundingClientRect(),from=fromKey?.getBoundingClientRect?.();
- if(from){const f=document.createElement('img');f.className='flying-flame';f.src='./art/valley/star_hero.webp';f.alt='';const x=from.left+from.width/2,y=from.top+from.height*.3;f.style.left=`${x}px`;f.style.top=`${y}px`;f.style.setProperty('--dx',`${to.left+to.width/2-x}px`);f.style.setProperty('--dy',`${to.top+to.height/2-y}px`);document.body.append(f);setTimeout(()=>f.remove(),700)}
- setTimeout(()=>{star.classList.add('lit','wake');starSing(i,700);sfx('light')},430)}
-function starryFinale(){startCelebration();document.body.classList.add('night');partyTime=true;document.body.classList.add('party');renderStars();syncChildAgain();layoutFamily()}
-function chooseSong(id){useSong(id);document.body.classList.toggle('twinkle',SONG_ID==='twinkle');document.querySelectorAll('#song-choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.song===SONG_ID)));document.querySelector('#picker-invite img').src=SONG_ID==='twinkle'?'./art/valley/star_hero.webp':'./art/valley/cake.webp'}
-// Top of the ladder: a whole song with no help at all. Two slow shooting stars cross the party band (calm, once).
-function shootingStars(){[0,1400].forEach((d,k)=>later(()=>{const st=document.createElement('img');st.className='shooting-star';st.src='./art/valley/star_hero.webp';st.alt='';st.style.top=`${8+k*14}vh`;document.body.append(st);sfx('light');setTimeout(()=>st.remove(),2600)},600+d))}
-function startCelebration(){endCelebration();candlesBlown=0;later(inviteCandles,6000);document.body.classList.add('celebrating');guestArt(true);guestHop(true);hopWave();partySky(14);showFamily();if(!muted)playTuneBack()}
-let answerAt=0;
-function candleAnswer(i,order=i){const now=performance.now(),wait=Math.max(0,answerAt-now);answerAt=now+wait+130;if(wait){later(()=>candleAnswer2(i,order),wait);return}candleAnswer2(i,order)}
-function candleAnswer2(i,order){const note=['G4','B4','D5','G5'][Math.min(order,3)];sound(note,order>=3);hopKey(note);guestHop(order>=3);singNote();hopKey(KEYS[7-i*2],120);const row=candleRect(i);
- if(row){const f=document.createElement('span');f.className='flying-firefly candle-firefly';f.style.left=`${row.left+row.width/2}px`;f.style.top=`${row.top}px`;f.style.setProperty('--dx','0px');f.style.setProperty('--dy',`${-Math.min(120,row.top+40)}px`);document.body.append(f);setTimeout(()=>f.remove(),1300)}}
-function orbitFireflies(){const cake=document.querySelector('#cake')?.getBoundingClientRect?.();if(!cake)return;const n=Math.max(4,Math.min(10,Math.round((incentive.fireflies||0)/4)));let sky=document.querySelector('#party-sky');if(!sky){sky=document.createElement('div');sky.id='party-sky';sky.setAttribute('aria-hidden','true');document.body.append(sky)}
- for(let k=0;k<n;k++){const f=document.createElement('span');f.className='orbit-firefly';f.style.left=`${cake.left+cake.width/2}px`;f.style.top=`${cake.top+cake.height*.45}px`;f.style.setProperty('--r',`${Math.round(cake.width*.55)}px`);f.style.animationDelay=`${(-k*4.2/n).toFixed(2)}s`;sky.append(f)}}
-function startParty(){partyTime=true;document.body.classList.add('party');syncChildAgain();orbitFireflies();layoutFamily();sparkBurst();later(()=>sfx('tada'),Math.max(0,answerAt-performance.now()));later(()=>{hopWave();guestHop(true);familyCheer();singNote();later(singNote,300);sound('G4',true);later(()=>sound('B4'),120);later(()=>sound('D5'),240);later(()=>sound('G5',true),360)},Math.max(250,answerAt-performance.now()+150));partySky(5);
- later(()=>{document.body.classList.add('party-again');syncChildAgain();layoutFamily()},1300)}
-function endCelebration(){partyTimers.splice(0).forEach(clearTimeout);hideFamily();const pk=document.querySelector('#child-pick');if(pk)pk.hidden=true;partyTime=false;document.querySelector('#birthday-guest')?.classList.remove('guest-dear');guestArt(false);document.querySelectorAll('.sung-note').forEach(n=>n.remove());document.body?.classList.remove('celebrating','party','party-again','night');document.querySelector('#party-sky')?.remove();box?.querySelectorAll?.('.key.hop').forEach(k=>k.classList.remove('hop'))}
-// P04 redesign: candles. Lighting: at the end of each line a flame flies from her key to the candle and lights it.
-// Blowing out: one swipe across the cake puts out every flame it crosses (a tap on one works too); a finger near a flame
-// without crossing makes it flicker.
-let justLit=-1,candlesBlown=0;const swipe=new Map();
-// Nov 20 (Balk: "the candles being off the cake"): the cake picture is drawn 'contain' inside its box, so the old row of
-// candles (4%-96% of the box, and at least 272 px at the ending) stood beside and above the drawn cake at every size.
-// Now the drawn cake is measured and each candle stands on its top (an oval centred at 446,128 in the 900x600 picture,
-// half-widths 362 x 87), the middle pair a little further back. The buttons stay wide invisible touch targets (64 px+).
-const CANDLE_BASES=[[243,150],[378,134],[522,134],[657,150]],CANDLE_TALL=.42;
-function cakeDrawn(){const cake=document.querySelector('#cake'),art=cake?.querySelector('.cake-art');if(!art)return null;const a=art.getBoundingClientRect();if(!a.width||!a.height)return null;const k=Math.min(a.width/900,a.height/600),w=900*k,h=600*k;return {k,left:a.left+(a.width-w)/2,top:a.top+(a.height-h),w,h}}
-function layoutCandles(){const d=cakeDrawn(),row=document.querySelector('#candles');if(!d||!row)return;
- [...row.children].forEach((b,i)=>{const c=b.querySelector('.candle');if(!c)return;const [bx,by]=CANDLE_BASES[i]||CANDLE_BASES[0],tall=d.h*CANDLE_TALL*(i===1||i===2?.92:1),wide=tall*213/320,r=b.getBoundingClientRect(),x=d.left+bx*d.k,y=d.top+by*d.k;
-  c.style.width=`${wide}px`;c.style.height=`${tall}px`;c.style.left=`${x-wide/2-r.left}px`;c.style.top=`${y-tall*306/320-r.top}px`});
- const paw=document.querySelector('#candle-paw'),cake=document.querySelector('#cake')?.getBoundingClientRect?.(),next=candles.findIndex(Boolean),last=candles.lastIndexOf(true);
- if(paw&&cake&&next>=0){const a=candleRect(next),z=candleRect(last);if(a){paw.style.left=`${a.left+a.width/2-cake.left}px`;paw.style.setProperty('--paw-top',`${a.bottom-cake.top}px`);paw.style.setProperty('--swipe',`${Math.round(z?z.left-a.left:0)}px`)}}}
-function candleRect(i){const c=document.querySelector(`#candles button[data-i="${i}"] .candle`)?.getBoundingClientRect?.();return c&&c.width?c:null}
-// What a finger can hit: the candle and its flame, with a generous margin (children aim at the flame).
-function candleSpans(){const row=document.querySelector('#candles');if(!row)return [];return [...row.children].map(b=>{const i=Number(b.dataset.i),c=candleRect(i)||b.getBoundingClientRect(),f=b.querySelector('.reward-flame')?.getBoundingClientRect?.();const top=f&&f.height?Math.min(c.top,f.top):c.top;return {i,left:c.left,right:c.right,cx:c.left+c.width/2,top,bottom:c.bottom,el:b}})}
-// Which candle a tap means: one right under the finger (its wax or its flame); else the lit candle whose wide button is
-// under the finger; else the nearest lit candle within reach. Generous on purpose, so a 3-year-old's tap always counts.
-function nearestCandle(x,y,target){const spans=candleSpans(),lit=spans.filter(c=>candles[c.i]);
- const direct=lit.find(c=>Math.abs(x-c.cx)<=(c.right-c.left)*.27&&y>=c.top-10&&y<=c.bottom+6);if(direct)return direct.i;
- const b=target?.closest?.('#candles button');if(b&&candles[Number(b.dataset.i)])return Number(b.dataset.i);
- const gap=spans.length>1?Math.abs(spans[1].cx-spans[0].cx):60,reach=Math.max(32,gap/2+6);
- const near=lit.filter(c=>Math.abs(x-c.cx)<=reach&&y>=c.top-28&&y<=c.bottom+30).sort((a,b)=>Math.abs(x-a.cx)-Math.abs(x-b.cx))[0];return near?near.i:-1}
-addEventListener('resize',()=>requestAnimationFrame(layoutCandles));
-function flyFlame(fromEl,i){const from=fromEl?.getBoundingClientRect?.(),to=candleRect(i);if(!from||!to)return;
- const f=document.createElement('img');f.className='flying-flame';f.src='./art/valley/flame-glow.webp';f.alt='';const x=from.left+from.width/2,y=from.top+from.height*.3;f.style.left=`${x}px`;f.style.top=`${y}px`;
- f.style.setProperty('--dx',`${to.left+to.width/2-x}px`);f.style.setProperty('--dy',`${to.top-y}px`);document.body.append(f);setTimeout(()=>f.remove(),700);setTimeout(()=>sfx('light'),420)}
-function blowCandle(i,lean){if(!cakeReady||!candles[i])return;const btn=document.querySelector(`#candles button[data-i="${i}"]`),flame=btn?.querySelector('.reward-flame')?.getBoundingClientRect?.();
- if(flame&&flame.width){const g=document.createElement('img');g.className='blown-flame';g.src='./art/valley/flame-glow.webp';g.alt='';g.style.left=`${flame.left}px`;g.style.top=`${flame.top}px`;g.style.width=`${flame.width}px`;g.style.height=`${flame.height}px`;g.style.setProperty('--lean',`${lean<0?-1:1}`);document.body.append(g);setTimeout(()=>g.remove(),600);
-  // Three soft wisps curl up from the wick, one after another.
-  [0,.12,.26].forEach((d,k)=>{const w=document.createElement('img');w.className='candle-smoke';w.src='./art/valley/smoke-wisp.webp';w.alt='';const sw=Math.max(18,flame.width*.7),sh=sw*200/120;w.style.width=`${sw}px`;w.style.height=`${sh}px`;w.style.left=`${flame.left+flame.width/2-sw/2+(k-1)*sw*.18}px`;w.style.top=`${flame.top+flame.height*.75-sh}px`;w.style.setProperty('--d',`${d}s`);w.style.setProperty('--sx',`${Math.round((lean<0?-1:1)*(4+k*6))}px`);w.style.setProperty('--sr',`${(lean<0?-1:1)*(8+k*8)}deg`);document.body.append(w);setTimeout(()=>w.remove(),1900)})}
- sfx('pff');try{navigator.vibrate?.(12)}catch{}
- candles[i]=false;candleAnswer(i,candlesBlown++);
- if(candles.every(x=>!x)){cakeReady=false;startParty();status.textContent='Happy birthday!';const cake=document.querySelector('#cake');cake.classList.add('puff');setTimeout(()=>cake.classList.remove('puff'),1100)}
- renderCandles();save()}
-// The last candle: sparkles burst out of the cake top (image art, like the fireflies).
-function sparkBurst(){const d=cakeDrawn();if(!d)return;const x=d.left+d.w/2,y=d.top+d.h*.2;for(let k=0;k<10;k++){const a=k/10*Math.PI*2,r=d.w*(.45+Math.random()*.25),sp=document.createElement('span');sp.className='blow-spark';sp.style.left=`${x}px`;sp.style.top=`${y}px`;sp.style.setProperty('--dx',`${Math.round(Math.cos(a)*r)}px`);sp.style.setProperty('--dy',`${Math.round(Math.sin(a)*r*.6-20)}px`);sp.style.animationDelay=`${(k%3)*.05}s`;document.body.append(sp);setTimeout(()=>sp.remove(),1100)}}
-// Balk, Nov 16: never blow out a candle for her. The candles stay lit until she puts them out, however long she takes;
-// Play Again is always beside them. A lit candle flickers now and then as a gentle invitation.
-function inviteCandles(){if(!cakeReady)return;document.querySelectorAll('#candles button[data-lit="true"]').forEach((b,k)=>later(()=>{b.classList.remove('flicker');void b.offsetWidth;b.classList.add('flicker')},k*140));later(inviteCandles,6000)}
-// A swipe counts from anywhere above the keys near the cake or the candle row (the row is wider than the cake on small
-// phones, so a swipe starting just left of the first candle used to be ignored).
-function bandPoint(e){const keysTop=document.querySelector('#keyboard-window')?.getBoundingClientRect?.().top??innerHeight,cake=document.querySelector('#cake')?.getBoundingClientRect?.(),row=document.querySelector('#candles')?.getBoundingClientRect?.();
- if(!cake||e.clientY>=keysTop)return false;const l=Math.min(cake.left,row?.width?row.left:cake.left),r=Math.max(cake.right,row?.width?row.right:cake.right);return e.clientX>=l-70&&e.clientX<=r+70}
-function nearFlames(x){for(const c of candleSpans()){const on=candles[c.i]&&cakeReady&&x!==null&&Math.abs(c.cx-x)<90;c.el.classList.toggle('near',on);if(on)c.el.style.setProperty('--away',c.cx>=x?'1':'-1')}}
-document.addEventListener('pointerdown',e=>{if(!cakeReady||!bandPoint(e))return;swipe.set(e.pointerId,e.clientX);const hit=nearestCandle(e.clientX,e.clientY,e.target);if(hit>=0)blowCandle(hit,0);nearFlames(e.clientX)},true);
-document.addEventListener('pointermove',e=>{if(!cakeReady||!swipe.has(e.pointerId))return;const prev=swipe.get(e.pointerId),x=e.clientX;swipe.set(e.pointerId,x);if(!bandPoint(e))return;
- const lo=Math.min(prev,x),hi=Math.max(prev,x);for(const c of candleSpans()){if(!candles[c.i])continue;if(c.cx>=lo&&c.cx<=hi)blowCandle(c.i,x-prev)}nearFlames(x)},true);
-['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{swipe.delete(e.pointerId);if(!swipe.size)nearFlames(null)},true));
-function syncChildAgain(){document.querySelector('#child-again').hidden=!(!free&&(state.complete||practiceFinished));const pick=document.querySelector('#child-pick');if(pick){const show=partyTime&&!free;if(show){const n=nextPerson(),art=choices.find(([x])=>x===n)?.[1];if(art)pick.querySelector('img').src=`./art/valley/${art}.webp`;pick.dataset.who=n||''}pick.hidden=!show}}function renderCandles(){syncChildAgain();if(cakeReady)document.body?.classList.add('cake-ready');else document.body?.classList.remove('cake-ready');if(cakeReady||partyTime)document.body?.classList.add('cake-stage');else document.body?.classList.remove('cake-stage');let row=document.querySelector('#candles');row.replaceChildren();candles.forEach((lit,i)=>{let b=document.createElement('button');b.dataset.lit=String(lit);b.dataset.i=String(i);b.innerHTML=`<span class="candle"><img src="./art/valley/candle-unlit.webp" alt="" draggable="false">${lit?'<img class="reward-flame" src="./art/valley/flame-glow.webp" alt="" draggable="false">':''}</span>`;b.disabled=!cakeReady||!lit;b.setAttribute('aria-label',lit?(cakeReady?'Put out candle':'Lit candle, finish the song first'):'Unlit candle');b.onclick=e=>{if(e.detail===0)blowCandle(i,0)};if(i===justLit){b.classList.add('just-lit');justLit=-1}row.append(b)});const next=candles.findIndex(Boolean),paw=document.querySelector('#candle-paw');paw.hidden=!cakeReady||next<0;layoutCandles()}
-renderCandles();function playSongbook(stage){playback.forEach(clearTimeout);playback=[];const notes=validPerformance(performances[stage]);if(!notes){status.textContent='No performance saved for this stage yet.';return}notes.forEach(n=>playback.push(setTimeout(()=>{sound(n.key);const key=box.querySelector(`[data-note="${n.key}"]`),now=performance.now();if(key&&now-lastGlowAt>=1000){lastGlowAt=now;key.classList.add('replay-note');clearTimeout(lightTimers.get(key));lightTimers.set(key,setTimeout(()=>{key.classList.remove('replay-note');lightTimers.delete(key)},650))}},n.ms)))}document.querySelector('#songbook').onclick=()=>playSongbook(state.stage);document.querySelector('#child-book').onclick=()=>{const shelf=document.querySelector('#child-shelf');setShelfOpen(shelf.hidden)};
-function openStageSettings(){const settings=document.querySelector('#settings');lockPanel();newGate();settings.open=true;document.querySelector('#stages').classList.remove('has-news');document.querySelector('#stages').setAttribute('aria-expanded','true');settings.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}document.querySelector('#choose-birthday').onclick=()=>{if(document.querySelector('#choose-birthday').disabled)return;openPicker()};// P09: Home and the grown-up gear need a deliberate press-and-hold with a filling ring, so a random tap never leaves the song.
-const HOLD_MS=1000;const pointersDown=new Set();['pointerdown'].forEach(t=>document.addEventListener(t,e=>pointersDown.add(e.pointerId),true));['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>pointersDown.delete(e.pointerId),true));window.addEventListener('blur',()=>pointersDown.clear());
-function holdToActivate(el,action){let start=0,frame=0,pointer=null;
- const stop=()=>{cancelAnimationFrame(frame);pointer=null;el.classList.remove('holding');el.style.setProperty('--hold','0')};
- el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pointersDown.size>1)return;pointer=e.pointerId;start=performance.now();el.classList.add('holding');
-  const tick=now=>{if(pointer===null)return;if(pointersDown.size>1){stop();return}const p=Math.min(1,(now-start)/HOLD_MS);el.style.setProperty('--hold',p.toFixed(3));if(p>=1){stop();action();return}frame=requestAnimationFrame(tick)};frame=requestAnimationFrame(tick)});
- ['pointerup','pointercancel','pointerleave'].forEach(type=>el.addEventListener(type,e=>{if(e.pointerId===pointer)stop()}));
- el.addEventListener('click',e=>{e.preventDefault();if(e.detail===0)action()});
- el.addEventListener('contextmenu',e=>e.preventDefault())}
-const home=document.querySelector('.topbar a');
-holdToActivate(home,leaveOrPicker);
-home.setAttribute('aria-label','Home (press and hold): back to choosing, then hold again for the Valley');
-holdToActivate(document.querySelector('#stages'),openStageSettings);
-document.querySelector('#stages').setAttribute('aria-label','Grown-up settings (press and hold)');// Item 8: the grown-up panel. Hold the gear 1 s, answer a sum that changes every time on a number pad (no phone keyboard),
-// then one screen of settings. Closing it locks it again.
-const panelEls=()=>[document.querySelector('#stage'),document.querySelector('#sound'),document.querySelector('#choose-birthday'),document.querySelector('#together'),document.querySelector('#auto-move'),...document.querySelectorAll('#stage-pictures button')];
-let gateSum=0,gateTyped='';
-function newGate(){const a=3+Math.floor(Math.random()*7),b=2+Math.floor(Math.random()*7);gateSum=a+b;gateTyped='';document.querySelector('#gate-question').textContent=`Grown-up check: what is ${a} + ${b}?`;document.querySelector('#gate-answer').textContent=' '}
-function lockPanel(){document.querySelector('#gate-view').hidden=false;document.querySelector('#settings-view').hidden=true;panelEls().forEach(el=>{if(el)el.disabled=true})}
-function unlockPanel(){document.querySelector('#gate-view').hidden=true;document.querySelector('#settings-view').hidden=false;panelEls().forEach(el=>{if(el)el.disabled=false});syncPanel();updateParentNote()}
-document.querySelector('#gate-pad').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.digit;if(!d)return;if(d==='back')gateTyped=gateTyped.slice(0,-1);else gateTyped+=d;document.querySelector('#gate-answer').textContent=gateTyped||' ';
- if(gateTyped.length>=String(gateSum).length){if(Number(gateTyped)===gateSum)unlockPanel();else{const q=document.querySelector('#gate-view');q.classList.remove('nope');void q.offsetWidth;q.classList.add('nope');setTimeout(newGate,450)}}});
-document.querySelector('#panel-close').onclick=()=>{document.querySelector('#settings').open=false};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#settings').open)document.querySelector('#settings').open=false});
-document.querySelector('#settings').addEventListener('toggle',e=>{document.querySelector('#stages').setAttribute('aria-expanded',String(e.currentTarget.open));if(!e.currentTarget.open)lockPanel()});
-// Settings controls.
-let volume=1,panelTheme='auto',resetArmed=0;
-function applyVolume(){if(master)try{master.gain.setTargetAtTime(volume,audio.currentTime,.03)}catch{master.gain.value=volume}}
-function syncPanel(){const tone=document.querySelector('#sound').value,who=document.querySelector('#who').value;
- document.querySelectorAll('#sound-choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===tone)));
- document.querySelectorAll('#who-choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.who===who)));
- document.querySelectorAll('#party-ticks button').forEach(b=>b.setAttribute('aria-pressed',String(!away.includes(b.dataset.who))));
- document.querySelectorAll('#theme-row button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===panelTheme)));
- document.querySelector('#volume').value=String(Math.round(volume*100));document.querySelector('#settings').dataset.theme=panelTheme;syncAutoSwitch();updateStagePictures()}
-document.querySelector('#sound-choices').addEventListener('click',e=>{const b=e.target.closest('button[data-tone]');if(!b)return;selectTone(b.dataset.tone);syncPanel();['G4','B4','D5'].forEach((n,k)=>setTimeout(()=>sound(n,k===2),k*180))});
-document.querySelector('#volume').addEventListener('input',e=>{volume=Math.min(1,Math.max(.2,Number(e.currentTarget.value)/100));applyVolume();save()});
-document.querySelector('#volume').addEventListener('change',()=>sound('C5'));
-
-document.querySelector('#theme-row').addEventListener('click',e=>{const b=e.target.closest('button[data-theme-choice]');if(!b)return;panelTheme=b.dataset.themeChoice;save();syncPanel()});
-document.querySelector('#reset-progress').onclick=()=>{const b=document.querySelector('#reset-progress');if(performance.now()-resetArmed>4000){resetArmed=performance.now();b.textContent='Tap again to reset';setTimeout(()=>{if(performance.now()-resetArmed>=3900)b.textContent='Reset progress'},4000);return}
- resetArmed=0;b.textContent='Reset progress';incentive={hits:0,taps:0,fireflies:0,lineHits:0,lineTaps:0,invite:false};completedStages=[];for(const k of Object.keys(performances))delete performances[k];songHits=[];nextStage=null;autoMove=true;playedToday={date:todayKey(),who:[]};
- document.querySelector('#stage').value='1';renderJar();reset();showStickers();syncPanel();updateParentNote();save()};
-function showCue(){const el=box.querySelector(`[data-note="${cueNote}"]`),view=document.querySelector('#keyboard-window');if(!el||state.stage!==1||free){document.querySelector('#key-cue').textContent='';return}const direction=keyDirection(el.offsetLeft,el.offsetWidth,view.scrollLeft,view.clientWidth),shape=shapes[KEYS.indexOf(cueNote)];document.querySelector('#key-cue').textContent=direction==='left'?`← Find ${shape}`:direction==='right'?`Find ${shape} →`:''}document.querySelector('#keyboard-window').addEventListener('scroll',showCue);
-document.querySelector('#left').onclick=()=>{document.querySelector('#keyboard-window').scrollBy({left:-220,behavior:'auto'})};document.querySelector('#right').onclick=()=>{document.querySelector('#keyboard-window').scrollBy({left:220,behavior:'auto'})};
-function selectTone(tone){document.querySelector('#sound').value=tone;save();[['#tone-musicbox','sine'],['#tone-piano','triangle'],['#tone-bells','bell']].forEach(([id,value])=>document.querySelector(id).setAttribute('aria-pressed',String(value===tone)))}[['#tone-musicbox','sine'],['#tone-piano','triangle'],['#tone-bells','bell']].forEach(([id,tone])=>{document.querySelector(id).onclick=()=>selectTone(tone)});document.querySelector('#child-free').onclick=()=>{document.querySelector('#free').click();document.querySelector('#child-voice').hidden=true;document.querySelector('#tone-choices').hidden=!free;if(free)selectTone(document.querySelector('#sound').value);document.querySelector('#child-free').setAttribute('aria-label',free?'Return to birthday song':'Free play')};document.querySelector('#child-voice').onclick=()=>{const selector=document.querySelector('#sound'),values=['sine','triangle','bell'];selectTone(values[(values.indexOf(selector.value)+1)%values.length]);document.querySelector('#child-voice').dataset.tone=selector.value;document.querySelector('#child-voice').setAttribute('aria-label',`Free play sound: ${selector.value}`)};function renderTogether(){const b=document.querySelector('#together');b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M20 44V16l25-6v29"/><circle cx="14" cy="44" r="6" fill="currentColor"/><circle cx="39" cy="39" r="6" fill="currentColor"/></svg><span>${together?'Together: on':'Together: off'}</span>`;b.setAttribute('aria-pressed',String(together))}document.querySelector('#together').onclick=()=>{if(document.querySelector('#stage').disabled)return;together=!together;save();renderTogether()};document.querySelector('#free').onclick=()=>{interruptPiano();pendingHintScroll=false;document.querySelector('#key-cue').textContent='';free=!free;document.body.classList.toggle('free-play',free);syncChildAgain();refreshNextCue();handCue.hidden=true;document.querySelector('#child-voice').dataset.tone=document.querySelector('#sound').value;document.querySelector('#child-voice').hidden=true;document.querySelector('#tone-choices').hidden=!free;if(free)selectTone(document.querySelector('#sound').value);document.querySelector('#child-free').setAttribute('aria-label',free?'Return to birthday song':'Free play');document.querySelector('#free').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>${free?'Back to song':'Free play'}</span>`;status.textContent=free?'Free play':'Birthday song';if(free){clearTimeout(hintTimer);clearTimeout(clearTimer);box.querySelectorAll('.key').forEach(b=>b.classList.remove('hint','look'));}else hints()};
-document.querySelector('#next').onclick=()=>{if(state.stage<5&&completedStages.includes(state.stage)){if(document.querySelector('#stage').disabled){openStageSettings();status.textContent='A grown-up can unlock the next stage.';return}pinStage();document.querySelector('#stage').value=String(state.stage+1);reset()}};
-function reset(persist=true){interruptPiano();endCelebration();if(nextStage&&autoMove){document.querySelector('#stage').value=String(nextStage);updateStagePictures?.()}nextStage=null;songTapCount=0;songHitCount=0;songWrong=0;songMaxGap=0;lastTapAt=0;helpLines.clear();document.querySelector('#child-voice').hidden=true;document.querySelector('#tone-choices').hidden=true;document.querySelector('#child-free').setAttribute('aria-label','Free play');practiceFinished=false;masteredPhrases=[];pendingHintScroll=false;cueNote=null;document.querySelector('#key-cue').textContent='';document.querySelector('#friend').classList.remove('celebrate');free=false;document.body.classList.remove('free-play');document.querySelector('#free').innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>Free play</span>';let stage=Number(document.querySelector('#stage').value);state=stage===1?newSong(stage):newPractice(stage);if(stage>=4)handCue.hidden=true;updateStagePictures();renderJar();updateParentNote();sessionNotes=[];tooLong=false;captureEligible=true;candles=[false,false,false,false];cakeReady=false;endCelebration();renderCandles();renderStars();words(0,0);status.textContent=['','Magic play','Follow','Follow the friend','By heart'][state.stage]||'';hints();refreshNextCue();showStickers();if(persist)save();if(state.stage===3)startPiece(900)}document.querySelector('#again').onclick=reset;document.querySelector('#child-again').onclick=()=>{sfx('again');reset()};document.querySelector('#song-choices').addEventListener('click',e=>{const b=e.target.closest('button[data-song]');if(!b)return;sfx('hello');chooseSong(b.dataset.song);reset();save()});document.querySelector('#child-pick').onclick=()=>{sfx('hello');openPicker()};document.querySelector('#stage').onchange=()=>{pinStage();reset()};const stagePictures=document.querySelector('#stage-pictures');[['characters_pip_idle','Magic'],['characters_unicorn_idle','Follow'],['characters_caterpillar_idle','Friend'],['stories_black-cat','By heart']].forEach(([art,label],i)=>{let b=document.createElement('button');b.disabled=true;b.dataset.stage=String(i+1);b.innerHTML=`<img src="./art/valley/${art}.webp" alt="" loading="lazy"><span>${label}</span>`;b.setAttribute('aria-label',`Stage ${i+1}: ${label}`);b.onclick=()=>{if(b.disabled)return;pinStage();document.querySelector('#stage').value=String(i+1);reset();settingsPanel.open=false};stagePictures.append(b)});function updateStagePictures(){Array.from(stagePictures.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===document.querySelector('#stage').value)))}updateStagePictures();
-// Standalone demo uses its own namespace; never reads or writes Valley save keys.
-function setShelfOpen(open){document.querySelector('#child-shelf').hidden=!open;document.querySelector('#child-book').setAttribute('aria-expanded',String(open));if(open)document.body?.classList.add('book-open');else document.body?.classList.remove('book-open')}function showStickers(){const childBook=document.querySelector('#child-book'),shelf=document.querySelector('#child-shelf'),playable=completedStages.filter(stage=>validPerformance(performances[stage]));childBook.hidden=!playable.length;if(childBook.hidden)setShelfOpen(false);shelf.replaceChildren();playable.forEach(stage=>{const b=document.createElement('button');b.setAttribute('aria-label',`Play stage ${stage} song`);b.innerHTML=`<img src="./art/valley/${['characters_pip_idle','characters_unicorn_idle','characters_caterpillar_idle','stories_black-cat'][Math.min(stage,4)-1]}.webp" alt="">`;b.onclick=()=>{playSongbook(stage);setShelfOpen(false)};shelf.append(b)});document.querySelector('#next').hidden=!(state.stage<5&&completedStages.includes(state.stage));const book=document.querySelector('#stickers');book.replaceChildren();playable.forEach(stage=>{let b=document.createElement('button');b.textContent='♪';b.setAttribute('aria-label',`Stage ${stage}: replay your song`);b.onclick=()=>playSongbook(stage);book.append(b)})}
-const KEY='birthday-piano-prototype-v1';let writable=true,fullscreenPreference=false;
-// Stress report, Nov 16: an unrecognised save (corrupt, older or newer build) used to block saving for good. Now it is copied
-// once to KEY.bad-<time> (only the latest copy is kept) and the game starts clean with saving on. Validation stays strict.
-function quarantineSave(raw){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(KEY+'.bad-'))localStorage.removeItem(k)}localStorage.setItem(`${KEY}.bad-${Date.now()}`,String(raw));localStorage.removeItem(KEY)}catch{writable=false}}
-try{const raw=localStorage.getItem(KEY);let saved=null;if(raw!=null&&raw!==''){try{saved=JSON.parse(raw)}catch{saved=undefined}if(saved===undefined||(saved!==null&&!compatibleSave(saved))){quarantineSave(raw);saved=null}}if(writable&&saved)saved=migrateSave(saved);if(writable&&saved)chooseSong(saved.song||'birthday');if(writable&&saved){if(['sine','triangle','bell'].includes(saved.sound))document.querySelector('#sound').value=saved.sound;together=saved.together===true;fullscreenPreference=saved.fullscreenPreference===true;autoMove=saved.autoMove!==false;if(validAway(saved.away))away=[...saved.away];if(validCopyAt(saved.copyAt))loadedCopyAt=saved.copyAt;if(typeof saved.byHeart==='string')byHeart=saved.byHeart;if(typeof saved.volume==='number'&&saved.volume>=.2&&saved.volume<=1)volume=saved.volume;if(['auto','light','dark'].includes(saved.panelTheme))panelTheme=saved.panelTheme;if(validPlayedToday(saved.playedToday)&&saved.playedToday.date===todayKey())playedToday={date:saved.playedToday.date,who:[...saved.playedToday.who]};if(validSongHits(saved.songHits))songHits=[...saved.songHits];renderTogether()}if(writable&&saved&&validIncentive(saved.incentive)){incentive={...saved.incentive};renderJar()}if(writable&&saved&&saved.v===1&&Number.isInteger(saved.stage)&&saved.stage>=1&&saved.stage<=5){document.querySelector('#stage').value=String(saved.stage);completedStages=markStageCompleted(saved.completedStages,0);if(Array.isArray(saved.candles)&&saved.candles.length===4&&saved.candles.every(x=>typeof x==='boolean')){candles=[...saved.candles];cakeReady=saved.cakeReady===true&&(saved.stage===1||saved.state?.complete===true);renderCandles()}if(saved.performances&&typeof saved.performances==='object')for(const st of [1,2,3,4,5]){const notes=validPerformance(saved.performances[st]);if(notes)performances[st]=notes}showStickers();if(FAMILY.includes(saved.who))document.querySelector('#who').value=saved.who;reset(false);let restored=restoreProgress(saved);if(restored&&restored.stage===saved.stage){state=restored;document.body?.classList.remove('choosing');status.textContent=state.complete?'Happy birthday!':['','Magic play','Glow follow','Color path','Little hints','By heart'][state.stage];captureEligible=state.phrase===0&&state.note===0;const restoredDraft=validFinalDraft(state,saved.finalDraft);if(restoredDraft){sessionNotes=restoredDraft;startedAt=performance.now()-restoredDraft.at(-1).ms;captureEligible=true}if(Array.isArray(saved.candles)&&saved.candles.length===4&&saved.candles.every(x=>typeof x==='boolean')){candles=[...saved.candles];cakeReady=saved.cakeReady===true&&(saved.stage===1||saved.state?.complete===true);renderCandles()}words(state.phrase,state.note);hints();refreshNextCue();showStickers()}}if(writable&&saved&&autoMove&&Number.isInteger(saved.nextStage)&&saved.nextStage>=1&&saved.nextStage<=4)nextStage=saved.nextStage}catch{writable=false}syncAutoSwitch();renderStars();
-if(state.stage===3&&!state.complete&&!document.body.classList.contains('choosing')){refreshNextCue();startPiece(900)}function save(){if(!writable){status.textContent='Saved progress cannot be safely updated on this device.';return}try{localStorage.setItem(KEY,JSON.stringify({v:1,stage:Number(document.querySelector('#stage').value),who:document.querySelector('#who').value,state,completedStages,performances,candles,cakeReady,incentive,sound:document.querySelector('#sound').value,together,fullscreenPreference,autoMove,songHits,playedToday,volume,panelTheme,song:SONG_ID,...(away.length?{away}:{}),...(byHeart?{byHeart}:{}),...(nextStage?{nextStage}:{}),...(validFinalDraft(state,sessionNotes)?{finalDraft:sessionNotes}:{})}))}catch{status.textContent='Saving is unavailable on this device.'}}if(cakeReady||state.complete)handCue.hidden=true;else positionHandCue();document.querySelector('#stage').addEventListener('change',save);document.querySelector('#sound').addEventListener('change',save);const picker=document.querySelector('#birthday-pictures'),choices=[['Rayna','characters_family_child1_card'],['Mommy','family_adult1_idle'],['Daddy','family_adult2_idle'],['Ba','family_grandma_idle'],['Grandpa','family_grandpa_idle'],['Veer','family_child2_idle'],['Ishan','family_ishan_idle'],['Valley friend','characters_pip_idle']];function requestImmersive(){fullscreenPreference=true;save();const message=document.querySelector("#fullscreen-status");if(document.fullscreenElement||document.webkitFullscreenElement){message.textContent="Fullscreen is on.";return}try{const request=document.documentElement?.requestFullscreen||document.documentElement?.webkitRequestFullscreen;if(typeof request!=="function"){message.textContent="Fullscreen is not supported in this browser.";return}message.textContent="Requesting fullscreen…";const pending=request.call(document.documentElement);pending?.then?.(()=>{message.textContent=document.fullscreenElement||document.webkitFullscreenElement?"Fullscreen is on.":"Fullscreen could not be confirmed."})?.catch?.(()=>{message.textContent="Fullscreen was not allowed. You can try again here."})}catch(error){message.textContent="Fullscreen was not allowed. You can try again here."}}document.querySelector("#fullscreen-retry").onclick=requestImmersive;// Balk, Nov 20: a fullscreen button beside the gear, straight off the main screen. One tap goes in, one tap comes out.
-// Shown only where the page can really go fullscreen: not iPhone Safari (no element fullscreen), not an installed app.
-const fullscreenButton=document.querySelector("#fullscreen");
-function fullscreenOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
-function canFullscreen(){const el=document.documentElement,app=window.matchMedia?.("(display-mode: fullscreen), (display-mode: standalone)")?.matches||navigator.standalone===true;return !app&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&typeof(el?.requestFullscreen||el?.webkitRequestFullscreen)==="function"}
-function syncFullscreenButton(){const on=fullscreenOn();fullscreenButton.hidden=!on&&!canFullscreen();fullscreenButton.setAttribute("aria-pressed",String(on));fullscreenButton.setAttribute("aria-label",on?"Leave fullscreen":"Fullscreen")}
-fullscreenButton.onclick=()=>{if(!fullscreenOn()){requestImmersive();return}const leave=document.exitFullscreen||document.webkitExitFullscreen;try{leave?.call(document)?.catch?.(()=>{})}catch{}};
-syncFullscreenButton();
-["fullscreenchange","webkitfullscreenchange"].forEach(t=>document.addEventListener(t,()=>{syncFullscreenButton();document.querySelector("#fullscreen-status").textContent=fullscreenOn()?"Fullscreen is on.":"Fullscreen is off. Tap Enter fullscreen to try again."}));const MAIN_FAMILY=['Rayna','Mommy','Daddy','Ba','Grandpa'],SIDE_FAMILY=['Veer','Ishan','Valley friend'];
-const CELEBRATE_OF={Rayna:'rayna',Mommy:'mommy',Daddy:'daddy',Ba:'ba',Grandpa:'grandpa',Veer:'veer',Ishan:'ishan','Valley friend':'pip'};
-function slideCakeTo(b){const cake=document.querySelector('#picker-invite'),c=cake.getBoundingClientRect(),r=b.getBoundingClientRect();cake.style.setProperty('--slide',`${Math.round(r.left+r.width/2-(c.left+c.width/2))}px`)}
-// Anyone she has played for today wears their party hat; all four family members in hats is a little family party.
-function refreshPickerHats(){if(playedToday.date!==todayKey())playedToday={date:todayKey(),who:[]};Array.from(picker.children).forEach(b=>{const who=b.dataset.who,art=choices.find(([n])=>n===who)?.[1],hat=playedToday.who.includes(who);b.classList.toggle('played',hat);b.querySelector('img').src=hat?`./art/valley/celebrate_${CELEBRATE_OF[who]}.webp`:`./art/valley/${art}.webp`});
- if(MAIN_FAMILY.every(n=>playedToday.who.includes(n))){const cards=Array.from(picker.children);cards.forEach((c,k)=>setTimeout(()=>{c.classList.remove('family-hop');void c.offsetWidth;c.classList.add('family-hop')},300+k*160));setTimeout(()=>sfx('jarfull'),300)}}
-function nextPerson(){return MAIN_FAMILY.find(n=>!playedToday.who.includes(n)&&n!==document.querySelector('#who').value)||MAIN_FAMILY.find(n=>n!==document.querySelector('#who').value)}
-function pickerGroup(g){document.body.classList.toggle('picker-group-2',g===2);const b=document.querySelector('#picker-more');b.setAttribute('aria-label',g===2?'Back to Rayna, Mommy, Daddy, Ba and Grandpa':'More family: Veer, Ishan and Pip');b.innerHTML=g===2?'<img src="./art/valley/family_adult1_idle.webp" alt=""><img src="./art/valley/family_grandma_idle.webp" alt="">':'<img src="./art/valley/family_child2_idle.webp" alt=""><img src="./art/valley/family_ishan_idle.webp" alt="">'}
-function openPicker(){pickerGroup(SIDE_FAMILY.includes(document.querySelector('#who').value)?2:1);interruptPiano();settingsPanel.open=false;endCelebration();document.body?.classList.add('choosing');refreshPickerHats();schedulePickerHint(2400);wobbleSongChoice()}
-// Once per visit, the song she isn't on gives a little wobble on the picker (reduced motion: no wobble).
-let songWobbled=false;function wobbleSongChoice(){if(songWobbled)return;songWobbled=true;setTimeout(()=>{const b=document.querySelector('#song-choices button[aria-pressed="false"]');if(!b||!document.body.classList.contains('choosing'))return;b.classList.add('wobble');setTimeout(()=>b.classList.remove('wobble'),1200)},1200)}
-function buildWhoChoices(){const ticks=document.querySelector('#party-ticks');if(ticks&&!ticks.children.length)choices.forEach(([who,art])=>{const b=document.createElement('button');b.type='button';b.dataset.who=who;b.setAttribute('aria-label',`${who} comes to the party`);b.innerHTML=`<img src="./art/valley/${art}.webp" alt="">`;b.onclick=()=>{away=away.includes(who)?away.filter(n=>n!==who):[...away,who];save();syncPanel();if(document.querySelector('#family-scene'))showFamily()};ticks.append(b)});
- const row=document.querySelector('#who-choices');if(!row||row.children.length)return;choices.forEach(([who,art])=>{const b=document.createElement('button');b.type='button';b.dataset.who=who;b.setAttribute('aria-label',who);b.innerHTML=`<img src="./art/valley/${art}.webp" alt="">`;
- b.onclick=()=>{document.querySelector('#who').value=who;refreshBirthdayPictures();reset();save();syncPanel();updateParentNote()};row.append(b)})}
-function refreshBirthdayPictures(){const who=document.querySelector('#who').value;Array.from(picker.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.who===who)));const art=choices.find(([name])=>name===who)?.[1]||choices[0][1],img=document.querySelector('#birthday-guest-art');img.src=`./art/valley/${art}.webp`;img.alt=who;document.querySelector('#birthday-guest').setAttribute('aria-label',`Birthday for ${who}`)}choices.forEach(([who,art])=>{const b=document.createElement('button');b.dataset.group=SIDE_FAMILY.includes(who)?'2':'1';b.innerHTML=`<img src="./art/valley/${art}.webp" alt="" draggable="false">`;b.dataset.who=who;b.setAttribute('aria-label',who);b.onclick=()=>{clearPickerHints();setTimeout(()=>sfx('hello'),0);requestImmersive();if(!muted){try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume()?.catch?.(()=>{})}catch{}}document.querySelector('#who').value=who;hasInvited=false;incentive={hits:0,taps:0,fireflies:0,lineHits:0,lineTaps:0,invite:false};renderJar();reset();refreshBirthdayPictures();b.classList.add('chosen');slideCakeTo(b);document.body?.classList.add('selecting');setTimeout(()=>{document.body?.classList.remove('choosing');document.body?.classList.remove('selecting');b.classList.remove('chosen');document.querySelector('#picker-invite').style.removeProperty('--slide');lastCueAt=-Infinity;scheduleIdleCue(500);if(copyActive()&&copy.phase!=='turn')startPiece(300)},650)};picker.append(b)});picker.addEventListener('pointerdown',e=>{if(e.target!==picker)return;const choices=Array.from(picker.children).map(button=>({button,rect:button.getBoundingClientRect()})).filter(({rect})=>e.clientY>=rect.top&&e.clientY<=rect.bottom&&e.clientX>=rect.left-8&&e.clientX<=rect.right+8);if(!choices.length)return;choices.sort((a,b)=>Math.abs(e.clientX-(a.rect.left+a.rect.right)/2)-Math.abs(e.clientX-(b.rect.left+b.rect.right)/2));e.preventDefault();choices[0].button.click()});refreshBirthdayPictures();buildWhoChoices();let pickerHintTimer,pickerIdleTimer;function clearPickerHints(){clearTimeout(pickerHintTimer);clearTimeout(pickerIdleTimer);Array.from(picker.children).forEach(card=>card.classList.remove('picker-hint'))}function showPickerHint(){if(!document.body?.classList.contains('choosing')||document.body.classList.contains('selecting'))return;const cards=Array.from(picker.children);cards.forEach(card=>card.classList.add('picker-hint'));clearTimeout(pickerHintTimer);pickerHintTimer=setTimeout(()=>cards.forEach(card=>card.classList.remove('picker-hint')),1200);schedulePickerHint(20000)}function schedulePickerHint(delay){clearTimeout(pickerIdleTimer);pickerIdleTimer=setTimeout(showPickerHint,delay)}document.querySelector('#picker-invite').onclick=showPickerHint;picker.addEventListener('pointerdown',()=>schedulePickerHint(20000));document.querySelector('#picker-more').onclick=()=>{sfx('hello');pickerGroup(document.body.classList.contains('picker-group-2')?1:2)};pickerGroup(SIDE_FAMILY.includes(document.querySelector('#who').value)?2:1);
-if(document.body?.classList.contains('choosing')){schedulePickerHint(2400);refreshPickerHats()}document.querySelector('#who').addEventListener('change',()=>{refreshBirthdayPictures();save();words(state.phrase,state.note)});
-window.__pianoReady=true;document.documentElement.classList.add('boot-ok');
-// Item 9: offline support once the game is running (never blocks play; ignored where unsupported).
-try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch{}
-try{sessionStorage.removeItem('piano-boot-reload');const u=new URL(location.href);if(u.searchParams.has('fresh')){u.searchParams.delete('fresh');history.replaceState(history.state,'',u.toString())}}catch{}
-if(document.body.classList.contains('choosing'))wobbleSongChoice();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="./art/valley/icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./art/valley/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Piano" />
+    <meta name="theme-color" content="#e6f4ff" />
+    <link rel="preload" as="image" href="./art/valley/bg_shared_layer0.webp" />
+    <link rel="preload" as="image" href="./art/valley/bg_map_layer1.webp" />
+    <link rel="preload" as="image" href="./art/valley/bg_map_layer2.webp" />
+    <link rel="preload" as="image" href="./art/valley/cake.webp" />
+    <link rel="preload" as="image" href="./art/valley/characters_family_child1_card.webp" />
+    <link rel="preload" as="image" href="./art/valley/family_adult1_idle.webp" />
+    <link rel="preload" as="image" href="./art/valley/family_adult2_idle.webp" />
+    <link rel="preload" as="image" href="./art/valley/family_grandpa_idle.webp" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta charset="utf-8" />
+    <title>Birthday Piano</title>
+    <link rel="stylesheet" href="./piano.css?v=c3ffa06" />
+    <script>
+      // Update-proofing: if the game module cannot load (for example a phone still holding an old cached song.mjs after an update),
+      // hide the half-built page, show the butterfly, and reload once with a fresh URL. Never loops.
+      (function () {
+        var KEY = "piano-boot-reload";
+        function fail() {
+          if (window.__pianoReady) return;
+          document.documentElement.classList.add("boot-failed");
+          try {
+            if (sessionStorage.getItem(KEY)) return;
+            sessionStorage.setItem(KEY, "1");
+            var u = new URL(location.href);
+            u.searchParams.set("fresh", Date.now());
+            location.replace(u.toString());
+          } catch (e) {}
+        }
+        window.addEventListener("error", function (e) {
+          if (
+            !window.__pianoReady &&
+            (e.error instanceof SyntaxError || /module|export|import/i.test(String(e.message)))
+          )
+            fail();
+        });
+        setTimeout(fail, 10000);
+      })();
+    </script>
+  </head>
+  <body class="choosing">
+    <div id="turn-sideways" aria-hidden="true"><img src="./art/valley/turn-sideways.webp" alt="" /></div>
+    <div id="boot" aria-hidden="true"><img src="./art/valley/characters_pip_idle.webp" alt="" /></div>
+    <div class="valley-backdrop" aria-hidden="true">
+      <img src="./art/valley/bg_shared_layer0.webp" alt="" />
+      <img src="./art/valley/bg_map_layer1.webp" alt="" />
+      <img src="./art/valley/bg_map_layer2.webp" alt="" />
+    </div>
+    <main>
+      <nav class="topbar" aria-label="Piano navigation">
+        <a aria-label="Home to the Valley" href="https://bpatel814.github.io/valley/"></a>
+        <h1>Birthday Piano</h1>
+        <button
+          id="stages"
+          aria-label="Open grown-up stage settings"
+          aria-controls="settings"
+          aria-expanded="false"
+        ></button>
+        <button id="fullscreen" type="button" aria-label="Fullscreen" aria-pressed="false" hidden></button>
+        <button id="mute" aria-label="Mute sound" aria-pressed="false"></button>
+      </nav>
+      <label for="who" hidden>Birthday recipient</label>
+      <select id="who" hidden>
+        <option value="Rayna">● Rayna</option>
+        <option value="Mommy">♥ Mommy</option>
+        <option value="Daddy">◆ Daddy</option>
+        <option value="Ba">Ba</option>
+        <option value="Grandpa">▲ Grandpa</option>
+        <option value="Veer">Veer</option>
+        <option value="Ishan">Ishan</option>
+        <option value="Valley friend">★ Valley friend</option>
+      </select>
+      <div id="song-choices" aria-label="Choose a song">
+        <button type="button" data-song="birthday" aria-label="Happy Birthday" aria-pressed="true">
+          <img src="./art/valley/cake.webp" alt="" />
+        </button>
+        <button
+          type="button"
+          data-song="twinkle"
+          aria-label="Twinkle Twinkle Little Star"
+          aria-pressed="false"
+        >
+          <img src="./art/valley/star_hero.webp" alt="" />
+        </button>
+      </div>
+      <div id="birthday-pictures" aria-label="Choose whose birthday"></div>
+      <button id="picker-more" type="button" aria-label="More family: Veer, Ishan and Pip">
+        <img src="./art/valley/family_child2_idle.webp" alt="" />
+        <img src="./art/valley/family_ishan_idle.webp" alt="" />
+      </button>
+      <div id="star-row" aria-hidden="true"></div>
+      <img id="night-sky" src="./art/valley/night-sky.webp" alt="" aria-hidden="true" />
+      <div id="birthday-guest" aria-label="Birthday person">
+        <img id="birthday-guest-art" alt="" />
+        <img class="guest-cake" src="./art/valley/cake.webp" alt="" />
+      </div>
+      <div id="firefly-jar" class="firefly-jar" aria-hidden="true">
+        <img src="./art/valley/firefly-jar-face.webp" alt="" />
+        <div id="jar-lights"></div>
+      </div>
+      <section class="play-area" aria-label="Piano and birthday cake">
+        <div id="cake" aria-label="Birthday cake">
+          <div id="candles" aria-label="Birthday candles"></div>
+          <img id="candle-paw" src="./art/valley/ui_hand.webp" alt="" aria-hidden="true" hidden />
+          <img class="cake-art" src="./art/valley/cake.webp" alt="" />
+        </div>
+        <div class="keyboard-window" id="keyboard-window">
+          <div class="piano" id="keys" aria-label="Piano keys"></div>
+          <div class="hand-cue demonstrate" id="hand-cue" aria-hidden="true">
+            <img src="./art/valley/ui_hand.webp" alt="" />
+          </div>
+        </div>
+        <p id="key-cue" aria-live="polite"></p>
+      </section>
+      <button id="child-again" type="button" aria-label="Play the birthday song again" hidden></button>
+      <button id="child-pick" type="button" aria-label="Play for someone else" hidden>
+        <img src="./art/valley/characters_family_child1_card.webp" alt="" draggable="false" />
+      </button>
+      <button id="child-free" type="button" aria-label="Free play">♫</button>
+      <div id="tone-choices" aria-label="Choose a free play sound" hidden>
+        <button id="tone-musicbox" type="button" aria-label="Music box sound"></button>
+        <button id="tone-piano" type="button" aria-label="Piano sound"></button>
+        <button id="tone-bells" type="button" aria-label="Bell sound"></button>
+      </div>
+      <p class="status" id="status" aria-live="polite">Magic play</p>
+      <p id="lyrics" aria-label="Song words"></p>
+      <div class="controls"></div>
+    </main>
+    <script type="module" src="./js/main.mjs?v=c3ffa06"></script>
+  </body>
+</html>

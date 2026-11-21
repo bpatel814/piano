@@ -14,10 +14,31 @@ const TWINKLE = Object.freeze([
   ['G4','G4','D5','D5','E5','E5','D5'],
   ['C5','C5','B4','B4','A4','A4','G4']
 ].map(l => Object.freeze(l)));
-export const SONGS = Object.freeze({
-  birthday: Object.freeze({phrases: BIRTHDAY, beats: [[.75,.25,1,1,1,2],[.75,.25,1,1,1,2],[.75,.25,1,1,1,1,2],[.75,.25,1,1,1,3]], pieces: [[3,3],[3,3],[2,2,3],[3,3]]}),
-  twinkle: Object.freeze({phrases: TWINKLE, beats: TWINKLE.map(() => [1,1,1,1,1,1,2]), pieces: TWINKLE.map(() => [4,3])})
+const CHORDS = Object.freeze({
+  C: Object.freeze([130.81, 261.63, 329.63, 392]),
+  F: Object.freeze([174.61, 261.63, 349.23, 440]),
+  G: Object.freeze([196, 246.94, 293.66, 392]),
+  G7: Object.freeze([196, 246.94, 293.66, 349.23, 392]),
+  D7: Object.freeze([146.83, 220, 261.63, 369.99])
 });
+export const SONGS = Object.freeze({
+  birthday: Object.freeze({
+    phrases: BIRTHDAY,
+    beats: [[.75,.25,1,1,1,2],[.75,.25,1,1,1,2],[.75,.25,1,1,1,1,2],[.75,.25,1,1,1,3]],
+    chords: Object.freeze({G4: CHORDS.C, A4: CHORDS.F, B4: CHORDS.G7, C5: CHORDS.C, D5: CHORDS.G7, E5: CHORDS.C, F5: CHORDS.F, G5: CHORDS.C}),
+    light: Object.freeze([1567.98, 2093, 2637]),
+    jarfull: Object.freeze([523.25, 659.25, 783.99, 1046.5])
+  }),
+  twinkle: Object.freeze({
+    phrases: TWINKLE,
+    beats: TWINKLE.map(() => [1,1,1,1,1,1,2]),
+    chords: Object.freeze({G4: CHORDS.G, A4: CHORDS.D7, B4: CHORDS.G, C5: CHORDS.C, D5: CHORDS.G, E5: CHORDS.C, F5: CHORDS.D7, G5: CHORDS.G}),
+    light: Object.freeze([1567.98, 1975.53, 2349.32]),
+    jarfull: Object.freeze([783.99, 987.77, 1174.66, 1567.98])
+  })
+});
+export function chordFor(note, id = SONG_ID) { const s = SONGS[id] || SONGS.birthday; return s.chords[note] || s.chords.G4; }
+export const JAR_FULL = 25;
 // The song being played. PHRASES is a live binding: importers always see the current song's lines.
 export let SONG_ID = 'birthday';
 export let PHRASES = BIRTHDAY;
@@ -130,7 +151,7 @@ export function magicIncentive(previous, expected, played, endOfPhrase = false) 
   if (!KEYS.includes(expected) || !KEYS.includes(played)) return p;
   const correct = expected === played, lineHits = p.lineHits + Number(correct), lineTaps = p.lineTaps + 1;
   const qualified = (p.qualified||0) + Number(endOfPhrase && lineHits / lineTaps >= .8);
-  return {hits:p.hits+Number(correct), taps:p.taps+1, qualified, fireflies:Math.min(qualified>=4?40:39,p.fireflies+Number(correct)),
+  return {hits:p.hits+Number(correct), taps:p.taps+1, qualified, fireflies:Math.min(JAR_FULL,p.fireflies+Number(correct)),
     lineHits:endOfPhrase?0:lineHits, lineTaps:endOfPhrase?0:lineTaps,
     invite:endOfPhrase && lineTaps > 0 && lineHits / lineTaps >= .8};
 }
@@ -157,7 +178,8 @@ export function autoStageAfterSong(stage, history, song) {
     const wrong = Number.isInteger(song.wrong) ? song.wrong : 0;
     if (rescued >= STUCK_LINES * lines / 4 || wrong > 10) return {stage:stage - 1, songHits:[]};
     if (stage === STEPS) return {stage, songHits:recent};
-    const good = stage === 2 ? wrong <= 3 && (Number(song.maxGapMs) || 0) <= 4000 : lines - rescued >= Math.ceil(lines * .75);
+    // A Step 2 pause of up to eight seconds still counts toward moving up.
+    const good = stage === 2 ? wrong <= 3 && (Number(song.maxGapMs) || 0) <= 8000 : lines - rescued >= Math.ceil(lines * .75);
     const next = [...recent, good ? 100 : 0].slice(-AUTO_UP_SONGS);
     return next.length === AUTO_UP_SONGS && next.every(p => p === 100) ? {stage:stage + 1, songHits:[]} : {stage, songHits:next};
   }
@@ -180,17 +202,8 @@ export function migrateSave(saved) {
 export const FAMILY = Object.freeze(['Rayna','Mommy','Daddy','Ba','Grandpa','Veer','Ishan','Valley friend']);
 export function validPlayedToday(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>k==='date'||k==='who')&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.who)&&x.who.length<=FAMILY.length&&x.who.every(n=>FAMILY.includes(n))&&new Set(x.who).size===x.who.length}
 
-// Step 3 (Copy me): where the piece holding note `note` of line `phrase` starts and ends, at a growth level:
-// 0 = the song's shortest pieces, 1 = half a line, 2 = the whole line.
-export function copyPiece(songId, phrase, note, level = 0) {
-  const song = SONGS[songId] || SONGS.birthday, len = song.phrases[phrase]?.length || 0;
-  if (!len) return null;
-  const sizes = level >= 2 ? [len] : level === 1 ? [Math.ceil(len / 2), len - Math.ceil(len / 2)] : song.pieces[phrase];
-  let start = 0;
-  for (const size of sizes) { if (note < start + size) return {start, end: start + size}; start += size; }
-  return {start: Math.min(note, len - 1), end: len};
-}
-export function validCopyAt(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>['phrase','note','level'].includes(k))&&[x.phrase,x.note,x.level].every(Number.isInteger)&&x.phrase>=0&&x.phrase<6&&x.note>=0&&x.note<8&&x.level>=0&&x.level<=2}
+// Validate the legacy Copy me cursor before restoring old saves.
+function validCopyAt(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>['phrase','note','level'].includes(k))&&[x.phrase,x.note,x.level].every(Number.isInteger)&&x.phrase>=0&&x.phrase<6&&x.note>=0&&x.note<8&&x.level>=0&&x.level<=2}
 
 // Who is NOT coming to the family scene after the song (grown-up ticks). Missing or empty = everyone comes.
 export function validAway(x){return Array.isArray(x)&&x.length<=FAMILY.length&&x.every(n=>FAMILY.includes(n))&&new Set(x).size===x.length}

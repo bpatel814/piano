@@ -1,0 +1,268 @@
+import { FAMILY } from '../song.mjs?v=c3ffa06';
+import { game } from './state.mjs?v=c3ffa06';
+
+// The birthday person's cheering sprite (party hat drawn in) from the last note to Play Again; preloaded so the swap is instant.
+const CELEBRATE_ART = {
+  Rayna: 'rayna',
+  Mommy: 'mommy',
+  Daddy: 'daddy',
+  Ba: 'ba',
+  Grandpa: 'grandpa',
+  Veer: 'veer',
+  Ishan: 'ishan',
+  'Valley friend': 'pip',
+};
+
+const GUEST_ART = {
+  Rayna: 'characters_family_child1_card',
+  Mommy: 'family_adult1_idle',
+  Daddy: 'family_adult2_idle',
+  Ba: 'family_grandma_idle',
+  Grandpa: 'family_grandpa_idle',
+  Veer: 'family_child2_idle',
+  Ishan: 'family_ishan_idle',
+  'Valley friend': 'characters_pip_idle',
+};
+
+function guestArt(party) {
+  const who = document.querySelector('#who').value,
+    art = GUEST_ART[who] || GUEST_ART.Rayna,
+    img = document.querySelector('#birthday-guest-art');
+  if (img)
+    img.src = party
+      ? `./art/valley/celebrate_${CELEBRATE_ART[who] || 'rayna'}.webp`
+      : `./art/valley/${art}.webp`;
+}
+
+// Family scene (Balk, Nov 16): when the song ends, everyone else at the party pops in around the band, smaller than the
+// birthday person, and cheers. They stand in whatever room is free above the piano (measured each time, one row or two),
+// so they never cover the candles, cake, keys, buttons or the birthday person. Grown-ups tick who is coming (save: away).
+const FAMILY_ART = {
+  Rayna: [304, 440],
+  Mommy: [240, 440],
+  Daddy: [260, 440],
+  Ba: [254, 440],
+  Grandpa: [224, 440],
+  Veer: [275, 440],
+  Ishan: [252, 330],
+  'Valley friend': [422, 440],
+};
+
+function partyPeople() {
+  const who = document.querySelector('#who').value;
+  return FAMILY.filter((n) => n !== who && !game.away.includes(n));
+}
+
+function hideFamily() {
+  document.querySelector('#family-scene')?.remove();
+}
+
+function showFamily() {
+  hideFamily();
+  if (game.free) return;
+  const people = partyPeople();
+  if (!people.length) return;
+  const layer = document.createElement('div');
+  layer.id = 'family-scene';
+  layer.setAttribute('aria-hidden', 'true');
+  people.forEach((n, i) => {
+    const img = document.createElement('img');
+    img.src = `./art/valley/celebrate_${CELEBRATE_ART[n]}.webp`;
+    img.alt = '';
+    img.className = 'fam';
+    img.dataset.who = n;
+    img.style.setProperty('--d', `${(0.25 + i * 0.16).toFixed(2)}s`);
+    layer.append(img);
+  });
+  document.body.append(layer);
+  layoutFamily();
+  [120, 450, 1000].forEach((t) => setTimeout(layoutFamily, t));
+}
+
+// Pictures count only where they are drawn (object-fit: contain), so people can stand close beside the cake and the birthday person.
+function drawnRect(e) {
+  const r = e.getBoundingClientRect();
+  if (e.tagName !== 'IMG' || !e.naturalWidth) return r;
+  const k = Math.min(r.width / e.naturalWidth, r.height / e.naturalHeight),
+    w = e.naturalWidth * k,
+    h = e.naturalHeight * k,
+    [px, py] = getComputedStyle(e)
+      .objectPosition.split(' ')
+      .map((v) => parseFloat(v) / 100),
+    l = r.left + (r.width - w) * (isNaN(px) ? 0.5 : px),
+    t = r.top + (r.height - h) * (isNaN(py) ? 0.5 : py);
+  return { left: l, right: l + w, top: t, bottom: t + h, width: w, height: h };
+}
+
+function familyObstacles(kbTop) {
+  const out = [];
+  document
+    .querySelectorAll(
+      'button,.topbar a,#cake .cake-art,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
+    )
+    .forEach((e) => {
+      if (e.closest('#settings,.keyboard-window,#family-scene,#birthday-pictures,.panel-data')) return;
+      const r = drawnRect(e);
+      if (!r.width || !r.height || r.top >= kbTop || r.width > innerWidth * 0.7) return;
+      const cs = getComputedStyle(e);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return;
+      // The family stands behind the birthday person and the cake (drawn on top of them), so only their middles are kept clear.
+      const keep = e.id === 'birthday-guest-art' ? 0.5 : e.classList.contains('cake-art') ? 0.8 : 1,
+        trim = (r.width * (1 - keep)) / 2,
+        pad = keep < 1 ? 0 : 6;
+      out.push({ l: r.left + trim - pad, r: r.right - trim + pad, t: r.top - 4, b: r.bottom + 4 });
+    });
+  return out;
+}
+
+function layoutFamily() {
+  const layer = document.querySelector('#family-scene'),
+    keyboard = document.querySelector('.keyboard-window');
+  if (!layer || !keyboard) return;
+  const base = keyboard.getBoundingClientRect().top - 2;
+  if (base < 60) return;
+  const obstacles = familyObstacles(base + 2),
+    gap = 5;
+  const people = [...layer.children]
+    .map((img) => {
+      const [width, height] = FAMILY_ART[img.dataset.who];
+      return { img, width: width / 440, height: height / 440 };
+    })
+    .sort((a, b) => b.width - a.width);
+  const gaps = (top, bottom, blocked) => {
+    let free = [[8, innerWidth - 8]];
+    for (const { l, r, t, b } of blocked) {
+      if (b <= top || t >= bottom) continue;
+      free = free.flatMap(([left, right]) =>
+        r <= left || l >= right
+          ? [[left, right]]
+          : [
+              [left, l],
+              [r, right],
+            ].filter(([start, end]) => end - start > gap),
+      );
+    }
+    return free;
+  };
+  const row = (group, bottom, height, blocked, back = false) => {
+    const slots = gaps(bottom - height, bottom, blocked).map(([left, right]) => ({
+      left,
+      right,
+      used: 0,
+      people: [],
+    }));
+    for (const person of group) {
+      const width = person.width * height;
+      const slot = slots
+        .filter((s) => s.right - s.left - s.used >= width + (s.used ? gap : 0))
+        .sort((a, b) => b.right - b.left - b.used - (a.right - a.left - a.used))[0];
+      if (!slot) return null;
+      slot.used += width + (slot.used ? gap : 0);
+      slot.people.push({ ...person, width, height: person.height * height });
+    }
+    return slots.flatMap((slot) => {
+      let x = (slot.left + slot.right - slot.used) / 2;
+      return slot.people.map((person) => {
+        const placed = { ...person, x, y: bottom - person.height, bottom, back };
+        x += person.width + gap;
+        return placed;
+      });
+    });
+  };
+  const twoRows = (height) => {
+    // Keep Pip and wings at the front. Keep the back row away from heads in that row.
+    for (let mask = 1; mask < (1 << people.length) - 1; mask++) {
+      const front = people.filter((_, i) => mask & (1 << i));
+      const back = people.filter((_, i) => !(mask & (1 << i)));
+      if (back.some((p) => p.img.dataset.who === 'Valley friend')) continue;
+      const low = row(front, base, height, obstacles);
+      if (!low) continue;
+      const heads = low.map((p) => ({
+        l: p.x + p.width * 0.18,
+        r: p.x + p.width * 0.82,
+        t: p.y - 3,
+        b: p.y + p.height * 0.56,
+      }));
+      const high = row(back, base - height * 0.52, height * 0.88, [...obstacles, ...heads], true);
+      if (high) return [...low, ...high];
+    }
+    return null;
+  };
+  const guestHeight = document.querySelector('#birthday-guest').getBoundingClientRect().height || base;
+  const maxHeight = Math.min(base * 0.66, guestHeight * 0.62, 180),
+    comfortable = Math.max(38, base * 0.24);
+  let plan = null;
+  for (let h = maxHeight; h >= comfortable && !plan; h *= 0.92) plan = row(people, base, h, obstacles);
+  for (let h = maxHeight; h >= 24 && !plan; h *= 0.92) plan = twoRows(h) || row(people, base, h, obstacles);
+  if (!plan) return;
+  for (const p of plan)
+    Object.assign(p.img.style, {
+      left: `${p.x}px`,
+      top: `${p.y}px`,
+      width: `${p.width}px`,
+      height: `${p.height}px`,
+      zIndex: p.back ? '20' : '22',
+    });
+}
+
+// Batch B row 11: the cheer runs as its own Web Animation on top of the CSS ones. Swapping a .cheer class used to replace and
+// then restart the entry animation (famIn, delayed, filled backwards), so each person vanished for up to 1.2 s.
+function familyCheer() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#family-scene .fam').forEach((img, k) => {
+    try {
+      img.animate(
+        [{ transform: 'none' }, { transform: 'translateY(-12%)', offset: 0.4 }, { transform: 'none' }],
+        { duration: 700, delay: 80 + k * 90, easing: 'cubic-bezier(.3,.7,.4,1)' },
+      );
+    } catch {}
+  });
+}
+
+function guestHop(big = false) {
+  const g = document.querySelector('#birthday-guest');
+  if (!g) return;
+  g.classList.remove('guest-hop', 'guest-cheer');
+  void g.offsetWidth;
+  g.classList.add(big ? 'guest-cheer' : 'guest-hop');
+}
+
+function singNote() {
+  const g = document.querySelector('#birthday-guest')?.getBoundingClientRect?.();
+  if (!g || !g.width) return;
+  const n = document.createElement('img');
+  n.className = 'sung-note';
+  n.src = './art/valley/music-note.png';
+  n.alt = '';
+  n.style.left = `${g.left + g.width * (0.25 + Math.random() * 0.5)}px`;
+  n.style.top = `${g.top + g.height * 0.2}px`;
+  n.style.setProperty('--sway', `${Math.round(Math.random() * 40 - 20)}px`);
+  document.body.append(n);
+  setTimeout(() => n.remove(), 1700);
+}
+
+function initFamily() {
+  Object.values(CELEBRATE_ART).forEach((n) => {
+    const i = new Image();
+    i.src = `./art/valley/celebrate_${n}.webp`;
+  });
+
+  window.addEventListener('resize', () => layoutFamily());
+
+  if (typeof ResizeObserver !== 'undefined' && document.querySelector('.keyboard-window'))
+    new ResizeObserver(() => layoutFamily()).observe(document.querySelector('.keyboard-window'));
+
+  document.querySelector('.keyboard-window')?.addEventListener('transitionend', () => layoutFamily());
+}
+
+export {
+  CELEBRATE_ART,
+  familyCheer,
+  guestArt,
+  guestHop,
+  hideFamily,
+  initFamily,
+  layoutFamily,
+  showFamily,
+  singNote,
+};

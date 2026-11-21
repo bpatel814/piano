@@ -1,0 +1,316 @@
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=c3ffa06';
+import { sound } from './audio.mjs?v=c3ffa06';
+import { save } from './main.mjs?v=c3ffa06';
+import { friendSings } from './play.mjs?v=c3ffa06';
+import { box, game, helpLines } from './state.mjs?v=c3ffa06';
+
+let hintTimer;
+
+let clearTimer;
+
+let idleTimer;
+
+let lastVisualAt = -Infinity;
+
+const handCue = document.querySelector('#hand-cue');
+
+function positionHandCue() {
+  const note = game.free ? KEYS[0] : PHRASES[game.state.phrase]?.[game.state.note],
+    key = note && box.querySelector(`[data-note="${note}"]`);
+  if (!key) return;
+  const size = Math.round(Math.max(44, Math.min(84, key.offsetWidth * 0.72, key.offsetHeight * 0.34)));
+  handCue.style.width = handCue.style.height = `${size}px`;
+  handCue.style.left = `${Math.max(0, Math.min(box.clientWidth - size, key.offsetLeft + key.offsetWidth / 2 - size / 2))}px`;
+  handCue.style.top = `${Math.max(0, key.offsetTop + key.offsetHeight * 0.25 - size / 2)}px`;
+  handCue.style.bottom = 'auto';
+  handCue.dataset.note = note;
+}
+
+// P06: the one way to show the paw. Always called after the song state has moved on, so paw and glow agree.
+function showPaw() {
+  positionHandCue();
+  handCue.hidden = false;
+  handCue.classList.remove('demonstrate');
+  void handCue.offsetWidth;
+  handCue.classList.add('demonstrate');
+}
+
+function pawAllowed() {
+  return (
+    !document.hidden &&
+    !document.body.classList.contains('choosing') &&
+    (game.free ||
+      (!game.cakeReady &&
+        !game.state.complete &&
+        !game.practiceFinished &&
+        (game.state.stage < 3 || game.state.extraHelp)))
+  );
+}
+
+function scheduleIdleCue(delay) {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (!pawAllowed()) return;
+    const remaining = 3000 - (performance.now() - game.lastCueAt);
+    if (remaining > 0) {
+      scheduleIdleCue(remaining);
+      return;
+    }
+    game.lastCueAt = performance.now();
+    showPaw();
+    scheduleIdleCue(3000);
+  }, delay);
+}
+
+function activity() {
+  handCue.hidden = true;
+  handCue.classList.remove('demonstrate');
+  game.lastCueAt = performance.now();
+  scheduleIdleCue(3000);
+}
+
+// Step 3, Follow the friend (docs/LEARNING_STEPS_20261120.md; replaced Copy me on Nov 20). No glow: the friend on the next
+// key calls her (hops, opens its singing mouth, sings its own note softly) and keeps bobbing until she taps it. After two
+// wrong keys, or a wait that adapts (2 s to start, 1.2-3.5 s: +0.3 s per line she manages alone, -0.5 s when she needed
+// help), the soft step-2 glow joins the friend. Step 4 uses the same call, only after its own pause (helpWait).
+// The copy* names stay so the save/resume/picker hooks did not have to move.
+const copy = { phase: null, wrong: 0, rescued: false, lineRescued: false, timers: [] };
+
+let callWait = 2000;
+
+function copyClear() {
+  copy.timers.splice(0).forEach(clearTimeout);
+  box.querySelectorAll('.key.call').forEach((k) => k.classList.remove('call'));
+}
+
+function copyStop() {
+  copyClear();
+  copy.phase = null;
+  copy.rescued = false;
+}
+
+function copyLater(fn, ms) {
+  copy.timers.push(setTimeout(fn, ms));
+}
+
+function copyActive() {
+  return (
+    game.state.stage === 3 &&
+    !game.free &&
+    !game.state.complete &&
+    !game.practiceFinished &&
+    !document.body.classList.contains('choosing')
+  );
+}
+
+// The friend calls visually. Delayed help can whisper after a touch has unlocked audio.
+function callFriend(note, whisper = false) {
+  const key = note && box.querySelector(`[data-note="${note}"]`);
+  if (!key) return;
+  key.classList.remove('call');
+  void key.offsetWidth;
+  key.classList.add('call');
+  friendSings(key);
+  if (whisper && !game.muted && game.audio?.state === 'running') sound(note, false, true);
+}
+
+function startPiece(delay = 450) {
+  copyStop();
+  if (!copyActive()) return;
+  copy.phase = 'call';
+  copy.wrong = 0;
+  refreshNextCue();
+  hints();
+  const note = PHRASES[game.state.phrase][game.state.note];
+  copyLater(() => {
+    if (copy.phase === 'call') callFriend(note);
+  }, delay);
+  copyLater(rescue, delay + callWait);
+}
+
+function rescue() {
+  if (copy.phase !== 'call' || copy.rescued || !copyActive()) return;
+  copy.rescued = true;
+  copy.lineRescued = true;
+  helpLines.add(game.state.phrase);
+  callFriend(PHRASES[game.state.phrase][game.state.note], true);
+  hints();
+}
+
+function copyAfterTap(prior, result) {
+  if (prior.stage !== 3) return;
+  if (!result.advanced) {
+    copy.wrong++;
+    if (copy.wrong >= 2) rescue();
+    return;
+  }
+  const lineDone = game.state.complete || game.state.phrase !== prior.phrase;
+  if (lineDone) {
+    callWait = copy.lineRescued ? Math.max(1200, callWait - 500) : Math.min(3500, callWait + 300);
+    copy.lineRescued = false;
+  }
+  copyStop();
+  if (copyActive()) startPiece(lineDone ? 700 : 380);
+}
+
+function hints() {
+  clearTimeout(hintTimer);
+  clearTimeout(clearTimer);
+  const now = performance.now();
+  const wait = visualDelay(now, lastVisualAt);
+  const render = (showHint) => {
+    lastVisualAt = performance.now();
+    box
+      .querySelectorAll('.key')
+      .forEach((b) => b.classList.remove('hint', 'peek', ...(game.state.stage === 3 ? [] : ['call'])));
+    if (game.state.complete || game.practiceFinished || game.free) return;
+    const notes = PHRASES[game.state.phrase];
+    if (!showHint) return;
+    const current = box.querySelector(`[data-note="${notes[game.state.note]}"]`);
+    if (game.state.stage === 4 && current) {
+      callFriend(notes[game.state.note], true);
+      helpLines.add(game.state.phrase);
+      hintTimer = setTimeout(() => current.classList.add('hint'), 1500);
+      return;
+    }
+    current?.classList.add('hint');
+  };
+  const visible =
+    game.state.stage === 2 ||
+    (game.state.stage === 3 && copy.rescued) ||
+    (game.state.stage !== 3 && game.state.extraHelp);
+  if (visible) {
+    if (wait) hintTimer = setTimeout(() => render(true), wait);
+    else render(true);
+  } else if (game.state.stage === 4 && !game.state.complete) {
+    if (wait) clearTimer = setTimeout(() => render(false), wait);
+    else render(false);
+    hintTimer = setTimeout(() => render(true), Math.max(wait + 350, game.helpWait));
+  } else {
+    if (wait) hintTimer = setTimeout(() => render(false), wait);
+    else render(false);
+  }
+}
+
+let glowWarmTimer;
+
+let glowStrongTimer;
+
+function clearGlowRamp() {
+  clearTimeout(glowWarmTimer);
+  clearTimeout(glowStrongTimer);
+  game.nextCue?.key.classList.remove('glow-warm', 'glow-strong');
+}
+
+function refreshNextCue() {
+  const { stage, phrase, note } = game.state;
+  const expected =
+    !game.free &&
+    !game.state.complete &&
+    !game.practiceFinished &&
+    !document.body.classList.contains('choosing') &&
+    PHRASES[phrase]?.[note];
+  const key = expected && box.querySelector(`[data-note="${expected}"]`);
+  if (
+    game.nextCue &&
+    game.nextCue.key === key &&
+    game.nextCue.stage === stage &&
+    game.nextCue.phrase === phrase &&
+    game.nextCue.note === note
+  )
+    return;
+  clearGlowRamp();
+  game.nextCue?.key.classList.remove('cue-active', 'quiet-cue', 'soft-cue');
+  game.nextCue = key ? { key, stage, phrase, note } : null;
+  if (!key) return;
+  key.classList.add('cue-active');
+  if (stage >= 3) key.classList.add('quiet-cue');
+  if (stage !== 2) return;
+  key.classList.add('soft-cue');
+  glowWarmTimer = setTimeout(() => key.classList.add('glow-warm'), 1500);
+  glowStrongTimer = setTimeout(() => {
+    key.classList.remove('glow-warm');
+    key.classList.add('glow-strong');
+    if (pawAllowed() && performance.now() - game.lastCueAt >= 3000 && handCue.hidden) {
+      game.lastCueAt = performance.now();
+      showPaw();
+      scheduleIdleCue(3000);
+    }
+  }, 3000);
+}
+
+function syncAutoSwitch() {
+  const box = document.querySelector('#auto-move');
+  if (box) box.checked = game.autoMove;
+}
+
+function pinStage() {
+  game.autoMove = false;
+  game.nextStage = null;
+  game.songHits = [];
+  syncAutoSwitch();
+}
+
+const STEP_WORDS = [
+  '',
+  'any key plays the song',
+  'she follows the softly glowing key',
+  'she follows the friend who calls her (no glow unless she needs it)',
+  'by heart, a friend calls only after a pause',
+];
+
+function updateParentNote() {
+  const pct = game.incentive.taps ? Math.round((100 * game.incentive.hits) / game.incentive.taps) : 0,
+    who = document.querySelector('#who').value;
+  let t = `She's on step ${game.state.stage}: ${STEP_WORDS[game.state.stage]}.`;
+  if (game.state.stage === 1 && game.incentive.taps) t += ` She hit the glowing key ${pct}% of the time.`;
+  t += game.autoMove ? ' Automatic: she moves up or back by herself.' : ' Step chosen by you.';
+  if (game.byHeart) t += ` She played it by heart on ${game.byHeart}.`;
+  t += ` Playing for ${who === 'Valley friend' ? 'Pip' : who}.`;
+  if (game.playedToday.who.length)
+    t += ` Played for today: ${game.playedToday.who.map((n) => (n === 'Valley friend' ? 'Pip' : n)).join(', ')}.`;
+  document.querySelector('#parent-note').textContent = t;
+}
+
+function initIdle() {
+  scheduleIdleCue(3000);
+
+  for (const event of ['pointerdown', 'keydown'])
+    document.addEventListener(event, (e) => {
+      if (!e.target?.closest?.('.key')) activity();
+    });
+}
+
+function initAutoMove() {
+  document.querySelector('#auto-move').addEventListener('change', (e) => {
+    game.autoMove = e.currentTarget.checked;
+    game.nextStage = null;
+    game.songHits = [];
+    updateParentNote();
+    save();
+  });
+}
+
+export {
+  activity,
+  clearGlowRamp,
+  clearTimer,
+  copy,
+  copyActive,
+  copyAfterTap,
+  copyStop,
+  handCue,
+  hintTimer,
+  hints,
+  idleTimer,
+  initAutoMove,
+  initIdle,
+  pinStage,
+  positionHandCue,
+  refreshNextCue,
+  scheduleIdleCue,
+  showPaw,
+  startPiece,
+  syncAutoSwitch,
+  updateParentNote,
+};

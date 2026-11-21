@@ -1,0 +1,340 @@
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=c3ffa06';
+import { save } from './main.mjs?v=c3ffa06';
+import { box, game, status } from './state.mjs?v=c3ffa06';
+
+const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+
+function setSoundFault(fault) {
+  const button = document.querySelector('#mute'),
+    warning = document.querySelector('#sound-warning');
+  if (fault) button.classList.add('sound-fault');
+  else button.classList.remove('sound-fault');
+  warning.hidden = !fault;
+  button.setAttribute(
+    'aria-label',
+    fault
+      ? 'Sound could not start. Tap a piano key to try again.'
+      : game.muted
+        ? 'Turn sound on'
+        : 'Mute sound',
+  );
+}
+
+// P04: a warm instrument instead of a bare oscillator. Each note is a few sine partials, each with its own attack and
+// decay, so it rings like a music box, a soft piano or bells. Gain structure: the voice itself is loud enough
+// (melody peaks about -4 dBFS); a gentle glue compressor and a -1 dB limiter are only a safety net for mashing.
+// Off-target notes in Magic play are about 8 dB softer, never harsh. At most 6 melody notes and 4 pad notes ring at once.
+// One audio engine for notes and effects; created on the first touch (audio unlock), resumed if the device suspended it.
+function audioReady() {
+  game.audio ??= new AudioContext();
+  if (!game.master) {
+    game.master = game.audio.createGain();
+    game.master.gain.value = typeof game.volume === 'number' ? game.volume : 1;
+    const glue = game.audio.createDynamicsCompressor();
+    glue.threshold.value = -10;
+    glue.knee.value = 6;
+    glue.ratio.value = 3;
+    glue.attack.value = 0.005;
+    glue.release.value = 0.25;
+    const limiter = game.audio.createDynamicsCompressor();
+    limiter.threshold.value = -1.5;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.1;
+    game.master.connect(glue).connect(limiter).connect(game.audio.destination);
+  }
+  if (game.audio.state === 'suspended') {
+    game.audio
+      .resume()
+      ?.then(() => setSoundFault(false))
+      .catch(() => {
+        setSoundFault(true);
+        status.textContent = 'Tap a key to turn on sound.';
+      });
+  } else setSoundFault(false);
+  return true;
+}
+
+function sound(note, harmony = false, soft = false) {
+  if (game.muted) return;
+  try {
+    game.audio ??= new AudioContext();
+    audioReady();
+    const t = game.audio.currentTime,
+      tone = document.querySelector('#sound').value;
+    // [frequency ratio, amplitude, decay seconds]. Music box: bright tine with a quick metallic ping. Soft piano: warm
+    // Soft piano has a short hammer attack, quick upper harmonics and a little woody body beneath the fundamental.
+    const VOICES = {
+        sine: {
+          attack: 0.003,
+          partials: [
+            [1, 1, 1.5],
+            [2, 0.3, 0.55],
+            [3, 0.1, 0.3],
+            [5.4, 0.07, 0.09],
+          ],
+        },
+        triangle: {
+          attack: 0.004,
+          level: 1.38,
+          partials: [
+            [0.5, 0.11, 0.56],
+            [1, 1, 1.24],
+            [1.002, 0.17, 0.82],
+            [2, 0.42, 0.32],
+            [3, 0.23, 0.19],
+            [4, 0.13, 0.115],
+            [5, 0.06, 0.075],
+          ],
+        },
+        bell: {
+          attack: 0.002,
+          partials: [
+            [1, 0.68, 2.4],
+            [2, 0.3, 1.6],
+            [2.76, 0.22, 1.1],
+            [5.4, 0.1, 0.5],
+            [8.93, 0.04, 0.25],
+          ],
+        },
+      },
+      PAD = {
+        attack: 0.05,
+        partials: [
+          [1, 1, 1.6],
+          [2, 0.22, 0.8],
+          [3, 0.06, 0.4],
+        ],
+      },
+      MELODY_LEVEL = 0.25,
+      SOFT_LEVEL = 0.1,
+      PAD_LEVEL = 0.029,
+      ECHO_LEVEL = 0.045;
+    function release(v, when) {
+      try {
+        v.gain.gain.cancelScheduledValues(when);
+        v.gain.gain.setValueAtTime(v.level, when);
+        v.gain.gain.linearRampToValueAtTime(0, when + 0.015);
+        v.oscs.forEach((o) => {
+          try {
+            o.stop(when + 0.02);
+          } catch {}
+        });
+      } catch {}
+    }
+    function strike(f, level, shape, pad = false) {
+      game.voices = game.voices.filter((v) => v.until > t);
+      if (!pad)
+        game.voices
+          .filter((v) => !v.pad && v.f === f)
+          .forEach((v) => {
+            game.voices.splice(game.voices.indexOf(v), 1);
+            game.fadingVoices.push({ ...v, until: t + 0.08 });
+            try {
+              v.gain.gain.cancelScheduledValues(t);
+              v.gain.gain.setValueAtTime(v.level, t);
+              v.gain.gain.linearRampToValueAtTime(0, t + 0.06);
+              v.oscs.forEach((o) => {
+                try {
+                  o.stop(t + 0.07);
+                } catch {}
+              });
+            } catch {}
+          });
+      const same = game.voices.filter((v) => v.pad === pad);
+      if (same.length >= (pad ? 5 : 6)) {
+        const old = same[0];
+        game.voices.splice(game.voices.indexOf(old), 1);
+        if (old.pad) game.lastPadKey = null;
+        game.fadingVoices = game.fadingVoices.filter((v) => v.until > t);
+        game.fadingVoices.push({ ...old, until: t + 0.02 });
+        release(old, t);
+      }
+      const out = game.audio.createGain();
+      out.gain.value = level;
+      out.connect(game.master);
+      const oscs = [];
+      let end = t;
+      for (const [ratio, amp, decay] of shape.partials) {
+        const o = game.audio.createOscillator(),
+          g = game.audio.createGain();
+        o.type = 'sine';
+        o.frequency.value = f * ratio;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(amp, t + shape.attack);
+        g.gain.setTargetAtTime(0, t + shape.attack, decay / 4.5);
+        o.connect(g).connect(out);
+        const stop = t + shape.attack + decay * 1.5;
+        o.start(t);
+        o.stop(stop);
+        end = Math.max(end, stop);
+        oscs.push(o);
+      }
+      const v = {
+        f,
+        oscs,
+        gain: out,
+        level,
+        pad,
+        until: end,
+        node: { stop: () => release(v, game.audio.currentTime) },
+      };
+      game.voices.push(v);
+    }
+    // Melody and per-song harmony chords (C/F/G7 for Happy Birthday, G/C/D7 for Twinkle).
+    const shape = VOICES[tone] || VOICES.sine;
+    strike(
+      freq[note],
+      (soft === 'echo' ? ECHO_LEVEL : soft ? SOFT_LEVEL : MELODY_LEVEL) * (shape.level ?? 1),
+      shape,
+    );
+    if (harmony) {
+      const chord =
+        typeof chordFor === 'function'
+          ? chordFor(note)
+          : note === 'F5' || note === 'A4'
+            ? [174.61, 261.63, 349.23, 440]
+            : note === 'B4' || note === 'D5'
+              ? [196, 246.94, 293.66, 349.23, 392]
+              : [130.81, 261.63, 329.63, 392];
+      const signature = chord.join(',');
+      if (signature !== game.lastPadKey || t >= game.padUntil) {
+        chord.forEach((f, i) =>
+          strike(f, PAD_LEVEL * (i === 0 ? 0.7 : 1) * (chord.length === 5 ? 0.85 : 1), PAD, true),
+        );
+        game.lastPadKey = signature;
+        game.padUntil = t + 0.66;
+      }
+    }
+  } catch (e) {
+    setSoundFault(true);
+    status.textContent = 'Sound is unavailable in this browser.';
+  }
+}
+
+// Redesign item 5: small synthesised effects, all well under the melody (measured 8 to 20 dB under one note), none sudden.
+// Mute silences them. light: key-matched whoosh + sparkle; pff: candle breath; tada: C-major candle resolution;
+// hello: choosing a person; again: Play Again; jarfull: one soft key-matched shimmer when the 25-firefly jar bursts.
+let noiseBuf = null;
+
+function sfx(kind) {
+  if (game.muted) return;
+  try {
+    audioReady();
+    const t = game.audio.currentTime;
+    const tone = (f, at, dur, level) => {
+      const o = game.audio.createOscillator(),
+        g = game.audio.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + at);
+      g.gain.linearRampToValueAtTime(level, t + at + 0.006);
+      g.gain.setTargetAtTime(0, t + at + 0.006, dur / 4.5);
+      o.connect(g).connect(game.master);
+      o.start(t + at);
+      o.stop(t + at + dur * 1.4);
+    };
+    const noise = (at, dur, level, from, to, q = 0.8) => {
+      if (!noiseBuf) {
+        noiseBuf = game.audio.createBuffer(1, Math.round(game.audio.sampleRate * 0.6), game.audio.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+      }
+      const src = game.audio.createBufferSource(),
+        f = game.audio.createBiquadFilter(),
+        g = game.audio.createGain();
+      src.buffer = noiseBuf;
+      f.type = 'bandpass';
+      f.Q.value = q;
+      f.frequency.setValueAtTime(from, t + at);
+      f.frequency.exponentialRampToValueAtTime(to, t + at + dur);
+      g.gain.setValueAtTime(0, t + at);
+      g.gain.linearRampToValueAtTime(level, t + at + dur * 0.3);
+      g.gain.linearRampToValueAtTime(0, t + at + dur);
+      src.connect(f).connect(g).connect(game.master);
+      src.start(t + at);
+      src.stop(t + at + dur + 0.02);
+    };
+    const songSfx = typeof SONGS !== 'undefined' && typeof SONG_ID !== 'undefined' ? SONGS[SONG_ID] : null;
+    // light (a star or candle lighting at the end of a line): key-matched soft sparkle.
+    if (kind === 'light') {
+      const ln = songSfx?.light || [1567.98, 2093, 2637];
+      noise(0, 0.35, 0.04, 400, 2400);
+      tone(ln[0], 0.24, 0.45, 0.016);
+      tone(ln[1], 0.31, 0.45, 0.013);
+      tone(ln[2], 0.38, 0.55, 0.011);
+    }
+    // pff: a candle going out, a soft breath with a low whoosh under it.
+    else if (kind === 'pff') {
+      noise(0, 0.3, 0.3, 2600, 650, 0.7);
+      noise(0.03, 0.36, 0.16, 700, 180, 0.9);
+    }
+    // tada: the last candle; resolves warmly on C major for Happy Birthday.
+    else if (kind === 'tada') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => tone(f, k * 0.06, 1.1, 0.03));
+    } else if (kind === 'hello') {
+      tone(523.25, 0, 0.55, 0.07);
+      tone(659.25, 0.17, 0.7, 0.07);
+    } else if (kind === 'again') {
+      tone(392, 0, 0.45, 0.06);
+      tone(523.25, 0.12, 0.45, 0.06);
+      tone(659.25, 0.24, 0.7, 0.06);
+    } else if (kind === 'jarfull') {
+      (songSfx?.jarfull || [523.25, 659.25, 783.99, 1046.5]).forEach((f, k) => tone(f, k * 0.07, 1.3, 0.035));
+    }
+  } catch {}
+}
+
+function silencePiano() {
+  game.playback.forEach(clearTimeout);
+  game.playback = [];
+  box.querySelectorAll('.key').forEach((k) => {
+    if (k.classList.contains('replay-note')) {
+      clearTimeout(game.lightTimers.get(k));
+      game.lightTimers.delete(k);
+      k.classList.remove('replay-note');
+    }
+  });
+  [...game.voices, ...game.fadingVoices].forEach((v) => {
+    try {
+      v.node.stop();
+    } catch {}
+  });
+  game.voices = [];
+  game.fadingVoices = [];
+  game.lastPadKey = null;
+  game.padUntil = 0;
+}
+
+function applyVolume() {
+  if (game.master)
+    try {
+      game.master.gain.setTargetAtTime(game.volume, game.audio.currentTime, 0.03);
+    } catch {
+      game.master.gain.value = game.volume;
+    }
+}
+
+function selectTone(tone) {
+  document.querySelector('#sound').value = tone;
+  save();
+  [
+    ['#tone-musicbox', 'sine'],
+    ['#tone-piano', 'triangle'],
+    ['#tone-bells', 'bell'],
+  ].forEach(([id, value]) => document.querySelector(id).setAttribute('aria-pressed', String(value === tone)));
+}
+
+function initMute() {
+  document.querySelector('#mute').onclick = () => {
+    game.muted = !game.muted;
+    if (game.muted) silencePiano();
+    const b = document.querySelector('#mute');
+    b.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="${game.muted ? 'm44 24 13 16m0-16L44 40' : 'M43 22q12 10 0 20M51 14q21 18 0 36'}"/></svg><span>${game.muted ? 'Muted' : 'Sound'}</span>`;
+    b.setAttribute('aria-pressed', String(game.muted));
+    b.setAttribute('aria-label', game.muted ? 'Turn sound on' : 'Mute sound');
+  };
+}
+
+export { applyVolume, initMute, selectTone, sfx, silencePiano, sound };

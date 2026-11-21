@@ -1,0 +1,373 @@
+import { applyVolume, selectTone, sound } from './audio.mjs?v=c3ffa06';
+import { pinStage, syncAutoSwitch, updateParentNote } from './ladder.mjs?v=c3ffa06';
+import { leaveOrPicker, reset, save } from './main.mjs?v=c3ffa06';
+import { openPicker } from './picker.mjs?v=c3ffa06';
+import { renderJar, showStickers } from './rewards.mjs?v=c3ffa06';
+import { game, settingsPanel, todayKey } from './state.mjs?v=c3ffa06';
+
+function openStageSettings() {
+  const settings = document.querySelector('#settings');
+  lockPanel();
+  newGate();
+  settings.open = true;
+  document.querySelector('#stages').classList.remove('has-news');
+  document.querySelector('#stages').setAttribute('aria-expanded', 'true');
+  settings.scrollIntoView?.({
+    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'center',
+  });
+}
+
+// P09: Home and the grown-up gear need a deliberate press-and-hold with a filling ring, so a random tap never leaves the song.
+const HOLD_MS = 1000;
+
+const pointersDown = new Set();
+
+function holdToActivate(el, action) {
+  let start = 0,
+    frame = 0,
+    pointer = null;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    pointer = null;
+    el.classList.remove('holding');
+    el.style.setProperty('--hold', '0');
+  };
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (pointersDown.size > 1) return;
+    pointer = e.pointerId;
+    start = performance.now();
+    el.classList.add('holding');
+    const tick = (now) => {
+      if (pointer === null) return;
+      if (pointersDown.size > 1) {
+        stop();
+        return;
+      }
+      const p = Math.min(1, (now - start) / HOLD_MS);
+      el.style.setProperty('--hold', p.toFixed(3));
+      if (p >= 1) {
+        stop();
+        action();
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) =>
+    el.addEventListener(type, (e) => {
+      if (e.pointerId === pointer) stop();
+    }),
+  );
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (e.detail === 0) action();
+  });
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+const home = document.querySelector('.topbar a');
+
+// Item 8: the grown-up panel. Hold the gear 1 s, answer a sum that changes every time on a number pad (no phone keyboard),
+// then one screen of settings. Closing it locks it again.
+const panelEls = () => [
+  document.querySelector('#stage'),
+  document.querySelector('#sound'),
+  document.querySelector('#choose-birthday'),
+  document.querySelector('#auto-move'),
+  ...document.querySelectorAll('#stage-pictures button'),
+];
+
+let gateSum = 0;
+
+let gateTyped = '';
+
+function newGate() {
+  const a = 3 + Math.floor(Math.random() * 7),
+    b = 2 + Math.floor(Math.random() * 7);
+  gateSum = a + b;
+  gateTyped = '';
+  document.querySelector('#gate-question').textContent = `Grown-up check: what is ${a} + ${b}?`;
+  document.querySelector('#gate-answer').textContent = ' ';
+}
+
+function lockPanel() {
+  document.querySelector('#gate-view').hidden = false;
+  document.querySelector('#settings-view').hidden = true;
+  panelEls().forEach((el) => {
+    if (el) el.disabled = true;
+  });
+}
+
+function unlockPanel() {
+  document.querySelector('#gate-view').hidden = true;
+  document.querySelector('#settings-view').hidden = false;
+  panelEls().forEach((el) => {
+    if (el) el.disabled = false;
+  });
+  syncPanel();
+  updateParentNote();
+}
+
+let resetArmed = 0;
+
+function syncPanel() {
+  const tone = document.querySelector('#sound').value,
+    who = document.querySelector('#who').value;
+  document
+    .querySelectorAll('#sound-choices button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tone === tone)));
+  document
+    .querySelectorAll('#who-choices button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.who === who)));
+  document
+    .querySelectorAll('#party-ticks button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(!game.away.includes(b.dataset.who))));
+  document
+    .querySelectorAll('#theme-row button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === game.panelTheme)));
+  document.querySelector('#volume').value = String(Math.round(game.volume * 100));
+  document.querySelector('#settings').dataset.theme = game.panelTheme;
+  syncAutoSwitch();
+  updateStagePictures();
+}
+
+function stagePictures() {
+  return document.querySelector('#stage-pictures');
+}
+
+function updateStagePictures() {
+  Array.from(stagePictures().children).forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.stage === document.querySelector('#stage').value)),
+  );
+}
+
+function requestImmersive() {
+  game.fullscreenPreference = true;
+  save();
+  const message = document.querySelector('#fullscreen-status');
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    message.textContent = 'Fullscreen is on.';
+    return;
+  }
+  try {
+    const request =
+      document.documentElement?.requestFullscreen || document.documentElement?.webkitRequestFullscreen;
+    if (typeof request !== 'function') {
+      message.textContent = 'Fullscreen is not supported in this browser.';
+      return;
+    }
+    message.textContent = 'Requesting fullscreen…';
+    const pending = request.call(document.documentElement);
+    pending
+      ?.then?.(() => {
+        message.textContent =
+          document.fullscreenElement || document.webkitFullscreenElement
+            ? 'Fullscreen is on.'
+            : 'Fullscreen could not be confirmed.';
+      })
+      ?.catch?.(() => {
+        message.textContent = 'Fullscreen was not allowed. You can try again here.';
+      });
+  } catch (error) {
+    message.textContent = 'Fullscreen was not allowed. You can try again here.';
+  }
+}
+
+// Balk, Nov 20: a fullscreen button beside the gear, straight off the main screen. One tap goes in, one tap comes out.
+// Shown only where the page can really go fullscreen: not iPhone Safari (no element fullscreen), not an installed app.
+const fullscreenButton = document.querySelector('#fullscreen');
+
+function fullscreenOn() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function canFullscreen() {
+  const el = document.documentElement,
+    app =
+      window.matchMedia?.('(display-mode: fullscreen), (display-mode: standalone)')?.matches ||
+      navigator.standalone === true;
+  return (
+    !app &&
+    !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+    typeof (el?.requestFullscreen || el?.webkitRequestFullscreen) === 'function'
+  );
+}
+
+function syncFullscreenButton() {
+  const on = fullscreenOn();
+  fullscreenButton.hidden = !on && !canFullscreen();
+  fullscreenButton.setAttribute('aria-pressed', String(on));
+  fullscreenButton.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
+}
+
+function initPanel() {
+  document.querySelector('#choose-birthday').onclick = () => {
+    if (document.querySelector('#choose-birthday').disabled) return;
+    openPicker();
+  };
+
+  ['pointerdown'].forEach((t) => document.addEventListener(t, (e) => pointersDown.add(e.pointerId), true));
+
+  ['pointerup', 'pointercancel'].forEach((t) =>
+    document.addEventListener(t, (e) => pointersDown.delete(e.pointerId), true),
+  );
+
+  window.addEventListener('blur', () => pointersDown.clear());
+
+  holdToActivate(home, leaveOrPicker);
+
+  home.setAttribute('aria-label', 'Home (press and hold): back to choosing, then hold again for the Valley');
+
+  holdToActivate(document.querySelector('#stages'), openStageSettings);
+
+  document.querySelector('#stages').setAttribute('aria-label', 'Grown-up settings (press and hold)');
+
+  document.querySelector('#gate-pad').addEventListener('click', (e) => {
+    const d = e.target.closest('button')?.dataset.digit;
+    if (!d) return;
+    if (d === 'back') gateTyped = gateTyped.slice(0, -1);
+    else gateTyped += d;
+    document.querySelector('#gate-answer').textContent = gateTyped || ' ';
+    if (gateTyped.length >= String(gateSum).length) {
+      if (Number(gateTyped) === gateSum) unlockPanel();
+      else {
+        const q = document.querySelector('#gate-view');
+        q.classList.remove('nope');
+        void q.offsetWidth;
+        q.classList.add('nope');
+        setTimeout(newGate, 450);
+      }
+    }
+  });
+
+  document.querySelector('#panel-close').onclick = () => {
+    document.querySelector('#settings').open = false;
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('#settings').open)
+      document.querySelector('#settings').open = false;
+  });
+
+  document.querySelector('#settings').addEventListener('toggle', (e) => {
+    document.querySelector('#stages').setAttribute('aria-expanded', String(e.currentTarget.open));
+    if (!e.currentTarget.open) lockPanel();
+  });
+
+  document.querySelector('#sound-choices').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tone]');
+    if (!b) return;
+    selectTone(b.dataset.tone);
+    syncPanel();
+    ['G4', 'B4', 'D5'].forEach((n, k) => setTimeout(() => sound(n, k === 2), k * 180));
+  });
+
+  document.querySelector('#volume').addEventListener('input', (e) => {
+    game.volume = Math.min(1, Math.max(0.2, Number(e.currentTarget.value) / 100));
+    applyVolume();
+    save();
+  });
+
+  document.querySelector('#volume').addEventListener('change', () => sound('C5'));
+
+  document.querySelector('#theme-row').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-theme-choice]');
+    if (!b) return;
+    game.panelTheme = b.dataset.themeChoice;
+    save();
+    syncPanel();
+  });
+
+  document.querySelector('#reset-progress').onclick = () => {
+    const b = document.querySelector('#reset-progress');
+    if (performance.now() - resetArmed > 4000) {
+      resetArmed = performance.now();
+      b.textContent = 'Tap again to reset';
+      setTimeout(() => {
+        if (performance.now() - resetArmed >= 3900) b.textContent = 'Reset progress';
+      }, 4000);
+      return;
+    }
+    resetArmed = 0;
+    b.textContent = 'Reset progress';
+    game.incentive = { hits: 0, taps: 0, fireflies: 0, lineHits: 0, lineTaps: 0, invite: false };
+    game.completedStages = [];
+    for (const k of Object.keys(game.performances)) delete game.performances[k];
+    game.songHits = [];
+    game.nextStage = null;
+    game.autoMove = true;
+    game.playedToday = { date: todayKey(), who: [] };
+    document.querySelector('#stage').value = '1';
+    renderJar();
+    reset();
+    showStickers();
+    syncPanel();
+    updateParentNote();
+    save();
+  };
+}
+
+function initStages() {
+  [
+    ['characters_pip_idle', 'Magic'],
+    ['characters_unicorn_idle', 'Follow'],
+    ['characters_caterpillar_idle', 'Friend'],
+    ['stories_black-cat', 'By heart'],
+  ].forEach(([art, label], i) => {
+    let b = document.createElement('button');
+    b.disabled = true;
+    b.dataset.stage = String(i + 1);
+    b.innerHTML = `<img src="./art/valley/${art}.webp" alt="" loading="lazy"><span>${label}</span>`;
+    b.setAttribute('aria-label', `Stage ${i + 1}: ${label}`);
+    b.onclick = () => {
+      if (b.disabled) return;
+      pinStage();
+      document.querySelector('#stage').value = String(i + 1);
+      reset();
+      settingsPanel().open = false;
+    };
+    stagePictures().append(b);
+  });
+
+  updateStagePictures();
+}
+
+function initFullscreen() {
+  document.querySelector('#fullscreen-retry').onclick = requestImmersive;
+
+  fullscreenButton.onclick = () => {
+    if (!fullscreenOn()) {
+      requestImmersive();
+      return;
+    }
+    const leave = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      leave?.call(document)?.catch?.(() => {});
+    } catch {}
+  };
+
+  syncFullscreenButton();
+
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((t) =>
+    document.addEventListener(t, () => {
+      syncFullscreenButton();
+      document.querySelector('#fullscreen-status').textContent = fullscreenOn()
+        ? 'Fullscreen is on.'
+        : 'Fullscreen is off. Tap Enter fullscreen to try again.';
+    }),
+  );
+}
+
+export {
+  initFullscreen,
+  initPanel,
+  initStages,
+  openStageSettings,
+  requestImmersive,
+  syncPanel,
+  updateStagePictures,
+};

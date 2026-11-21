@@ -1,0 +1,406 @@
+import {
+  FAMILY,
+  JAR_FULL,
+  SONG_ID,
+  compatibleSave,
+  markStageCompleted,
+  migrateSave,
+  newPractice,
+  newSong,
+  restoreProgress,
+  validAway,
+  validFinalDraft,
+  validIncentive,
+  validPerformance,
+  validPlayedToday,
+  validSongHits,
+} from '../song.mjs?v=c3ffa06';
+import { initMute, sfx } from './audio.mjs?v=c3ffa06';
+import { initCandles, renderCandles } from './candles.mjs?v=c3ffa06';
+import { initFamily } from './family.mjs?v=c3ffa06';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=c3ffa06';
+import {
+  activity,
+  handCue,
+  hints,
+  initAutoMove,
+  initIdle,
+  pinStage,
+  positionHandCue,
+  refreshNextCue,
+  startPiece,
+  syncAutoSwitch,
+  updateParentNote,
+} from './ladder.mjs?v=c3ffa06';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=c3ffa06';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=c3ffa06';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=c3ffa06';
+import { initSongbook, renderJar, showStickers } from './rewards.mjs?v=c3ffa06';
+import { game, helpLines, status, todayKey } from './state.mjs?v=c3ffa06';
+import { mountSettings } from './settings-view.mjs?v=c3ffa06';
+
+const lines = [
+  ['Hap', 'py', 'birth', 'day', 'to', 'you'],
+  ['Hap', 'py', 'birth', 'day', 'to', 'you'],
+  ['Hap', 'py', 'birth', 'day', 'dear', 'Ray', 'na'],
+  ['Hap', 'py', 'birth', 'day', 'to', 'you'],
+];
+
+const lyric = document.querySelector('#lyrics');
+
+function words(phrase, note) {
+  if (SONG_ID !== 'birthday' || !lines[phrase]) {
+    lyric.replaceChildren();
+    return;
+  }
+  const line = [...lines[phrase]];
+  if (phrase === 2) {
+    line[5] = document.querySelector('#who').value;
+    line[6] = '♪';
+  }
+  lyric.replaceChildren(
+    ...line.map((word, i) => {
+      let s = document.createElement('span');
+      s.textContent = word + ' ';
+      if (i === note) s.style.fontWeight = 'bold';
+      return s;
+    }),
+  );
+}
+
+// Give the standalone activity one history entry so device Back returns to Valley.
+// Stress report, Nov 16: a stray Back or a resting finger must never drop her out of the game mid-song.
+// Back (and holding Home) during the song or the ending goes to the picker; only from the picker does it leave.
+const VALLEY_URL = 'https://bpatel814.github.io/valley/';
+
+function leaveOrPicker() {
+  if (document.body.classList.contains('choosing')) {
+    interruptPiano();
+    window.location?.assign(VALLEY_URL);
+    return;
+  }
+  openPicker();
+}
+
+function reset(persist = true) {
+  interruptPiano();
+  endCelebration();
+  if (game.jarResetTimer) {
+    clearTimeout(game.jarResetTimer);
+    game.jarResetTimer = 0;
+    document.querySelector('#firefly-jar')?.classList.remove('jar-full');
+    if (game.incentive.fireflies >= JAR_FULL) game.incentive = { ...game.incentive, fireflies: 0 };
+  }
+  if (game.nextStage && game.autoMove) {
+    document.querySelector('#stage').value = String(game.nextStage);
+    updateStagePictures?.();
+  }
+  game.nextStage = null;
+  game.songTapCount = 0;
+  game.songHitCount = 0;
+  game.songWrong = 0;
+  game.songMaxGap = 0;
+  game.lastTapAt = 0;
+  helpLines.clear();
+  document.querySelector('#tone-choices').hidden = true;
+  document.querySelector('#child-free').setAttribute('aria-label', 'Free play');
+  game.practiceFinished = false;
+  game.pendingHintScroll = false;
+  game.cueNote = null;
+  document.querySelector('#key-cue').textContent = '';
+  game.free = false;
+  document.body.classList.remove('free-play');
+  document.querySelector('#free').innerHTML =
+    '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>Free play</span>';
+  let stage = Number(document.querySelector('#stage').value);
+  game.state = stage === 1 ? newSong(stage) : newPractice(stage);
+  if (stage >= 4) handCue.hidden = true;
+  updateStagePictures();
+  renderJar();
+  updateParentNote();
+  game.sessionNotes = [];
+  game.tooLong = false;
+  game.captureEligible = true;
+  game.candles = [false, false, false, false];
+  game.cakeReady = false;
+  endCelebration();
+  renderCandles();
+  renderStars();
+  words(0, 0);
+  status.textContent = ['', 'Magic play', 'Follow', 'Follow the friend', 'By heart'][game.state.stage] || '';
+  hints();
+  refreshNextCue();
+  activity();
+  showStickers();
+  if (persist) save();
+  if (game.state.stage === 3) startPiece(900);
+}
+
+const KEY = 'birthday-piano-prototype-v1';
+
+let writable = true;
+
+// Stress report, Nov 16: an unrecognised save (corrupt, older or newer build) used to block saving for good. Now it is copied
+// once to KEY.bad-<time> (only the latest copy is kept) and the game starts clean with saving on. Validation stays strict.
+function quarantineSave(raw) {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(KEY + '.bad-')) localStorage.removeItem(k);
+    }
+    localStorage.setItem(`${KEY}.bad-${Date.now()}`, String(raw));
+    localStorage.removeItem(KEY);
+  } catch {
+    writable = false;
+  }
+}
+
+function save() {
+  if (!writable) {
+    status.textContent = 'Saved progress cannot be safely updated on this device.';
+    return;
+  }
+  try {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        v: 1,
+        stage: Number(document.querySelector('#stage').value),
+        who: document.querySelector('#who').value,
+        state: game.state,
+        completedStages: game.completedStages,
+        performances: game.performances,
+        candles: game.candles,
+        cakeReady: game.cakeReady,
+        // The burst timer is visual only after a reload. Save the emptied jar immediately.
+        incentive: game.jarResetTimer ? { ...game.incentive, fireflies: 0 } : game.incentive,
+        sound: document.querySelector('#sound').value,
+        fullscreenPreference: game.fullscreenPreference,
+        autoMove: game.autoMove,
+        songHits: game.songHits,
+        playedToday: game.playedToday,
+        volume: game.volume,
+        panelTheme: game.panelTheme,
+        song: SONG_ID,
+        ...(game.away.length ? { away: game.away } : {}),
+        ...(game.byHeart ? { byHeart: game.byHeart } : {}),
+        ...(game.nextStage ? { nextStage: game.nextStage } : {}),
+        ...(validFinalDraft(game.state, game.sessionNotes) ? { finalDraft: game.sessionNotes } : {}),
+      }),
+    );
+  } catch {
+    status.textContent = 'Saving is unavailable on this device.';
+  }
+}
+
+function initWords() {
+  words(0, 0);
+}
+
+function initHistory() {
+  try {
+    window.history?.pushState({ birthdayPiano: true }, '');
+    window.addEventListener('popstate', () => {
+      const choosing = document.body.classList.contains('choosing');
+      leaveOrPicker();
+      if (!choosing)
+        try {
+          window.history.pushState({ birthdayPiano: true }, '');
+        } catch {}
+    });
+  } catch {}
+}
+
+function initProgress() {
+  document.querySelector('#next').onclick = () => {
+    if (game.state.stage < 5 && game.completedStages.includes(game.state.stage)) {
+      if (document.querySelector('#stage').disabled) {
+        openStageSettings();
+        status.textContent = 'A grown-up can unlock the next stage.';
+        return;
+      }
+      pinStage();
+      document.querySelector('#stage').value = String(game.state.stage + 1);
+      reset();
+    }
+  };
+
+  document.querySelector('#again').onclick = reset;
+
+  document.querySelector('#child-again').onclick = () => {
+    sfx('again');
+    reset();
+  };
+
+  document.querySelector('#stage').onchange = () => {
+    pinStage();
+    reset();
+  };
+}
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    let saved = null;
+    if (raw != null && raw !== '') {
+      try {
+        saved = JSON.parse(raw);
+      } catch {
+        saved = undefined;
+      }
+      if (saved === undefined || (saved !== null && !compatibleSave(saved))) {
+        quarantineSave(raw);
+        saved = null;
+      }
+    }
+    if (writable && saved) saved = migrateSave(saved);
+    if (writable && saved) chooseSong(saved.song || 'birthday');
+    if (writable && saved) {
+      if (['sine', 'triangle', 'bell'].includes(saved.sound))
+        document.querySelector('#sound').value = saved.sound;
+      game.fullscreenPreference = saved.fullscreenPreference === true;
+      game.autoMove = saved.autoMove !== false;
+      if (validAway(saved.away)) game.away = [...saved.away];
+      if (typeof saved.byHeart === 'string') game.byHeart = saved.byHeart;
+      if (typeof saved.volume === 'number' && saved.volume >= 0.2 && saved.volume <= 1)
+        game.volume = saved.volume;
+      if (['auto', 'light', 'dark'].includes(saved.panelTheme)) game.panelTheme = saved.panelTheme;
+      if (validPlayedToday(saved.playedToday) && saved.playedToday.date === todayKey())
+        game.playedToday = { date: saved.playedToday.date, who: [...saved.playedToday.who] };
+      if (validSongHits(saved.songHits)) game.songHits = [...saved.songHits];
+    }
+    if (writable && saved && validIncentive(saved.incentive)) {
+      game.incentive = { ...saved.incentive };
+      renderJar();
+    }
+    if (
+      writable &&
+      saved &&
+      saved.v === 1 &&
+      Number.isInteger(saved.stage) &&
+      saved.stage >= 1 &&
+      saved.stage <= 5
+    ) {
+      document.querySelector('#stage').value = String(saved.stage);
+      game.completedStages = markStageCompleted(saved.completedStages, 0);
+      if (
+        Array.isArray(saved.candles) &&
+        saved.candles.length === 4 &&
+        saved.candles.every((x) => typeof x === 'boolean')
+      ) {
+        game.candles = [...saved.candles];
+        game.cakeReady = saved.cakeReady === true && (saved.stage === 1 || saved.state?.complete === true);
+        renderCandles();
+      }
+      if (saved.performances && typeof saved.performances === 'object')
+        for (const st of [1, 2, 3, 4, 5]) {
+          const notes = validPerformance(saved.performances[st]);
+          if (notes) game.performances[st] = notes;
+        }
+      showStickers();
+      if (FAMILY.includes(saved.who)) document.querySelector('#who').value = saved.who;
+      reset(false);
+      let restored = restoreProgress(saved);
+      if (restored && restored.stage === saved.stage) {
+        game.state = restored;
+        document.body?.classList.remove('choosing');
+        status.textContent = game.state.complete
+          ? 'Happy birthday!'
+          : ['', 'Magic play', 'Glow follow', 'Follow the friend', 'By heart', 'By heart'][game.state.stage];
+        game.captureEligible = game.state.phrase === 0 && game.state.note === 0;
+        const restoredDraft = validFinalDraft(game.state, saved.finalDraft);
+        if (restoredDraft) {
+          game.sessionNotes = restoredDraft;
+          game.startedAt = performance.now() - restoredDraft.at(-1).ms;
+          game.captureEligible = true;
+        }
+        if (
+          Array.isArray(saved.candles) &&
+          saved.candles.length === 4 &&
+          saved.candles.every((x) => typeof x === 'boolean')
+        ) {
+          game.candles = [...saved.candles];
+          game.cakeReady = saved.cakeReady === true && (saved.stage === 1 || saved.state?.complete === true);
+          renderCandles();
+        }
+        words(game.state.phrase, game.state.note);
+        hints();
+        refreshNextCue();
+        activity();
+        showStickers();
+      }
+    }
+    if (
+      writable &&
+      saved &&
+      game.autoMove &&
+      Number.isInteger(saved.nextStage) &&
+      saved.nextStage >= 1 &&
+      saved.nextStage <= 4
+    )
+      game.nextStage = saved.nextStage;
+  } catch {
+    writable = false;
+  }
+
+  syncAutoSwitch();
+
+  renderStars();
+
+  if (game.state.stage === 3 && !game.state.complete && !document.body.classList.contains('choosing')) {
+    refreshNextCue();
+    startPiece(900);
+  }
+
+  if (game.cakeReady || game.state.complete) handCue.hidden = true;
+  else positionHandCue();
+
+  document.querySelector('#stage').addEventListener('change', save);
+
+  document.querySelector('#sound').addEventListener('change', save);
+}
+
+function finishBoot() {
+  restoreFinale();
+
+  window.__pianoReady = true;
+
+  document.documentElement.classList.add('boot-ok');
+  // Item 9: offline support once the game is running (never blocks play; ignored where unsupported).
+  try {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:')
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+  } catch {}
+
+  try {
+    sessionStorage.removeItem('piano-boot-reload');
+    const u = new URL(location.href);
+    if (u.searchParams.has('fresh')) {
+      u.searchParams.delete('fresh');
+      history.replaceState(history.state, '', u.toString());
+    }
+  } catch {}
+
+  if (document.body.classList.contains('choosing')) wobbleSongChoice();
+}
+
+export { leaveOrPicker, reset, save, words };
+
+mountSettings();
+initWords();
+initIdle();
+initHistory();
+initAutoMove();
+initKeyboard();
+initMute();
+initFamily();
+initCandles();
+initSongbook();
+initPanel();
+initFreePlay();
+initStages();
+initProgress();
+restoreSession();
+initFullscreen();
+initPicker();
+finishBoot();
