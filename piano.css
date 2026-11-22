@@ -1452,6 +1452,10 @@ body.twinkle #star-row {
   flex: 0 0 calc(100% / 6 - 1px);
   max-width: 110px;
   aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 .song-star img {
   position: absolute;
@@ -1503,10 +1507,131 @@ body.twinkle #star-row {
 .song-star.wake {
   animation: starWake 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-body.night .song-star.lit {
+/* Move just the artwork so a star never moves out from under a fingertip. */
+body.twinkle.night #star-row {
+  left: min(calc(var(--edge) + var(--btn) + 18px + var(--guest-h) * 0.8),
+            calc(50% + var(--cake-w) * 0.64 - 316px));
+  gap: 2px;
+  pointer-events: auto;
+  touch-action: none;
+}
+body.twinkle.night .song-star {
+  flex-basis: calc((100% - 10px) / 6);
+  min-width: 48px;
+  min-height: 48px;
+  margin-top: clamp(22px, 4vh, 34px);
+  animation: none;
+}
+body.twinkle.night .song-star:nth-child(odd) {
+  margin-top: calc(-1 * clamp(22px, 4vh, 34px));
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  body.twinkle.night #star-row {
+    left: calc(50% + var(--cake-w) * 0.64 - 302px);
+  }
+  body.twinkle.night #birthday-guest {
+    left: calc(var(--edge) + var(--btn));
+    width: 66px;
+  }
+}
+body.twinkle.night .song-star:focus-visible {
+  outline: 2px solid #fff0a1;
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+body.twinkle.night .song-star:not(.star-reacting) img {
   animation: starTwinkle 1.6s ease-in-out infinite;
   animation-delay: calc(var(--i) * 0.27s);
 }
+.song-star[data-star="star1_sleepy"] { --reaction: starStretch; }
+.song-star[data-star="star2_giggly"] { --reaction: starDoubleHop; }
+.song-star[data-star="star3_showoff"] { --reaction: starSpin; }
+.song-star[data-star="star4_shy"] { --reaction: starTuck; }
+.song-star[data-star="star5_silly"] { --reaction: starWiggle; }
+.song-star[data-star="star6_grumpy"] { --reaction: starStomp; }
+body.twinkle.night .song-star.star-reacting img {
+  animation: var(--reaction) 650ms ease-in-out;
+}
+.song-star.star-reacting[data-star="star3_showoff"] {
+  filter: drop-shadow(0 0 12px #ffe48a);
+}
+.song-star .star-tap-spark {
+  display: none;
+  position: absolute;
+  inset: 48% auto auto 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  --dx: -18px;
+  --dy: -21px;
+}
+.song-star .star-tap-spark:last-child {
+  --dx: 20px;
+  --dy: -13px;
+  animation-delay: 60ms;
+}
+.song-star.star-reacting .star-tap-spark {
+  display: block;
+  animation-duration: 600ms;
+}
+.star-bonus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  background: url("./art/valley/star_hero.webp") center / contain no-repeat;
+  filter: drop-shadow(-7px 2px 5px #ffd47d);
+  animation: starBonusFlight 2.2s ease-in-out both;
+}
+
+@keyframes starStretch {
+  35% { transform: translateY(-5%) rotate(-7deg) scale(0.94, 1.15); }
+  70% { transform: rotate(4deg) scale(1.03, 1.07); }
+}
+@keyframes starDoubleHop {
+  23% { transform: translateY(-14%); }
+  45% { transform: scale(1.04, 0.95); }
+  70% { transform: translateY(-9%); }
+}
+@keyframes starSpin {
+  48% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes starTuck {
+  34% { transform: translateY(11%) scale(0.8); }
+  70% { transform: translateY(-8%) rotate(-5deg); }
+}
+@keyframes starWiggle {
+  24% { transform: rotate(-14deg); }
+  52% { transform: rotate(13deg); }
+  78% { transform: rotate(-8deg); }
+}
+@keyframes starStomp {
+  26% { transform: translateY(-8%) rotate(-5deg); }
+  56% { transform: translateY(7%) scale(1.13, 0.87); }
+}
+@keyframes starBonusFlight {
+  0% { left: 2%; transform: translateY(12px) scale(0.8); opacity: 0; }
+  17%, 72% { opacity: 1; }
+  100% { left: calc(100% - 34px); transform: translateY(-4px) scale(0.95); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.twinkle.night .song-star img,
+  body.twinkle.night .song-star.star-reacting img,
+  .star-bonus {
+    animation: none;
+  }
+  .song-star .star-tap-spark {
+    visibility: hidden;
+  }
+  .star-bonus {
+    left: calc(50% - 17px);
+  }
+}
+
+
 body.twinkle #night-sky {
   display: block;
   position: fixed;

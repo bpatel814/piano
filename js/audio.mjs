@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=c3ffa06';
-import { save } from './main.mjs?v=c3ffa06';
-import { box, game, status } from './state.mjs?v=c3ffa06';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=4434272';
+import { save } from './main.mjs?v=4434272';
+import { box, game, status } from './state.mjs?v=4434272';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 
@@ -54,6 +54,95 @@ function audioReady() {
       });
   } else setSoundFault(false);
   return true;
+}
+
+function release(v, when) {
+  try {
+    v.gain.gain.cancelScheduledValues(when);
+    v.gain.gain.setValueAtTime(v.level, when);
+    v.gain.gain.linearRampToValueAtTime(0, when + 0.015);
+    v.oscs.forEach((o) => {
+      try {
+        o.stop(when + 0.02);
+      } catch {}
+    });
+  } catch {}
+}
+function strike(t, f, level, shape, pad = false) {
+  game.voices = game.voices.filter((v) => v.until > t);
+  if (!pad)
+    game.voices
+      .filter((v) => !v.pad && v.f === f)
+      .forEach((v) => {
+        game.voices.splice(game.voices.indexOf(v), 1);
+        game.fadingVoices.push({ ...v, until: t + 0.08 });
+        try {
+          v.gain.gain.cancelScheduledValues(t);
+          v.gain.gain.setValueAtTime(v.level, t);
+          v.gain.gain.linearRampToValueAtTime(0, t + 0.06);
+          v.oscs.forEach((o) => {
+            try {
+              o.stop(t + 0.07);
+            } catch {}
+          });
+        } catch {}
+      });
+  const same = game.voices.filter((v) => v.pad === pad);
+  if (same.length >= (pad ? 5 : 6)) {
+    const old = same[0];
+    game.voices.splice(game.voices.indexOf(old), 1);
+    if (old.pad) game.lastPadKey = null;
+    game.fadingVoices = game.fadingVoices.filter((v) => v.until > t);
+    game.fadingVoices.push({ ...old, until: t + 0.02 });
+    release(old, t);
+  }
+  const out = game.audio.createGain();
+  out.gain.value = level;
+  out.connect(game.master);
+  const oscs = [];
+  let end = t;
+  for (const [ratio, amp, decay] of shape.partials) {
+    const o = game.audio.createOscillator(),
+      g = game.audio.createGain();
+    o.type = 'sine';
+    o.frequency.value = f * ratio;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(amp, t + shape.attack);
+    g.gain.setTargetAtTime(0, t + shape.attack, decay / 4.5);
+    o.connect(g).connect(out);
+    const stop = t + shape.attack + decay * 1.5;
+    o.start(t);
+    o.stop(stop);
+    end = Math.max(end, stop);
+    oscs.push(o);
+  }
+  const v = {
+    f,
+    oscs,
+    gain: out,
+    level,
+    pad,
+    until: end,
+    node: { stop: () => release(v, game.audio.currentTime) },
+  };
+  game.voices.push(v);
+}
+
+const STAR_BELL = {
+  attack: 0.012,
+  partials: [
+    [1, 1, 0.58],
+    [2, 0.22, 0.24],
+    [3, 0.06, 0.12],
+  ],
+};
+
+function starChime(frequency) {
+  if (game.muted) return;
+  try {
+    audioReady();
+    strike(game.audio.currentTime, frequency, 0.12, STAR_BELL);
+  } catch {}
 }
 
 function sound(note, harmony = false, soft = false) {
@@ -111,80 +200,10 @@ function sound(note, harmony = false, soft = false) {
       SOFT_LEVEL = 0.1,
       PAD_LEVEL = 0.029,
       ECHO_LEVEL = 0.045;
-    function release(v, when) {
-      try {
-        v.gain.gain.cancelScheduledValues(when);
-        v.gain.gain.setValueAtTime(v.level, when);
-        v.gain.gain.linearRampToValueAtTime(0, when + 0.015);
-        v.oscs.forEach((o) => {
-          try {
-            o.stop(when + 0.02);
-          } catch {}
-        });
-      } catch {}
-    }
-    function strike(f, level, shape, pad = false) {
-      game.voices = game.voices.filter((v) => v.until > t);
-      if (!pad)
-        game.voices
-          .filter((v) => !v.pad && v.f === f)
-          .forEach((v) => {
-            game.voices.splice(game.voices.indexOf(v), 1);
-            game.fadingVoices.push({ ...v, until: t + 0.08 });
-            try {
-              v.gain.gain.cancelScheduledValues(t);
-              v.gain.gain.setValueAtTime(v.level, t);
-              v.gain.gain.linearRampToValueAtTime(0, t + 0.06);
-              v.oscs.forEach((o) => {
-                try {
-                  o.stop(t + 0.07);
-                } catch {}
-              });
-            } catch {}
-          });
-      const same = game.voices.filter((v) => v.pad === pad);
-      if (same.length >= (pad ? 5 : 6)) {
-        const old = same[0];
-        game.voices.splice(game.voices.indexOf(old), 1);
-        if (old.pad) game.lastPadKey = null;
-        game.fadingVoices = game.fadingVoices.filter((v) => v.until > t);
-        game.fadingVoices.push({ ...old, until: t + 0.02 });
-        release(old, t);
-      }
-      const out = game.audio.createGain();
-      out.gain.value = level;
-      out.connect(game.master);
-      const oscs = [];
-      let end = t;
-      for (const [ratio, amp, decay] of shape.partials) {
-        const o = game.audio.createOscillator(),
-          g = game.audio.createGain();
-        o.type = 'sine';
-        o.frequency.value = f * ratio;
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(amp, t + shape.attack);
-        g.gain.setTargetAtTime(0, t + shape.attack, decay / 4.5);
-        o.connect(g).connect(out);
-        const stop = t + shape.attack + decay * 1.5;
-        o.start(t);
-        o.stop(stop);
-        end = Math.max(end, stop);
-        oscs.push(o);
-      }
-      const v = {
-        f,
-        oscs,
-        gain: out,
-        level,
-        pad,
-        until: end,
-        node: { stop: () => release(v, game.audio.currentTime) },
-      };
-      game.voices.push(v);
-    }
     // Melody and per-song harmony chords (C/F/G7 for Happy Birthday, G/C/D7 for Twinkle).
     const shape = VOICES[tone] || VOICES.sine;
     strike(
+      t,
       freq[note],
       (soft === 'echo' ? ECHO_LEVEL : soft ? SOFT_LEVEL : MELODY_LEVEL) * (shape.level ?? 1),
       shape,
@@ -201,7 +220,7 @@ function sound(note, harmony = false, soft = false) {
       const signature = chord.join(',');
       if (signature !== game.lastPadKey || t >= game.padUntil) {
         chord.forEach((f, i) =>
-          strike(f, PAD_LEVEL * (i === 0 ? 0.7 : 1) * (chord.length === 5 ? 0.85 : 1), PAD, true),
+          strike(t, f, PAD_LEVEL * (i === 0 ? 0.7 : 1) * (chord.length === 5 ? 0.85 : 1), PAD, true),
         );
         game.lastPadKey = signature;
         game.padUntil = t + 0.66;
@@ -337,4 +356,4 @@ function initMute() {
   };
 }
 
-export { applyVolume, initMute, selectTone, sfx, silencePiano, sound };
+export { applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };

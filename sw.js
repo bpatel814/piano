@@ -1,7 +1,7 @@
 // Birthday Piano offline support (redesign item 9). The page and the game module come from the network first, so
 // an update reaches the family on the next open; the cached copy is used only when offline. Pictures are cache-first.
 // VERSION is stamped with the commit by the publish workflow, which also clears old caches.
-const VERSION = 'c3ffa06';
+const VERSION = '4434272';
 const CACHE = 'birthday-piano-' + VERSION;
 const SHELL = [
   './index.html',
@@ -19,6 +19,7 @@ const SHELL = [
   './js/play.mjs',
   './js/rewards.mjs',
   './js/settings-view.mjs',
+  './js/stars.mjs',
   './js/state.mjs',
   './manifest.webmanifest',
   './art/pastels/A4-face.png',

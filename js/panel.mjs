@@ -1,9 +1,9 @@
-import { applyVolume, selectTone, sound } from './audio.mjs?v=c3ffa06';
-import { pinStage, syncAutoSwitch, updateParentNote } from './ladder.mjs?v=c3ffa06';
-import { leaveOrPicker, reset, save } from './main.mjs?v=c3ffa06';
-import { openPicker } from './picker.mjs?v=c3ffa06';
-import { renderJar, showStickers } from './rewards.mjs?v=c3ffa06';
-import { game, settingsPanel, todayKey } from './state.mjs?v=c3ffa06';
+import { applyVolume, selectTone, sound } from './audio.mjs?v=4434272';
+import { pinStage, syncAutoSwitch, updateParentNote } from './ladder.mjs?v=4434272';
+import { leaveOrPicker, reset, save } from './main.mjs?v=4434272';
+import { openPicker } from './picker.mjs?v=4434272';
+import { renderJar, showStickers } from './rewards.mjs?v=4434272';
+import { game, settingsPanel, todayKey } from './state.mjs?v=4434272';
 
 function openStageSettings() {
   const settings = document.querySelector('#settings');

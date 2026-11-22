@@ -1,6 +1,6 @@
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=c3ffa06';
-import { sfx, sound } from './audio.mjs?v=c3ffa06';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=c3ffa06';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=4434272';
+import { sfx, sound } from './audio.mjs?v=4434272';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=4434272';
 import {
   familyCheer,
   guestArt,
@@ -9,8 +9,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=c3ffa06';
-import { box, game } from './state.mjs?v=c3ffa06';
+} from './family.mjs?v=4434272';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=4434272';
+import { box, game } from './state.mjs?v=4434272';
 
 const partyTimers = [];
 
@@ -95,71 +96,6 @@ function playTuneBack() {
       game.playback = [];
     }, at),
   );
-}
-
-// Item 10: Twinkle Twinkle. One star per line waits in the sky; a finished line sends a sparkle up from her key and the
-// star wakes up. At the end the sky turns to night, every star twinkles, the band plays it back and the friends hop.
-const STAR_ART = [
-  'star1_sleepy',
-  'star2_giggly',
-  'star3_showoff',
-  'star4_shy',
-  'star5_silly',
-  'star6_grumpy',
-];
-
-function renderStars() {
-  const sky = document.querySelector('#star-row');
-  if (!sky) return;
-  const lit = game.state.complete ? PHRASES.length : game.state.phrase || 0;
-  sky.replaceChildren(
-    ...PHRASES.map((_, i) => {
-      const s = document.createElement('span'),
-        n = STAR_ART[i % STAR_ART.length];
-      s.className = 'song-star' + (i < lit ? ' lit' : '');
-      s.dataset.star = n;
-      s.style.setProperty('--i', String(i));
-      s.innerHTML = `<img class="sleep" src="./art/valley/${n}_sleep.webp" alt="" draggable="false"><img class="idle" src="./art/valley/${n}_idle.webp" alt="" draggable="false"><img class="sing" src="./art/valley/${n}_sing.webp" alt="" draggable="false">`;
-      return s;
-    }),
-  );
-}
-
-// A star sings (mouth open) for a moment: when it wakes, and on each note of its line when the band plays the song back.
-function starSing(i, ms = 420) {
-  const star = document.querySelectorAll('#star-row .song-star')[i];
-  if (!star) return;
-  star.classList.remove('singing');
-  void star.offsetWidth;
-  star.classList.add('singing');
-  clearTimeout(star._sing);
-  star._sing = setTimeout(() => star.classList.remove('singing'), ms);
-}
-
-function lightStar(i, fromKey) {
-  const star = document.querySelectorAll('#star-row .song-star')[i];
-  if (!star) return;
-  const to = star.getBoundingClientRect(),
-    from = fromKey?.getBoundingClientRect?.();
-  if (from) {
-    const f = document.createElement('img');
-    f.className = 'flying-flame';
-    f.src = './art/valley/star_hero.webp';
-    f.alt = '';
-    const x = from.left + from.width / 2,
-      y = from.top + from.height * 0.3;
-    f.style.left = `${x}px`;
-    f.style.top = `${y}px`;
-    f.style.setProperty('--dx', `${to.left + to.width / 2 - x}px`);
-    f.style.setProperty('--dy', `${to.top + to.height / 2 - y}px`);
-    document.body.append(f);
-    setTimeout(() => f.remove(), 700);
-  }
-  setTimeout(() => {
-    star.classList.add('lit', 'wake');
-    starSing(i, 700);
-    sfx('light');
-  }, 430);
 }
 
 function starryFinale() {
