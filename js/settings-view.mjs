@@ -8,7 +8,7 @@ export function mountSettings() {
       <button id="panel-close" type="button" aria-label="Close grown-up settings">&#10005;</button>
     </div>
     <div id="gate-view">
-      <p id="gate-question">Grown-up check</p>
+      <p id="gate-question" tabindex="-1">Grown-up check</p>
       <p id="gate-answer" aria-live="polite">&nbsp;</p>
       <div id="gate-pad" aria-label="Number pad">
         <button type="button" data-digit="1">1</button>
@@ -25,7 +25,7 @@ export function mountSettings() {
       </div>
     </div>
     <div id="settings-view" hidden>
-      <p id="parent-note">Progress will appear here.</p>
+      <p id="parent-note" tabindex="-1">Progress will appear here.</p>
       <div class="panel-grid">
         <section aria-label="Step">
           <h3>Step</h3>
@@ -36,21 +36,20 @@ export function mountSettings() {
           <div id="stage-pictures" aria-label="Or choose a step"></div>
           <details id="how-to">
             <summary>How to play</summary>
-            <p>
-              Pick who the party is for, then let her play. Squishy Spider, Unicorn Kitty and Teddy Bear
-              sing along on their keys. Each line lights a candle; at the end she swipes the
-              cake to blow them out and the family cheers (pick who comes under Coming to the party). Four
-              steps: Magic (any key plays the next note), Follow (the song waits for the glowing key), Follow
-              the friend (no glow: the friend on the right key hops with a music note; the glow comes back
-              only if she needs it), By heart (nothing at first; a friend calls if she pauses). With Automatic
-              on she moves up after two good songs and back if she gets stuck.
-            </p>
+            <p>Pick a song and who to play it for, then tap the piano keys.</p>
+            <p>Happy Birthday: light four candles as you play, then tap or swipe them out.</p>
+            <p>Twinkle: wake six stars as you play. Tap all six at the end for a surprise.</p>
+            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key.
+              Follow the friend: the next friend hops first, then its key glows if help is needed.
+              By heart: no cue at first. After a pause, the friend hops, then its key glows.
+              With Automatic on, two strong songs can move play up a step, and one song needing a lot of help can move it back. A change starts with the next song, not during play.</p>
           </details>
           <div class="panel-row">
             <button id="fullscreen-retry" type="button">Fullscreen</button>
             <button id="choose-birthday" type="button" disabled>Big picker</button>
             <button id="reset-progress" type="button">Reset progress</button>
           </div>
+          <p id="fullscreen-status" role="status"></p>
           <div class="panel-row" id="theme-row">
             Panel
             <button type="button" data-theme-choice="auto">Auto</button>
@@ -75,9 +74,13 @@ export function mountSettings() {
           <div id="party-ticks" aria-label="Who comes to the party after the song"></div>
         </section>
       </div>
+      <section id="songbook-section" aria-labelledby="songbook-title">
+        <h3 id="songbook-title">Songbook</h3>
+        <p id="songbook-empty">Finish a song to earn your first sticker.</p>
+        <div id="stickers" class="panel-row"></div>
+      </section>
     </div>
     <div class="panel-data" hidden>
-      <p id="fullscreen-status" role="status">Fullscreen is requested when you choose a birthday.</p>
       <p id="sound-warning" role="status" hidden>Sound could not start.</p>
       <select id="sound" disabled>
         <option value="sine">Music box</option>
@@ -130,20 +133,6 @@ export function mountSettings() {
           <path d="M15 26a19 19 0 1 1 0 17M15 13v13h13" />
         </svg>
         <span>Play again</span>
-      </button>
-      <div id="stickers"></div>
-      <button id="songbook">
-        <svg
-          viewBox="0 0 64 64"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="4"
-          stroke-linejoin="round"
-        >
-          <path d="M32 18Q20 10 8 15v37q12-4 24 4 12-8 24-4V15q-12-5-24 3Zm0 0v38" />
-        </svg>
-        <span>Songbook: replay my song</span>
       </button>
     </div>
   </details>

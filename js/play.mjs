@@ -8,16 +8,16 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=4434272';
-import { silencePiano, sound } from './audio.mjs?v=4434272';
-import { flyFlame, renderCandles } from './candles.mjs?v=4434272';
-import { guestHop, singNote } from './family.mjs?v=4434272';
-import { showCue } from './keyboard.mjs?v=4434272';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=4434272';
-import { save, words } from './main.mjs?v=4434272';
-import { lightStar, shootingStars, starryFinale, startCelebration } from './party.mjs?v=4434272';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=4434272';
-import { box, game, helpLines, status, todayKey } from './state.mjs?v=4434272';
+} from '../song.mjs?v=24f9470';
+import { silencePiano, sound } from './audio.mjs?v=24f9470';
+import { flyFlame, renderCandles } from './candles.mjs?v=24f9470';
+import { guestHop, singNote } from './family.mjs?v=24f9470';
+import { showCue } from './keyboard.mjs?v=24f9470';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=24f9470';
+import { save, words } from './main.mjs?v=24f9470';
+import { lightStar, shootingStars, starryFinale, startCelebration } from './party.mjs?v=24f9470';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=24f9470';
+import { box, game, helpLines, settingsPanel, status, todayKey } from './state.mjs?v=24f9470';
 
 let wrongStreak = 0;
 
@@ -28,6 +28,7 @@ let inviteTimer;
 const tapQueue = [];
 
 function acceptTap(key) {
+  if (settingsPanel()?.open) return;
   tapQueue.push(key);
   while (tapQueue.length) hit(tapQueue.shift());
 }
@@ -235,7 +236,10 @@ function hit(key) {
   document
     .querySelector('#birthday-guest')
     ?.classList.toggle('guest-dear', !game.state.complete && game.state.phrase === 2 && game.state.note >= 4);
-  hints();
+  // Wrong notes do not restart the By Heart pause or interrupt a friend already calling.
+  const needsByHeartHelp =
+    game.state.extraHelp && !prior.extraHelp && !box.querySelector('.key.call');
+  if (prior.stage !== 4 || result.advanced || needsByHeartHelp) hints();
   refreshNextCue();
   if (nudgePending && !game.state.complete && !game.cakeReady) {
     showPaw();

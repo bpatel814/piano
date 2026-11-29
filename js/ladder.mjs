@@ -1,8 +1,8 @@
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=4434272';
-import { sound } from './audio.mjs?v=4434272';
-import { save } from './main.mjs?v=4434272';
-import { friendSings } from './play.mjs?v=4434272';
-import { box, game, helpLines } from './state.mjs?v=4434272';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=24f9470';
+import { sound } from './audio.mjs?v=24f9470';
+import { save } from './main.mjs?v=24f9470';
+import { friendSings } from './play.mjs?v=24f9470';
+import { box, game, helpLines, todayKey } from './state.mjs?v=24f9470';
 
 let hintTimer;
 
@@ -11,6 +11,8 @@ let clearTimer;
 let idleTimer;
 
 let lastVisualAt = -Infinity;
+let panelPaused = false;
+const panelOpen = () => !!document.querySelector('#settings')?.open;
 
 const handCue = document.querySelector('#hand-cue');
 
@@ -38,6 +40,7 @@ function showPaw() {
 function pawAllowed() {
   return (
     !document.hidden &&
+    !panelOpen() &&
     !document.body.classList.contains('choosing') &&
     (game.free ||
       (!game.cakeReady &&
@@ -96,6 +99,7 @@ function copyLater(fn, ms) {
 function copyActive() {
   return (
     game.state.stage === 3 &&
+    !panelOpen() &&
     !game.free &&
     !game.state.complete &&
     !game.practiceFinished &&
@@ -105,6 +109,7 @@ function copyActive() {
 
 // The friend calls visually. Delayed help can whisper after a touch has unlocked audio.
 function callFriend(note, whisper = false) {
+  if (panelOpen()) return;
   const key = note && box.querySelector(`[data-note="${note}"]`);
   if (!key) return;
   key.classList.remove('call');
@@ -156,9 +161,11 @@ function copyAfterTap(prior, result) {
 function hints() {
   clearTimeout(hintTimer);
   clearTimeout(clearTimer);
+  if (panelOpen()) return;
   const now = performance.now();
   const wait = visualDelay(now, lastVisualAt);
   const render = (showHint) => {
+    if (panelOpen()) return;
     lastVisualAt = performance.now();
     box
       .querySelectorAll('.key')
@@ -170,7 +177,9 @@ function hints() {
     if (game.state.stage === 4 && current) {
       callFriend(notes[game.state.note], true);
       helpLines.add(game.state.phrase);
-      hintTimer = setTimeout(() => current.classList.add('hint'), 1500);
+      hintTimer = setTimeout(() => {
+        if (!panelOpen()) current.classList.add('hint');
+      }, 1500);
       return;
     }
     current?.classList.add('hint');
@@ -205,6 +214,7 @@ function clearGlowRamp() {
 function refreshNextCue() {
   const { stage, phrase, note } = game.state;
   const expected =
+    !panelOpen() &&
     !game.free &&
     !game.state.complete &&
     !game.practiceFinished &&
@@ -227,8 +237,11 @@ function refreshNextCue() {
   if (stage >= 3) key.classList.add('quiet-cue');
   if (stage !== 2) return;
   key.classList.add('soft-cue');
-  glowWarmTimer = setTimeout(() => key.classList.add('glow-warm'), 1500);
+  glowWarmTimer = setTimeout(() => {
+    if (!panelOpen()) key.classList.add('glow-warm');
+  }, 1500);
   glowStrongTimer = setTimeout(() => {
+    if (panelOpen()) return;
     key.classList.remove('glow-warm');
     key.classList.add('glow-strong');
     if (pawAllowed() && performance.now() - game.lastCueAt >= 3000 && handCue.hidden) {
@@ -237,6 +250,32 @@ function refreshNextCue() {
       scheduleIdleCue(3000);
     }
   }, 3000);
+}
+
+// Grown-up settings interrupt child guidance, not the song or the replay controls.
+function syncChildCuesForPanel() {
+  const open = panelOpen();
+  if (open === panelPaused) return;
+  panelPaused = open;
+  activity();
+  refreshNextCue();
+  if (open) {
+    clearTimeout(idleTimer);
+    clearTimeout(hintTimer);
+    clearTimeout(clearTimer);
+    copyClear();
+    box.querySelectorAll('.key.hint,.key.peek').forEach((key) => key.classList.remove('hint', 'peek'));
+    return;
+  }
+  hints();
+  if (!copyActive()) return;
+  if (copy.phase !== 'call') {
+    startPiece();
+    return;
+  }
+  const note = PHRASES[game.state.phrase]?.[game.state.note];
+  copyLater(() => callFriend(note), 450);
+  if (!copy.rescued) copyLater(rescue, 450 + callWait);
 }
 
 function syncAutoSwitch() {
@@ -263,16 +302,28 @@ function updateParentNote() {
   const pct = game.incentive.taps ? Math.round((100 * game.incentive.hits) / game.incentive.taps) : 0,
     who = document.querySelector('#who').value;
   let t = `She's on step ${game.state.stage}: ${STEP_WORDS[game.state.stage]}.`;
-  if (game.state.stage === 1 && game.incentive.taps) t += ` She hit the glowing key ${pct}% of the time.`;
-  t += game.autoMove ? ' Automatic: she moves up or back by herself.' : ' Step chosen by you.';
-  if (game.byHeart) t += ` She played it by heart on ${game.byHeart}.`;
+  if (game.state.stage === 1 && game.incentive.taps)
+    t += ` Across saved Magic play: ${game.incentive.hits} of ${game.incentive.taps} taps matched the glowing key (${pct}%).`;
+  const nextLabel = ['', 'Magic play', 'Glow follow', 'Follow the friend', 'By heart'][game.nextStage];
+  if (!game.autoMove) t += ' Step chosen by you.';
+  else if (nextLabel) t += ` Next song: ${nextLabel} (step ${game.nextStage}).`;
+  else t += ' Automatic step changes start with the next song.';
+  if (game.byHeart) t += ` Last played a song by heart on ${game.byHeart}.`;
   t += ` Playing for ${who === 'Valley friend' ? 'Pip' : who}.`;
-  if (game.playedToday.who.length)
+  if (game.playedToday.date === todayKey() && game.playedToday.who.length)
     t += ` Played for today: ${game.playedToday.who.map((n) => (n === 'Valley friend' ? 'Pip' : n)).join(', ')}.`;
   document.querySelector('#parent-note').textContent = t;
 }
 
 function initIdle() {
+  let pawFrame;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(pawFrame);
+    pawFrame = requestAnimationFrame(() => {
+      if (!handCue.hidden) positionHandCue();
+    });
+  });
+
   scheduleIdleCue(3000);
 
   for (const event of ['pointerdown', 'keydown'])
@@ -312,5 +363,6 @@ export {
   showPaw,
   startPiece,
   syncAutoSwitch,
+  syncChildCuesForPanel,
   updateParentNote,
 };

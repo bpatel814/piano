@@ -1,21 +1,49 @@
-import { applyVolume, selectTone, sound } from './audio.mjs?v=4434272';
-import { pinStage, syncAutoSwitch, updateParentNote } from './ladder.mjs?v=4434272';
-import { leaveOrPicker, reset, save } from './main.mjs?v=4434272';
-import { openPicker } from './picker.mjs?v=4434272';
-import { renderJar, showStickers } from './rewards.mjs?v=4434272';
-import { game, settingsPanel, todayKey } from './state.mjs?v=4434272';
+import { applyVolume, selectTone, sound } from './audio.mjs?v=24f9470';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=24f9470';
+import { leaveOrPicker, reset, save } from './main.mjs?v=24f9470';
+import { openPicker } from './picker.mjs?v=24f9470';
+import { renderJar, showStickers } from './rewards.mjs?v=24f9470';
+import { game, todayKey } from './state.mjs?v=24f9470';
+
+// Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
+const pausedControls = new Set();
+
+function setBackgroundPaused(settings) {
+  if (settings.open) {
+    const panel = settings.parentElement;
+    for (const sibling of panel.parentElement.children) {
+      if (sibling === panel || sibling.inert) continue;
+      sibling.inert = true;
+      pausedControls.add(sibling);
+    }
+    return;
+  }
+  for (const element of pausedControls) element.inert = false;
+  pausedControls.clear();
+}
 
 function openStageSettings() {
   const settings = document.querySelector('#settings');
   lockPanel();
   newGate();
   settings.open = true;
+  syncChildCuesForPanel();
+  document.querySelector('#gate-question').focus({ preventScroll: true });
+  setBackgroundPaused(settings);
   document.querySelector('#stages').classList.remove('has-news');
   document.querySelector('#stages').setAttribute('aria-expanded', 'true');
   settings.scrollIntoView?.({
     behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     block: 'center',
   });
+}
+
+function closeStageSettings(restoreFocus = true) {
+  const settings = document.querySelector('#settings');
+  settings.open = false;
+  setBackgroundPaused(settings);
+  syncChildCuesForPanel();
+  if (restoreFocus) document.querySelector('#stages').focus({ preventScroll: true });
 }
 
 // P09: Home and the grown-up gear need a deliberate press-and-hold with a filling ring, so a random tap never leaves the song.
@@ -83,18 +111,17 @@ const panelEls = () => [
 
 let gateSum = 0;
 
-let gateTyped = '';
-
 function newGate() {
-  const a = 3 + Math.floor(Math.random() * 7),
-    b = 2 + Math.floor(Math.random() * 7);
+  const a = 1 + Math.floor(Math.random() * 4),
+    b = 1 + Math.floor(Math.random() * 4);
   gateSum = a + b;
-  gateTyped = '';
+  document.querySelector('#gate-view').classList.remove('nope');
   document.querySelector('#gate-question').textContent = `Grown-up check: what is ${a} + ${b}?`;
   document.querySelector('#gate-answer').textContent = ' ';
 }
 
 function lockPanel() {
+  disarmReset();
   document.querySelector('#gate-view').hidden = false;
   document.querySelector('#settings-view').hidden = true;
   panelEls().forEach((el) => {
@@ -110,9 +137,17 @@ function unlockPanel() {
   });
   syncPanel();
   updateParentNote();
+  document.querySelector('#parent-note').focus({ preventScroll: true });
 }
 
-let resetArmed = 0;
+const RESET_CONFIRM_MS = 4000;
+let resetConfirmation = null;
+
+function disarmReset() {
+  resetConfirmation = null;
+  const button = document.querySelector('#reset-progress');
+  if (button) button.textContent = 'Reset progress';
+}
 
 function syncPanel() {
   const tone = document.querySelector('#sound').value,
@@ -204,6 +239,25 @@ function syncFullscreenButton() {
   fullscreenButton.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
 }
 
+function answerGate(digit) {
+  const gate = document.querySelector('#gate-view');
+  if (!document.querySelector('#settings').open || gate.hidden) return;
+  const answer = document.querySelector('#gate-answer');
+  if (digit === 'back') {
+    answer.textContent = '\u00a0';
+    gate.classList.remove('nope');
+    return;
+  }
+  if (Number(digit) === gateSum) {
+    unlockPanel();
+    return;
+  }
+  answer.textContent = 'Try again.';
+  gate.classList.remove('nope');
+  void gate.offsetWidth;
+  gate.classList.add('nope');
+}
+
 function initPanel() {
   document.querySelector('#choose-birthday').onclick = () => {
     if (document.querySelector('#choose-birthday').disabled) return;
@@ -226,36 +280,47 @@ function initPanel() {
 
   document.querySelector('#stages').setAttribute('aria-label', 'Grown-up settings (press and hold)');
 
-  document.querySelector('#gate-pad').addEventListener('click', (e) => {
-    const d = e.target.closest('button')?.dataset.digit;
-    if (!d) return;
-    if (d === 'back') gateTyped = gateTyped.slice(0, -1);
-    else gateTyped += d;
-    document.querySelector('#gate-answer').textContent = gateTyped || ' ';
-    if (gateTyped.length >= String(gateSum).length) {
-      if (Number(gateTyped) === gateSum) unlockPanel();
-      else {
-        const q = document.querySelector('#gate-view');
-        q.classList.remove('nope');
-        void q.offsetWidth;
-        q.classList.add('nope');
-        setTimeout(newGate, 450);
+  const settings = document.querySelector('#settings');
+  // Narrow portrait hides the game and makes the browser drop panel focus.
+  // Remember the last focused control; return only if nothing else has focus.
+  const phonePortrait = window.matchMedia('(orientation: portrait) and (max-width: 560px)');
+  let lastPanelFocus = null;
+  settings.addEventListener('focusin', (event) => {
+    if (settings.open) lastPanelFocus = event.target;
+  });
+  phonePortrait.addEventListener('change', () => {
+    if (phonePortrait.matches || !settings.open) return;
+    requestAnimationFrame(() => {
+      if (phonePortrait.matches || !settings.open || document.activeElement !== document.body) return;
+      if (lastPanelFocus?.getClientRects().length && !lastPanelFocus.disabled) {
+        lastPanelFocus.focus({ preventScroll: true });
       }
-    }
+    });
+  });
+  document.querySelector('#gate-pad').addEventListener('click', (e) => {
+    const digit = e.target.closest('button')?.dataset.digit;
+    if (digit) answerGate(digit);
   });
 
-  document.querySelector('#panel-close').onclick = () => {
-    document.querySelector('#settings').open = false;
-  };
+  document.querySelector('#panel-close').onclick = closeStageSettings;
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.querySelector('#settings').open)
-      document.querySelector('#settings').open = false;
+    if (!settings.open) return;
+    if (e.key === 'Escape') {
+      closeStageSettings();
+      return;
+    }
+    if (document.querySelector('#gate-view').hidden || !settings.contains(e.target)) return;
+    if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || !/^[0-9]$/.test(e.key)) return;
+    e.preventDefault();
+    answerGate(e.key);
   });
 
   document.querySelector('#settings').addEventListener('toggle', (e) => {
     document.querySelector('#stages').setAttribute('aria-expanded', String(e.currentTarget.open));
     if (!e.currentTarget.open) lockPanel();
+    setBackgroundPaused(e.currentTarget);
+    syncChildCuesForPanel();
   });
 
   document.querySelector('#sound-choices').addEventListener('click', (e) => {
@@ -283,17 +348,18 @@ function initPanel() {
   });
 
   document.querySelector('#reset-progress').onclick = () => {
-    const b = document.querySelector('#reset-progress');
-    if (performance.now() - resetArmed > 4000) {
-      resetArmed = performance.now();
-      b.textContent = 'Tap again to reset';
+    if (!document.querySelector('#settings').open || document.querySelector('#settings-view').hidden) return;
+    const now = performance.now();
+    if (!resetConfirmation || now >= resetConfirmation.expiresAt) {
+      const attempt = { expiresAt: now + RESET_CONFIRM_MS };
+      resetConfirmation = attempt;
+      document.querySelector('#reset-progress').textContent = 'Tap again to reset';
       setTimeout(() => {
-        if (performance.now() - resetArmed >= 3900) b.textContent = 'Reset progress';
-      }, 4000);
+        if (resetConfirmation === attempt) disarmReset();
+      }, RESET_CONFIRM_MS);
       return;
     }
-    resetArmed = 0;
-    b.textContent = 'Reset progress';
+    disarmReset();
     game.incentive = { hits: 0, taps: 0, fireflies: 0, lineHits: 0, lineTaps: 0, invite: false };
     game.completedStages = [];
     for (const k of Object.keys(game.performances)) delete game.performances[k];
@@ -328,7 +394,7 @@ function initStages() {
       pinStage();
       document.querySelector('#stage').value = String(i + 1);
       reset();
-      settingsPanel().open = false;
+      closeStageSettings();
     };
     stagePictures().append(b);
   });
@@ -350,19 +416,25 @@ function initFullscreen() {
     } catch {}
   };
 
-  syncFullscreenButton();
+  function syncFullscreenStatus() {
+    syncFullscreenButton();
+    document.querySelector('#fullscreen-status').textContent = fullscreenOn()
+      ? 'Fullscreen is on.'
+      : canFullscreen()
+        ? game.fullscreenPreference
+          ? 'Fullscreen is off. Tap Fullscreen to use it again.'
+          : ''
+        : '';
+  }
 
+  syncFullscreenStatus();
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((t) =>
-    document.addEventListener(t, () => {
-      syncFullscreenButton();
-      document.querySelector('#fullscreen-status').textContent = fullscreenOn()
-        ? 'Fullscreen is on.'
-        : 'Fullscreen is off. Tap Enter fullscreen to try again.';
-    }),
+    document.addEventListener(t, syncFullscreenStatus),
   );
 }
 
 export {
+  closeStageSettings,
   initFullscreen,
   initPanel,
   initStages,

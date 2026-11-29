@@ -21,7 +21,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta charset="utf-8" />
     <title>Birthday Piano</title>
-    <link rel="stylesheet" href="./piano.css?v=4434272" />
+    <link rel="stylesheet" href="./piano.css?v=24f9470" />
     <script>
       // Update-proofing: if the game module cannot load (for example a phone still holding an old cached song.mjs after an update),
       // hide the half-built page, show the butterfly, and reload once with a fresh URL. Never loops.
@@ -50,7 +50,7 @@
     </script>
   </head>
   <body class="choosing">
-    <div id="turn-sideways" aria-hidden="true"><img src="./art/valley/turn-sideways.webp" alt="" /></div>
+    <div id="turn-sideways"><img src="./art/valley/turn-sideways.webp" alt="Turn your phone sideways to play piano." /></div>
     <div id="boot" aria-hidden="true"><img src="./art/valley/characters_pip_idle.webp" alt="" /></div>
     <div class="valley-backdrop" aria-hidden="true">
       <img src="./art/valley/bg_shared_layer0.webp" alt="" />
@@ -123,7 +123,9 @@
         </div>
         <p id="key-cue" aria-live="polite"></p>
       </section>
-      <button id="child-again" type="button" aria-label="Play the birthday song again" hidden></button>
+      <button id="child-again" type="button" aria-label="Play this song again" hidden>
+        <img id="child-earned-sticker" src="./art/valley/star_hero.webp" alt="" draggable="false" hidden />
+      </button>
       <button id="child-pick" type="button" aria-label="Play for someone else" hidden>
         <img src="./art/valley/characters_family_child1_card.webp" alt="" draggable="false" />
       </button>
@@ -137,6 +139,6 @@
       <p id="lyrics" aria-label="Song words"></p>
       <div class="controls"></div>
     </main>
-    <script type="module" src="./js/main.mjs?v=4434272"></script>
+    <script type="module" src="./js/main.mjs?v=24f9470"></script>
   </body>
 </html>

@@ -1,10 +1,10 @@
-import { KEYS } from '../song.mjs?v=4434272';
-import { sfx, sound } from './audio.mjs?v=4434272';
-import { guestHop, singNote } from './family.mjs?v=4434272';
-import { save } from './main.mjs?v=4434272';
-import { hopKey, later, startParty } from './party.mjs?v=4434272';
-import { choices, nextPerson } from './picker.mjs?v=4434272';
-import { game, status } from './state.mjs?v=4434272';
+import { KEYS } from '../song.mjs?v=24f9470';
+import { sfx, sound } from './audio.mjs?v=24f9470';
+import { guestHop, singNote } from './family.mjs?v=24f9470';
+import { save } from './main.mjs?v=24f9470';
+import { hopKey, later, startParty } from './party.mjs?v=24f9470';
+import { choices, nextPerson } from './picker.mjs?v=24f9470';
+import { game, status } from './state.mjs?v=24f9470';
 
 let answerAt = 0;
 
@@ -320,7 +320,7 @@ function initCandles() {
     'pointerdown',
     (e) => {
       if (!game.cakeReady || !bandPoint(e)) return;
-      swipe.set(e.pointerId, e.clientX);
+      swipe.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const hit = nearestCandle(e.clientX, e.clientY, e.target);
       if (hit >= 0) blowCandle(hit, 0);
       nearFlames(e.clientX);
@@ -333,14 +333,18 @@ function initCandles() {
     (e) => {
       if (!game.cakeReady || !swipe.has(e.pointerId)) return;
       const prev = swipe.get(e.pointerId),
-        x = e.clientX;
-      swipe.set(e.pointerId, x);
+        x = e.clientX,
+        y = e.clientY;
+      swipe.set(e.pointerId, { x, y });
       if (!bandPoint(e)) return;
-      const lo = Math.min(prev, x),
-        hi = Math.max(prev, x);
-      for (const c of candleSpans()) {
-        if (!game.candles[c.i]) continue;
-        if (c.cx >= lo && c.cx <= hi) blowCandle(c.i, x - prev);
+      const dx = x - prev.x;
+      const lo = Math.min(prev.x, x),
+        hi = Math.max(prev.x, x);
+      if (dx !== 0) for (const c of candleSpans()) {
+        if (!game.candles[c.i] || c.cx < lo || c.cx > hi) continue;
+        // Sparse pointer samples still count where the path crosses the candle.
+        const crossY = prev.y + (y - prev.y) * ((c.cx - prev.x) / dx);
+        if (crossY >= c.top - 18 && crossY <= c.bottom + 12) blowCandle(c.i, dx);
       }
       nearFlames(x);
     },

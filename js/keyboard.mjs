@@ -1,6 +1,6 @@
-import { KEYS, PHRASES, keyDirection } from '../song.mjs?v=4434272';
-import { selectTone, silencePiano } from './audio.mjs?v=4434272';
-import { syncChildAgain } from './candles.mjs?v=4434272';
+import { KEYS, PHRASES, keyDirection } from '../song.mjs?v=24f9470';
+import { selectTone, silencePiano } from './audio.mjs?v=24f9470';
+import { syncChildAgain } from './candles.mjs?v=24f9470';
 import {
   activity,
   clearGlowRamp,
@@ -15,9 +15,9 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=4434272';
-import { acceptTap } from './play.mjs?v=4434272';
-import { box, game, status } from './state.mjs?v=4434272';
+} from './ladder.mjs?v=24f9470';
+import { acceptTap } from './play.mjs?v=24f9470';
+import { box, game, status } from './state.mjs?v=24f9470';
 
 const friendArt = [
   'characters_pip_idle',
@@ -41,8 +41,8 @@ const active = new Set();
 const pointerLastKey = new Map();
 
 // P05: every new finger plays, whatever else is resting on the screen. No global lock; instead:
-// a contact much bigger than a fingertip is a resting palm and is ignored, and a second report of the same key within
-// SAME_KEY_MS is one press, not two. Pointers are tracked per id and can never stay stuck.
+// Ignore resting palms and duplicate reports from the same active pointer, not independent fingers.
+// Clear per-contact history when that pointer ends, cancels, or expires.
 const PALM_CONTACT_PX = 90;
 
 const SAME_KEY_MS = 40;
@@ -57,11 +57,13 @@ function isPalm(e) {
   return e.pointerType === 'touch' && (e.width > PALM_CONTACT_PX || e.height > PALM_CONTACT_PX);
 }
 
-function doubleFire(key) {
-  const now = performance.now(),
-    last = lastPressAt.get(key) ?? -Infinity;
-  lastPressAt.set(key, now);
-  return now - last < SAME_KEY_MS;
+function doubleFire(id, key) {
+  const now = performance.now();
+  let presses = lastPressAt.get(id);
+  if (!presses) lastPressAt.set(id, (presses = new Map()));
+  if (now - (presses.get(key) ?? -Infinity) < SAME_KEY_MS) return true;
+  presses.set(key, now);
+  return false;
 }
 
 function trackPointer(id) {
@@ -82,6 +84,7 @@ const SING_ART = ['pip', 'unicorn', 'caterpillar', 'cat', 'spider', 'unicorn_kit
 function forgetPointer(id) {
   active.delete(id);
   pointerLastKey.delete(id);
+  lastPressAt.delete(id);
   clearTimeout(pointerTimers.get(id));
   pointerTimers.delete(id);
 }
@@ -167,7 +170,7 @@ function initKeyboard() {
     b.innerHTML = `<img class="idle" src="./art/valley/${friendArt[i]}.webp" alt="" draggable="false"><img class="sing" src="./art/valley/sing_${SING_ART[i]}.webp" alt="" draggable="false">`;
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (isPalm(e) || doubleFire(key)) return;
+      if (isPalm(e) || doubleFire(e.pointerId, key)) return;
       trackPointer(e.pointerId);
       if (game.free) pointerLastKey.set(e.pointerId, key);
       acceptTap(key);
@@ -185,7 +188,7 @@ function initKeyboard() {
     if (!game.free || !active.has(e.pointerId) || isPalm(e)) return;
     const key = document.elementFromPoint(e.clientX, e.clientY)?.closest('.key');
     const note = key?.dataset.note;
-    if (!note || pointerLastKey.get(e.pointerId) === note || doubleFire(note)) return;
+    if (!note || pointerLastKey.get(e.pointerId) === note || doubleFire(e.pointerId, note)) return;
     pointerLastKey.set(e.pointerId, note);
     trackPointer(e.pointerId);
     acceptTap(note);

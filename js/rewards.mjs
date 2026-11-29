@@ -1,7 +1,7 @@
-import { JAR_FULL, validPerformance } from '../song.mjs?v=4434272';
-import { sfx, sound } from './audio.mjs?v=4434272';
-import { save } from './main.mjs?v=4434272';
-import { box, game, status } from './state.mjs?v=4434272';
+import { JAR_FULL, validPerformance } from '../song.mjs?v=24f9470';
+import { sfx, silencePiano, sound } from './audio.mjs?v=24f9470';
+import { save } from './main.mjs?v=24f9470';
+import { box, game, status } from './state.mjs?v=24f9470';
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');
@@ -61,21 +61,21 @@ function flyToJar(key) {
 }
 
 function playSongbook(stage) {
-  game.playback.forEach(clearTimeout);
-  game.playback = [];
+  silencePiano();
   const notes = validPerformance(game.performances[stage]);
   if (!notes) {
     status.textContent = 'No performance saved for this stage yet.';
     return;
   }
+  let lastReplayGlowAt = -Infinity;
   notes.forEach((n) =>
     game.playback.push(
       setTimeout(() => {
         sound(n.key);
         const key = box.querySelector(`[data-note="${n.key}"]`),
           now = performance.now();
-        if (key && now - game.lastGlowAt >= 1000) {
-          game.lastGlowAt = now;
+        if (key && now - lastReplayGlowAt >= 1000) {
+          lastReplayGlowAt = now;
           key.classList.add('replay-note');
           clearTimeout(game.lightTimers.get(key));
           game.lightTimers.set(
@@ -91,25 +91,44 @@ function playSongbook(stage) {
   );
 }
 
-// Standalone demo uses its own namespace; never reads or writes Valley save keys.
+const stageLabels = ['', 'Magic', 'Follow', 'Friend', 'By heart', 'Together'];
+
+// Display existing earned stages and replay only the note data already saved on this device.
 function showStickers() {
-  const playable = game.completedStages.filter((stage) => validPerformance(game.performances[stage]));
+  const again = document.querySelector('#child-again');
+  const childSticker = document.querySelector('#child-earned-sticker');
+  if (again && childSticker) {
+    const stage = game.state.stage;
+    const earned = game.state.complete && game.completedStages.includes(stage) && stageLabels[stage];
+    childSticker.hidden = !earned;
+    if (earned) {
+      childSticker.dataset.stage = String(stage);
+      again.setAttribute('aria-description', stageLabels[stage] + ' sticker earned');
+    } else {
+      delete childSticker.dataset.stage;
+      again.removeAttribute('aria-description');
+    }
+  }
   document.querySelector('#next').hidden = !(
     game.state.stage < 5 && game.completedStages.includes(game.state.stage)
   );
   const book = document.querySelector('#stickers');
+  document.querySelector('#songbook-empty').hidden = game.completedStages.length > 0;
   book.replaceChildren();
-  playable.forEach((stage) => {
-    let b = document.createElement('button');
-    b.textContent = '♪';
-    b.setAttribute('aria-label', `Stage ${stage}: replay your song`);
-    b.onclick = () => playSongbook(stage);
-    book.append(b);
+  game.completedStages.forEach((stage) => {
+    const label = stageLabels[stage];
+    if (!label) return;
+    const playable = Boolean(validPerformance(game.performances[stage]));
+    const badge = document.createElement(playable ? 'button' : 'span');
+    if (playable) {
+      badge.type = 'button';
+      badge.textContent = `Replay ${label}`;
+      badge.onclick = () => playSongbook(stage);
+    } else {
+      badge.textContent = `${label} sticker`;
+    }
+    book.append(badge);
   });
 }
 
-function initSongbook() {
-  document.querySelector('#songbook').onclick = () => playSongbook(game.state.stage);
-}
-
-export { burstJar, flyToJar, initSongbook, renderJar, showStickers };
+export { burstJar, flyToJar, renderJar, showStickers };

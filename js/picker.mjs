@@ -1,7 +1,7 @@
-import { SONG_ID, useSong } from '../song.mjs?v=4434272';
-import { sfx } from './audio.mjs?v=4434272';
-import { CELEBRATE_ART, showFamily } from './family.mjs?v=4434272';
-import { interruptPiano } from './keyboard.mjs?v=4434272';
+import { PHRASES, SONG_ID, useSong } from '../song.mjs?v=24f9470';
+import { sfx } from './audio.mjs?v=24f9470';
+import { CELEBRATE_ART, showFamily } from './family.mjs?v=24f9470';
+import { interruptPiano } from './keyboard.mjs?v=24f9470';
 import {
   copy,
   copyActive,
@@ -9,19 +9,26 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=4434272';
-import { reset, save, words } from './main.mjs?v=4434272';
-import { requestImmersive, syncPanel } from './panel.mjs?v=4434272';
-import { endCelebration } from './party.mjs?v=4434272';
-import { renderJar } from './rewards.mjs?v=4434272';
-import { game, settingsPanel, todayKey } from './state.mjs?v=4434272';
+} from './ladder.mjs?v=24f9470';
+import { reset, save, words } from './main.mjs?v=24f9470';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=24f9470';
+import { endCelebration } from './party.mjs?v=24f9470';
+import { renderJar } from './rewards.mjs?v=24f9470';
+import { game, todayKey } from './state.mjs?v=24f9470';
+
+let pendingSong;
+
+function markSongChoice(id) {
+  document
+    .querySelectorAll('#song-choices button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.song === id)));
+}
 
 function chooseSong(id) {
   useSong(id);
   document.body.classList.toggle('twinkle', SONG_ID === 'twinkle');
-  document
-    .querySelectorAll('#song-choices button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.song === SONG_ID)));
+  pendingSong = SONG_ID;
+  markSongChoice(pendingSong);
 }
 
 const picker = document.querySelector('#birthday-pictures');
@@ -94,11 +101,15 @@ function pickerGroup(g) {
 }
 
 function openPicker() {
-  pickerGroup(SIDE_FAMILY.includes(document.querySelector('#who').value) ? 2 : 1);
+  pendingSong = SONG_ID;
+  markSongChoice(pendingSong);
+  const who = document.querySelector('#who').value;
+  pickerGroup(SIDE_FAMILY.includes(who) ? 2 : 1);
   interruptPiano();
-  settingsPanel().open = false;
   endCelebration();
   document.body?.classList.add('choosing');
+  closeStageSettings(false);
+  Array.from(picker.children).find((card) => card.dataset.who === who)?.focus({ preventScroll: true });
   refreshPickerHats();
   schedulePickerHint(2400);
   wobbleSongChoice();
@@ -192,11 +203,10 @@ function schedulePickerHint(delay) {
 function initPicker() {
   document.querySelector('#song-choices').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-song]');
-    if (!b) return;
+    if (!b || !document.body.classList.contains('choosing') || document.body.classList.contains('selecting')) return;
     sfx('hello');
-    chooseSong(b.dataset.song);
-    reset();
-    save();
+    pendingSong = b.dataset.song;
+    markSongChoice(pendingSong);
   });
 
   document.querySelector('#child-pick').onclick = () => {
@@ -220,6 +230,7 @@ function initPicker() {
           if (game.audio.state === 'suspended') game.audio.resume()?.catch?.(() => {});
         } catch {}
       }
+      chooseSong(pendingSong ?? SONG_ID);
       document.querySelector('#who').value = who;
       game.hasInvited = false;
       game.incentive = { hits: 0, taps: 0, fireflies: 0, lineHits: 0, lineTaps: 0, invite: false };
@@ -229,10 +240,16 @@ function initPicker() {
       b.classList.add('chosen');
       document.body?.classList.add('selecting');
       setTimeout(() => {
+        const returnFocus = document.activeElement === b;
         document.body?.classList.remove('choosing');
         document.body?.classList.remove('selecting');
         b.classList.remove('chosen');
         refreshNextCue();
+        if (returnFocus) {
+          const note = PHRASES[game.state.phrase]?.[game.state.note];
+          const nextKey = Array.from(document.querySelectorAll('#keys button')).find((key) => key.dataset.note === note);
+          nextKey?.focus({ preventScroll: true });
+        }
         game.lastCueAt = performance.now();
         scheduleIdleCue(3000);
         if (copyActive() && copy.phase !== 'turn') startPiece(300);

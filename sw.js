@@ -1,7 +1,7 @@
 // Birthday Piano offline support (redesign item 9). The page and the game module come from the network first, so
 // an update reaches the family on the next open; the cached copy is used only when offline. Pictures are cache-first.
 // VERSION is stamped with the commit by the publish workflow, which also clears old caches.
-const VERSION = '4434272';
+const VERSION = '24f9470';
 const CACHE = 'birthday-piano-' + VERSION;
 const SHELL = [
   './index.html',
@@ -123,7 +123,7 @@ self.addEventListener('fetch', e => {
   const isShell = req.mode === 'navigate' || /\.(?:html|css|mjs|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (isShell) {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); if (res.ok) caches.open(CACHE).then(c => c.put(req, copy)); return res; })
-      .catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
+      .catch(() => caches.match(req, {ignoreSearch: true}).then(async r => r || (req.mode === 'navigate' && await caches.match('./index.html')) || Response.error())));
   } else {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); if (res.ok) caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
   }

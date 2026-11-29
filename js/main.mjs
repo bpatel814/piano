@@ -14,11 +14,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=4434272';
-import { initMute, sfx } from './audio.mjs?v=4434272';
-import { initCandles, renderCandles } from './candles.mjs?v=4434272';
-import { initFamily } from './family.mjs?v=4434272';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=4434272';
+} from '../song.mjs?v=24f9470';
+import { initMute, sfx } from './audio.mjs?v=24f9470';
+import { initCandles, renderCandles } from './candles.mjs?v=24f9470';
+import { initFamily } from './family.mjs?v=24f9470';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=24f9470';
 import {
   activity,
   handCue,
@@ -31,13 +31,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=4434272';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=4434272';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=4434272';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=4434272';
-import { initSongbook, renderJar, showStickers } from './rewards.mjs?v=4434272';
-import { game, helpLines, status, todayKey } from './state.mjs?v=4434272';
-import { mountSettings } from './settings-view.mjs?v=4434272';
+} from './ladder.mjs?v=24f9470';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=24f9470';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=24f9470';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=24f9470';
+import { renderJar, showStickers } from './rewards.mjs?v=24f9470';
+import { game, helpLines, status, todayKey } from './state.mjs?v=24f9470';
+import { mountSettings } from './settings-view.mjs?v=24f9470';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -395,7 +395,6 @@ initKeyboard();
 initMute();
 initFamily();
 initCandles();
-initSongbook();
 initPanel();
 initFreePlay();
 initStages();

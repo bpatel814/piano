@@ -32,6 +32,12 @@ body {
     --guest-h: calc(var(--band) * 0.62);
   }
 }
+/* Give the child taller play targets in short landscape; leave the finale's party band alone. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:not(.cake-stage) {
+    --band: 35vh;
+  }
+}
 /* The ending: the party band grows, the keys shrink a little and stay fully visible and playable. */
 body.cake-stage {
   --band: 50vh;
@@ -569,10 +575,30 @@ body.party #firefly-jar {
   height: var(--again);
   padding: 0;
   border: 0;
+  background: transparent;
+}
+/* Keep the touch target still while the picture breathes. */
+#child-again::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background: transparent url("./art/valley/play-again.webp") center/contain no-repeat;
+}
+/* The earned sticker is decoration within Play Again, never a second tap target. */
+#child-earned-sticker {
+  position: absolute;
+  inset: 4% 4% auto auto;
+  width: 31%;
+  height: 31%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #63381a70);
 }
 body.party #child-again {
   left: calc(50% + var(--cake-w) / 2 + 10px);
+}
+body.party #child-again::before {
   animation: againBreath 2.4s ease-in-out infinite;
 }
 body.choosing #child-again {
@@ -619,6 +645,13 @@ body.party #candle-paw {
 @media (orientation: landscape) and (min-height: 501px) {
   .piano {
     padding: clamp(24px, 5vh, 50px) 8%;
+  }
+}
+/* Percentage padding is measured against width. Use height for the vertical frame
+   so extra-wide screens do not eat into the child's tap area. Preserve side insets. */
+@media (orientation: landscape) {
+  body:not(.cake-stage) .piano {
+    padding-block: 0.7vh;
   }
 }
 .key {
@@ -2310,6 +2343,12 @@ body:has(#who option[value="Ishan"]:checked) #birthday-guest-art {
   .party-firefly {
     opacity: 0.9;
   }
+  #candle-paw,
+  #candles button img.reward-flame {
+    animation: none !important;
+  }
+  .flying-flame,
+  .blown-flame,
   .candle-firefly,
   .key-note,
   .sung-note,
