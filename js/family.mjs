@@ -1,5 +1,5 @@
-import { FAMILY } from '../song.mjs?v=24f9470';
-import { game } from './state.mjs?v=24f9470';
+import { FAMILY } from '../song.mjs?v=7da5024';
+import { game } from './state.mjs?v=7da5024';
 
 // The birthday person's cheering sprite (party hat drawn in) from the last note to Play Again; preloaded so the swap is instant.
 const CELEBRATE_ART = {

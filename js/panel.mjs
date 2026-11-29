@@ -1,9 +1,9 @@
-import { applyVolume, selectTone, sound } from './audio.mjs?v=24f9470';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=24f9470';
-import { leaveOrPicker, reset, save } from './main.mjs?v=24f9470';
-import { openPicker } from './picker.mjs?v=24f9470';
-import { renderJar, showStickers } from './rewards.mjs?v=24f9470';
-import { game, todayKey } from './state.mjs?v=24f9470';
+import { applyVolume, selectTone, sound } from './audio.mjs?v=7da5024';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=7da5024';
+import { leaveOrPicker, reset, save } from './main.mjs?v=7da5024';
+import { openPicker } from './picker.mjs?v=7da5024';
+import { renderJar, showStickers } from './rewards.mjs?v=7da5024';
+import { game, todayKey } from './state.mjs?v=7da5024';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();

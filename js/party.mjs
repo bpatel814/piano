@@ -1,6 +1,6 @@
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=24f9470';
-import { sfx, sound } from './audio.mjs?v=24f9470';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=24f9470';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=7da5024';
+import { sfx, sound } from './audio.mjs?v=7da5024';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=7da5024';
 import {
   familyCheer,
   guestArt,
@@ -9,9 +9,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=24f9470';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=24f9470';
-import { box, game } from './state.mjs?v=24f9470';
+} from './family.mjs?v=7da5024';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=7da5024';
+import { box, game } from './state.mjs?v=7da5024';
 
 const partyTimers = [];
 
