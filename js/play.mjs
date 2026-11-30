@@ -8,16 +8,16 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=7da5024';
-import { silencePiano, sound } from './audio.mjs?v=7da5024';
-import { flyFlame, renderCandles } from './candles.mjs?v=7da5024';
-import { guestHop, singNote } from './family.mjs?v=7da5024';
-import { showCue } from './keyboard.mjs?v=7da5024';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=7da5024';
-import { save, words } from './main.mjs?v=7da5024';
-import { lightStar, shootingStars, starryFinale, startCelebration } from './party.mjs?v=7da5024';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=7da5024';
-import { box, game, helpLines, settingsPanel, status, todayKey } from './state.mjs?v=7da5024';
+} from '../song.mjs?v=58e6662';
+import { silencePiano, sound } from './audio.mjs?v=58e6662';
+import { flyFlame, renderCandles } from './candles.mjs?v=58e6662';
+import { guestHop, singNote } from './family.mjs?v=58e6662';
+import { showCue } from './keyboard.mjs?v=58e6662';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=58e6662';
+import { save, words } from './main.mjs?v=58e6662';
+import { lightStar, shootingStars, starryFinale, startCelebration } from './party.mjs?v=58e6662';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=58e6662';
+import { box, game, helpLines, settingsPanel, status, todayKey } from './state.mjs?v=58e6662';
 
 let wrongStreak = 0;
 

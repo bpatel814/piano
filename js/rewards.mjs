@@ -1,7 +1,7 @@
-import { JAR_FULL, validPerformance } from '../song.mjs?v=7da5024';
-import { sfx, silencePiano, sound } from './audio.mjs?v=7da5024';
-import { save } from './main.mjs?v=7da5024';
-import { box, game, status } from './state.mjs?v=7da5024';
+import { JAR_FULL, validPerformance } from '../song.mjs?v=58e6662';
+import { sfx, silencePiano, sound } from './audio.mjs?v=58e6662';
+import { save } from './main.mjs?v=58e6662';
+import { box, game, status } from './state.mjs?v=58e6662';
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');

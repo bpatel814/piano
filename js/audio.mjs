@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=7da5024';
-import { save } from './main.mjs?v=7da5024';
-import { box, game, status } from './state.mjs?v=7da5024';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=58e6662';
+import { save } from './main.mjs?v=58e6662';
+import { box, game, status } from './state.mjs?v=58e6662';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 

@@ -1,6 +1,6 @@
-import { KEYS, PHRASES, keyDirection } from '../song.mjs?v=7da5024';
-import { selectTone, silencePiano } from './audio.mjs?v=7da5024';
-import { syncChildAgain } from './candles.mjs?v=7da5024';
+import { KEYS, PHRASES, keyDirection } from '../song.mjs?v=58e6662';
+import { selectTone, silencePiano } from './audio.mjs?v=58e6662';
+import { syncChildAgain } from './candles.mjs?v=58e6662';
 import {
   activity,
   clearGlowRamp,
@@ -15,9 +15,9 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=7da5024';
-import { acceptTap } from './play.mjs?v=7da5024';
-import { box, game, status } from './state.mjs?v=7da5024';
+} from './ladder.mjs?v=58e6662';
+import { acceptTap } from './play.mjs?v=58e6662';
+import { box, game, status } from './state.mjs?v=58e6662';
 
 const friendArt = [
   'characters_pip_idle',

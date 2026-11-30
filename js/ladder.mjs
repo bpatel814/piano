@@ -1,8 +1,8 @@
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=7da5024';
-import { sound } from './audio.mjs?v=7da5024';
-import { save } from './main.mjs?v=7da5024';
-import { friendSings } from './play.mjs?v=7da5024';
-import { box, game, helpLines, todayKey } from './state.mjs?v=7da5024';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=58e6662';
+import { sound } from './audio.mjs?v=58e6662';
+import { save } from './main.mjs?v=58e6662';
+import { friendSings } from './play.mjs?v=58e6662';
+import { box, game, helpLines, todayKey } from './state.mjs?v=58e6662';
 
 let hintTimer;
 
