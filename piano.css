@@ -61,6 +61,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #e6f4ff;
   color: #4a3b34;
   font:
@@ -1820,10 +1821,10 @@ body.choosing #song-choices {
     animation: none;
   }
 }
-/* Ba, Veer and Ishan (Balk, Nov 16). The picker shows the five closest family in the scene; a small picture button with two
+/* Ba, Veer and Ishan (Balk, Nov 16). The picker shows the closest family in the scene; a small picture button with two
    little faces slides in the second group (Veer, Ishan, Pip) and back. People keep their natural sizes on one ground line. */
 body.choosing #birthday-pictures {
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--btn) !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   padding-right: calc(3vw + var(--btn) + 8px);
 }
 body.choosing.picker-group-2 #birthday-pictures {

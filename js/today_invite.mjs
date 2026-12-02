@@ -1,4 +1,5 @@
-import { todayKey } from './state.mjs?v=bb9b349';
+import { displayName } from './people.mjs?v=f1c14a2';
+import { todayKey } from './state.mjs?v=f1c14a2';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;
@@ -120,7 +121,7 @@ const monthLengths = [31,29,31,30,31,30,31,31,30,31,30,31];
 function buildBirthdays(names, onChange) {
   const rows = document.querySelector('#today-dates');
   for (const who of names) {
-    const label = who === 'Grandpa' ? 'Dada' : who === 'Valley friend' ? 'Pip' : who;
+    const label = displayName(who);
     const row = document.createElement('div'), name = document.createElement('span');
     const month = document.createElement('select'), day = document.createElement('select');
     name.textContent = label;

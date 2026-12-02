@@ -1,11 +1,11 @@
-import './keepsake_sticker.mjs?v=bb9b349';
-import { initWall } from './keepsake_wall.mjs?v=bb9b349';
-import { renderConcertBook } from './keepsake_book.mjs?v=bb9b349';
-import { keepConcert } from './keepsake_store.mjs?v=bb9b349';
-import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=bb9b349';
-import { sfx, silencePiano, sound } from './audio.mjs?v=bb9b349';
-import { save } from './main.mjs?v=bb9b349';
-import { box, game, status } from './state.mjs?v=bb9b349';
+import './keepsake_sticker.mjs?v=f1c14a2';
+import { initWall } from './keepsake_wall.mjs?v=f1c14a2';
+import { renderConcertBook } from './keepsake_book.mjs?v=f1c14a2';
+import { keepConcert } from './keepsake_store.mjs?v=f1c14a2';
+import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=f1c14a2';
+import { sfx, silencePiano, sound } from './audio.mjs?v=f1c14a2';
+import { save } from './main.mjs?v=f1c14a2';
+import { box, game, status } from './state.mjs?v=f1c14a2';
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');

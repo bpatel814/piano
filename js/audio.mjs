@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=bb9b349';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=bb9b349';
-import { save } from './main.mjs?v=bb9b349';
-import { box, game, status } from './state.mjs?v=bb9b349';
+import { tuneBack } from './events.mjs?v=f1c14a2';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=f1c14a2';
+import { save } from './main.mjs?v=f1c14a2';
+import { box, game, status } from './state.mjs?v=f1c14a2';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 
@@ -27,7 +27,14 @@ function setSoundFault(fault) {
 // Off-target notes in Magic play are about 8 dB softer, never harsh. At most 6 melody notes and 4 pad notes ring at once.
 // One audio engine for notes and effects; created on the first touch (audio unlock), resumed if the device suspended it.
 function audioReady() {
-  game.audio ??= new AudioContext();
+  if (!game.audio) {
+    try { game.audio = new AudioContext(); }
+    catch {
+      setSoundFault(true);
+      status.textContent = 'Sound is unavailable in this browser.';
+      return false;
+    }
+  }
   if (!game.master) {
     game.master = game.audio.createGain();
     game.master.gain.value = typeof game.volume === 'number' ? game.volume : 1;
@@ -45,7 +52,7 @@ function audioReady() {
     limiter.release.value = 0.1;
     game.master.connect(glue).connect(limiter).connect(game.audio.destination);
   }
-  if (game.audio.state === 'suspended') {
+  if (game.audio.state === 'suspended' || game.audio.state === 'interrupted') {
     game.audio
       .resume()
       ?.then(() => setSoundFault(false))
@@ -198,7 +205,7 @@ const STAR_BELL = {
 function starChime(frequency) {
   if (game.muted) return;
   try {
-    audioReady();
+    if (!audioReady()) return;
     strike(game.audio.currentTime, frequency, 0.12, STAR_BELL);
   } catch {}
 }
@@ -210,8 +217,7 @@ function sound(note, harmony = false, soft = false) {
 function soundWithTone(note, harmony, soft, requestedTone) {
   if (game.muted) return;
   try {
-    game.audio ??= new AudioContext();
-    audioReady();
+    if (!audioReady()) return;
     const t = game.audio.currentTime,
       tone = requestedTone || selectedTone();
     // [frequency ratio, amplitude, decay seconds]. Music box: bright tine with a quick metallic ping. Soft piano: warm
@@ -303,7 +309,7 @@ let noiseBuf = null;
 function sfx(kind) {
   if (game.muted) return;
   try {
-    audioReady();
+    if (!audioReady()) return;
     const t = game.audio.currentTime;
     const tone = (f, at, dur, level) => {
       const o = game.audio.createOscillator(),
@@ -418,6 +424,11 @@ function selectTone(tone) {
 }
 
 function initMute() {
+  // A restored song can receive its first key on pointerdown, before Safari
+  // grants activation on touchend. Resume the already-scheduled note there.
+  document.addEventListener('touchend', () => {
+    if (!game.muted && game.audio && game.audio.state !== 'running') audioReady();
+  }, {capture:true, passive:true});
   document.querySelector('#mute').onclick = () => {
     game.muted = !game.muted;
     if (game.muted) silencePiano(game.playback.length > 0 && !game.songbookPlaying);

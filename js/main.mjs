@@ -1,4 +1,6 @@
-import { emit, songStart } from './events.mjs?v=bb9b349';
+import { displayName } from './people.mjs?v=f1c14a2';
+import { emit, songStart } from './events.mjs?v=f1c14a2';
+import { initSeason } from './season.mjs?v=f1c14a2';
 import {
   FAMILY,
   JAR_FULL,
@@ -15,11 +17,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=bb9b349';
-import { initMute, sfx } from './audio.mjs?v=bb9b349';
-import { initCandles, renderCandles } from './candles.mjs?v=bb9b349';
-import { initFamily } from './family.mjs?v=bb9b349';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=bb9b349';
+} from '../song.mjs?v=f1c14a2';
+import { initMute, sfx } from './audio.mjs?v=f1c14a2';
+import { initCandles, renderCandles } from './candles.mjs?v=f1c14a2';
+import { initFamily } from './family.mjs?v=f1c14a2';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=f1c14a2';
 import {
   activity,
   handCue,
@@ -32,13 +34,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=bb9b349';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=bb9b349';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=bb9b349';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=bb9b349';
-import { renderJar, showStickers } from './rewards.mjs?v=bb9b349';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=bb9b349';
-import { mountSettings } from './settings-view.mjs?v=bb9b349';
+} from './ladder.mjs?v=f1c14a2';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=f1c14a2';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=f1c14a2';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=f1c14a2';
+import { renderJar, showStickers } from './rewards.mjs?v=f1c14a2';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=f1c14a2';
+import { mountSettings } from './settings-view.mjs?v=f1c14a2';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -56,7 +58,7 @@ function words(phrase, note) {
   }
   const line = [...lines[phrase]];
   if (phrase === 2) {
-    line[5] = document.querySelector('#who').value;
+    line[5] = displayName(document.querySelector('#who').value);
     line[6] = '♪';
   }
   lyric.replaceChildren(
@@ -412,6 +414,7 @@ function finishBoot() {
 export { leaveOrPicker, reset, save, words };
 
 mountSettings();
+initSeason();
 initWords();
 initIdle();
 initHistory();

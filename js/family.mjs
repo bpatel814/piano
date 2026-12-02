@@ -1,40 +1,15 @@
-import { initPartyTouches } from './party_moves.mjs?v=bb9b349';
-import { initDance } from './party_dance.mjs?v=bb9b349';
-import { seatFamily } from './party_layout.mjs?v=bb9b349';
-import { FAMILY } from '../song.mjs?v=bb9b349';
-import { game } from './state.mjs?v=bb9b349';
+import { initPartyTouches } from './party_moves.mjs?v=f1c14a2';
+import { initDance } from './party_dance.mjs?v=f1c14a2';
+import { seatFamily } from './party_layout.mjs?v=f1c14a2';
+import { FAMILY } from '../song.mjs?v=f1c14a2';
+import { game } from './state.mjs?v=f1c14a2';
 
-// The birthday person's cheering sprite (party hat drawn in) from the last note to Play Again; preloaded so the swap is instant.
-const CELEBRATE_ART = {
-  Rayna: 'rayna',
-  Mommy: 'mommy',
-  Daddy: 'daddy',
-  Ba: 'ba',
-  Grandpa: 'grandpa',
-  Veer: 'veer',
-  Ishan: 'ishan',
-  'Valley friend': 'pip',
-};
-
-const GUEST_ART = {
-  Rayna: 'characters_family_child1_card',
-  Mommy: 'family_adult1_idle',
-  Daddy: 'family_adult2_idle',
-  Ba: 'family_grandma_idle',
-  Grandpa: 'family_grandpa_idle',
-  Veer: 'family_child2_idle',
-  Ishan: 'family_ishan_idle',
-  'Valley friend': 'characters_pip_idle',
-};
+import { personArt, setPersonArt } from './people.mjs?v=f1c14a2';
 
 function guestArt(party) {
-  const who = document.querySelector('#who').value,
-    art = GUEST_ART[who] || GUEST_ART.Rayna,
-    img = document.querySelector('#birthday-guest-art');
-  if (img)
-    img.src = party
-      ? `./art/valley/celebrate_${CELEBRATE_ART[who] || 'rayna'}.webp`
-      : `./art/valley/${art}.webp`;
+  const who = document.querySelector('#who').value;
+  const img = document.querySelector('#birthday-guest-art');
+  if (img) setPersonArt(img, who, party ? 'cheer' : 'wave');
 }
 
 // Family scene (Balk, Nov 16): when the song ends, everyone else at the party pops in around the band, smaller than the
@@ -46,6 +21,7 @@ const FAMILY_ART = {
   Daddy: [260, 440],
   Ba: [254, 440],
   Grandpa: [224, 440],
+  Hiralba: [285, 440],
   Veer: [275, 440],
   Ishan: [252, 330],
   'Valley friend': [422, 440],
@@ -73,7 +49,7 @@ function showFamily(restored = false) {
   layer.setAttribute('aria-hidden', 'true');
   people.forEach((n, i) => {
     const img = document.createElement('img');
-    img.src = `./art/valley/celebrate_${CELEBRATE_ART[n]}.webp`;
+    setPersonArt(img, n, 'cheer');
     img.alt = '';
     img.className = 'fam';
     img.dataset.who = n;
@@ -110,7 +86,7 @@ function familyObstacles(kbTop) {
   const out = [];
   document
     .querySelectorAll(
-      'button,[data-party-obstacle],.topbar a,#cake .cake-art,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
+      'button,[data-party-obstacle],.topbar a,#cake .cake-art,#candles .reward-flame,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
     )
     .forEach((e) => {
       if (e.closest('#settings,.keyboard-window,#family-scene,#birthday-pictures,.panel-data,#party-plates button')) return;
@@ -262,10 +238,10 @@ function singNote() {
 
 function initFamily() {
   initDance(guestArt);
-  initPartyTouches(GUEST_ART);
-  Object.values(CELEBRATE_ART).forEach((n) => {
+  initPartyTouches();
+  FAMILY.forEach((n) => {
     const i = new Image();
-    i.src = `./art/valley/celebrate_${n}.webp`;
+    i.src = personArt(n, 'cheer');
   });
 
   new MutationObserver(() => requestAnimationFrame(layoutFamily)).observe(document.querySelector('#stage-scene'), { childList: true, subtree: true });
@@ -278,7 +254,6 @@ function initFamily() {
 }
 
 export {
-  CELEBRATE_ART,
   familyCheer,
   familyBeat,
   guestArt,

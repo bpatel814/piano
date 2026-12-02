@@ -1,11 +1,12 @@
-import { emit } from './events.mjs?v=bb9b349';
-import { KEYS } from '../song.mjs?v=bb9b349';
-import { sfx, sound } from './audio.mjs?v=bb9b349';
-import { guestHop, singNote } from './family.mjs?v=bb9b349';
-import { save } from './main.mjs?v=bb9b349';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=bb9b349';
-import { choices, nextPerson } from './picker.mjs?v=bb9b349';
-import { game, status } from './state.mjs?v=bb9b349';
+import { emit } from './events.mjs?v=f1c14a2';
+import { KEYS } from '../song.mjs?v=f1c14a2';
+import { sfx, sound } from './audio.mjs?v=f1c14a2';
+import { guestHop, singNote } from './family.mjs?v=f1c14a2';
+import { save } from './main.mjs?v=f1c14a2';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=f1c14a2';
+import { setPersonArt, displayName } from './people.mjs?v=f1c14a2';
+import { nextPerson } from './picker.mjs?v=f1c14a2';
+import { game, status } from './state.mjs?v=f1c14a2';
 
 let answerAt = 0;
 
@@ -282,10 +283,9 @@ function syncChildAgain() {
   if (pick) {
     const n = game.partyTime && !game.free ? nextPerson() : null;
     if (n) {
-      const art = choices.find(([x]) => x === n)?.[1];
-      if (art) pick.querySelector('img').src = `./art/valley/${art}.webp`;
+      setPersonArt(pick.querySelector('img'),n);
       pick.dataset.who = n;
-      pick.setAttribute('aria-label', 'Choose '+n+' next');
+      pick.setAttribute('aria-label', 'Choose '+displayName(n)+' next');
     }
     pick.hidden = !n;
   }
@@ -352,7 +352,7 @@ function initNextWave() {
       document.body.classList.toggle('picker-group-2',back);
       const switcher=document.querySelector('#picker-more');
       const others=cards.filter(c=>c.dataset.group===(back?'1':'2'));
-      switcher.setAttribute('aria-label','More family: '+others.map(c=>c.dataset.who).join(', '));
+      switcher.setAttribute('aria-label','More family: '+others.map(c=>displayName(c.dataset.who)).join(', '));
       switcher.replaceChildren(...others.slice(0,2).map(c=>c.querySelector('img').cloneNode()));
     }
     card.focus({preventScroll:true});

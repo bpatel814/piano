@@ -1,11 +1,12 @@
-import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=bb9b349';
-import { emit, songDetail } from './events.mjs?v=bb9b349';
-import { PHRASES, SONG_ID } from '../song.mjs?v=bb9b349';
-import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=bb9b349';
-import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=bb9b349';
-import { sfx } from './audio.mjs?v=bb9b349';
-import { CELEBRATE_ART, showFamily } from './family.mjs?v=bb9b349';
-import { interruptPiano } from './keyboard.mjs?v=bb9b349';
+import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=f1c14a2';
+import { emit, songDetail } from './events.mjs?v=f1c14a2';
+import { displayName, setPersonArt, personImage } from './people.mjs?v=f1c14a2';
+import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=f1c14a2';
+import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=f1c14a2';
+import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=f1c14a2';
+import { sfx } from './audio.mjs?v=f1c14a2';
+import { showFamily } from './family.mjs?v=f1c14a2';
+import { interruptPiano } from './keyboard.mjs?v=f1c14a2';
 import {
   copy,
   copyActive,
@@ -14,29 +15,17 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=bb9b349';
-import { reset, save, words } from './main.mjs?v=bb9b349';
-import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=bb9b349';
-import { endCelebration } from './party.mjs?v=bb9b349';
-import { renderJar } from './rewards.mjs?v=bb9b349';
-import { game, todayKey } from './state.mjs?v=bb9b349';
+} from './ladder.mjs?v=f1c14a2';
+import { reset, save, words } from './main.mjs?v=f1c14a2';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=f1c14a2';
+import { endCelebration } from './party.mjs?v=f1c14a2';
+import { renderJar } from './rewards.mjs?v=f1c14a2';
+import { game, todayKey } from './state.mjs?v=f1c14a2';
 
 const picker = document.querySelector('#birthday-pictures');
 
-const choices = [
-  ['Rayna', 'characters_family_child1_card'],
-  ['Mommy', 'family_adult1_idle'],
-  ['Daddy', 'family_adult2_idle'],
-  ['Ba', 'family_grandma_idle'],
-  ['Grandpa', 'family_grandpa_idle'],
-  ['Veer', 'family_child2_idle'],
-  ['Ishan', 'family_ishan_idle'],
-  ['Valley friend', 'characters_pip_idle'],
-];
-
-const MAIN_FAMILY = ['Rayna', 'Mommy', 'Daddy', 'Ba', 'Grandpa'];
-
 const SIDE_FAMILY = ['Veer', 'Ishan', 'Valley friend'];
+const MAIN_FAMILY = FAMILY.filter(who => !SIDE_FAMILY.includes(who));
 
 let hatTimers = [];
 let knownHats = new Set();
@@ -55,28 +44,27 @@ function refreshPickerHats(preferredPerson) {
   knownDay = day;
   knownHats = new Set(game.playedToday.who);
   clearHatMoment();
-  const moment = takeHatMoment(day, MAIN_FAMILY.every(who => knownHats.has(who)));
+  const moment = takeHatMoment(day, MAIN_FAMILY.filter(who => knownHats.has(who)).length >= 5);
   const resumeSecondPage = moment.dance && document.body.classList.contains('picker-group-2');
   if (resumeSecondPage) pickerGroup(1);
   for (const card of picker.children) {
     const who = card.dataset.who, hat = knownHats.has(who);
     card.classList.toggle('played', hat);
-    const idle = './art/valley/' + choices.find(([name]) => name === who)[1] + '.webp';
-    const art = hat ? './art/valley/celebrate_' + CELEBRATE_ART[who] + '.webp' : idle;
+    const pose = hat ? 'cheer' : 'wave';
     const img = card.firstElementChild;
-    img.src = art;
+    setPersonArt(img, who, pose);
     if (moment.dance || !hat || moment.who !== who) continue;
     // A next-person invitation may explicitly lead to the other page.
     const visitor = !card.clientWidth;
     const target = visitor ? new Image() : img;
-    target.src = idle;
+    setPersonArt(target, who);
     if (visitor) {
       target.className = 'today-hat-visitor';
       target.alt = '';
       document.body.append(target);
     }
     hatTimers.push(setTimeout(() => {
-      target.src = art;
+      setPersonArt(target, who, pose);
       const landing = visitor ? target : card;
       landing.classList.add('hat-arrives');
       hatTimers.push(setTimeout(() => landing.classList.remove('hat-arrives'), 650));
@@ -84,7 +72,7 @@ function refreshPickerHats(preferredPerson) {
     if (visitor) hatTimers.push(setTimeout(() => target.remove(), 1550));
   }
   if (moment.dance) {
-    for (const card of picker.querySelectorAll('[data-group="1"]')) card.classList.add('family-hop');
+    for (const card of picker.querySelectorAll('[data-group="1"].played')) card.classList.add('family-hop');
     hatTimers.push(setTimeout(() => {
       clearHatMoment();
       if (resumeSecondPage && document.body.matches('.choosing:not(.selecting)')) {
@@ -117,7 +105,7 @@ function pickerGroup(g) {
   startPickerIdle(picker);
   b.setAttribute(
     'aria-label',
-    g === 2 ? 'Back to Rayna, Mommy, Daddy, Ba and Grandpa' : 'More family: Veer, Ishan and Pip',
+    g === 2 ? 'Back to ' + MAIN_FAMILY.map(displayName).join(', ') : 'More family: Veer, Ishan and Pip',
   );
   const peeking = g === 2 ? ['Mommy', 'Ba', 'Rayna'] : SIDE_FAMILY;
   b.replaceChildren(...peeking.map(who => {
@@ -126,7 +114,7 @@ function pickerGroup(g) {
     const img = new Image();
     img.alt = '';
     img.draggable = false;
-    img.src = './art/valley/' + choices.find(([name]) => name === who)[1] + '.webp';
+    setPersonArt(img, who);
     frame.append(img);
     return frame;
   }));
@@ -169,7 +157,7 @@ function openPicker(reason = 'choose', preferredPerson) {
 }
 
 function showInvitation(preferredPerson) {
-  const { who, birthday } = dailyInvite(choices.map(([name]) => name), MAIN_FAMILY, game.playedToday);
+  const { who, birthday } = dailyInvite(FAMILY, MAIN_FAMILY, game.playedToday);
   pickerGroup(SIDE_FAMILY.includes(preferredPerson || who) ? 2 : 1);
   decorateInvite(picker, who, birthday);
 }
@@ -177,12 +165,12 @@ function showInvitation(preferredPerson) {
 function buildWhoChoices() {
   const ticks = document.querySelector('#party-ticks');
   if (ticks && !ticks.children.length)
-    choices.forEach(([who, art]) => {
+    FAMILY.forEach((who) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.who = who;
-      b.setAttribute('aria-label', `${who} comes to the party`);
-      b.innerHTML = `<img src="./art/valley/${art}.webp" alt="">`;
+      b.setAttribute('aria-label', `${displayName(who)} comes to the party`);
+      b.append(personImage(who));
       b.onclick = () => {
         game.away = game.away.includes(who) ? game.away.filter((n) => n !== who) : [...game.away, who];
         save();
@@ -193,12 +181,12 @@ function buildWhoChoices() {
     });
   const row = document.querySelector('#who-choices');
   if (!row || row.children.length) return;
-  choices.forEach(([who, art]) => {
+  FAMILY.forEach((who) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.who = who;
-    b.setAttribute('aria-label', who);
-    b.innerHTML = `<img src="./art/valley/${art}.webp" alt="">`;
+    b.setAttribute('aria-label', displayName(who));
+    b.append(personImage(who));
     b.onclick = () => {
       document.querySelector('#who').value = who;
       refreshBirthdayPictures();
@@ -214,11 +202,10 @@ function buildWhoChoices() {
 function refreshBirthdayPictures() {
   const who = document.querySelector('#who').value;
   Array.from(picker.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.who === who)));
-  const art = choices.find(([name]) => name === who)?.[1] || choices[0][1],
-    img = document.querySelector('#birthday-guest-art');
-  img.src = `./art/valley/${art}.webp`;
-  img.alt = who;
-  document.querySelector('#birthday-guest').setAttribute('aria-label', `Birthday for ${who}`);
+  const img = document.querySelector('#birthday-guest-art');
+  setPersonArt(img, who);
+  img.alt = displayName(who);
+  document.querySelector('#birthday-guest').setAttribute('aria-label', `Birthday for ${displayName(who)}`);
 }
 
 let pickerHintTimer;
@@ -285,9 +272,9 @@ function initPicker() {
     openPicker('next-person', event.currentTarget.dataset.who);
   };
 
-  choices.forEach(([who, art]) => {
+  FAMILY.forEach((who) => {
     const b = document.createElement('button');
-    const index = choices.findIndex(([name]) => name === who);
+    const index = FAMILY.indexOf(who);
     b.style.setProperty('--breath-period', (3.1 + index * .19) + 's');
     b.style.setProperty('--breath-delay', (-index * .73) + 's');
     b.onpointerdown = e => {
@@ -296,9 +283,9 @@ function initPicker() {
     b.onpointercancel = () => b.classList.remove('touch-hop');
     b.onpointerup = () => setTimeout(() => b.classList.remove('touch-hop'), 260);
     b.dataset.group = SIDE_FAMILY.includes(who) ? '2' : '1';
-    b.innerHTML = `<img src="./art/valley/${art}.webp" alt="" draggable="false">`;
+    b.append(personImage(who));
     b.dataset.who = who;
-    b.setAttribute('aria-label', who);
+    b.setAttribute('aria-label', displayName(who));
     b.onclick = () => {
       if (!document.body.classList.contains('choosing') || document.body.classList.contains('selecting')) return;
       // Lock the selection before fullscreen, save and audio side effects.
@@ -324,7 +311,7 @@ function initPicker() {
       game.incentive = { hits: 0, taps: 0, fireflies: 0, lineHits: 0, lineTaps: 0, invite: false };
       renderJar();
       reset();
-      answerPerson(index);
+      answerPerson(who);
       refreshBirthdayPictures();
       b.classList.add('chosen');
       walkToStage(b.firstElementChild, departure);
@@ -376,7 +363,7 @@ function initPicker() {
   refreshBirthdayPictures();
 
   buildWhoChoices();
-  buildBirthdays(choices.map(([name]) => name), () => {
+  buildBirthdays(FAMILY, () => {
     if (document.body.classList.contains('choosing')) showInvitation();
   });
 
@@ -433,4 +420,4 @@ function initPicker() {
   });
 }
 
-export { choices, chooseSong, initPicker, nextPerson, openPicker, wobbleSongChoice };
+export { chooseSong, initPicker, nextPerson, openPicker, wobbleSongChoice };

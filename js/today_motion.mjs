@@ -1,9 +1,10 @@
-import { sound } from './audio.mjs?v=bb9b349';
+import { sound } from './audio.mjs?v=f1c14a2';
 
-const calls = [
-  ['G4', 'A4', 'C5'], ['C5', 'B4', 'G4'], ['G4', 'B4', 'D5'], ['E5', 'D5', 'C5'],
-  ['C5', 'G4', 'A4'], ['A4', 'C5', 'D5'], ['D5', 'B4', 'G4'], ['C5', 'E5', 'G5'],
-];
+const calls = {
+  Rayna:['G4','A4','C5'], Mommy:['C5','B4','G4'], Daddy:['G4','B4','D5'], Ba:['E5','D5','C5'],
+  Grandpa:['C5','G4','A4'], Veer:['A4','C5','D5'], Ishan:['D5','B4','G4'], 'Valley friend':['C5','E5','G5'],
+  Hiralba:['E5','C5','A4'],
+};
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let waveTimer, releaseTimer, peekTimer, turn = 0;
@@ -39,9 +40,9 @@ function startPickerIdle(picker) {
   waveTimer = setTimeout(wave, 1450);
 }
 
-function answerPerson(index) {
+function answerPerson(who) {
   callTimers.forEach(clearTimeout);
-  const [first, ...rest] = calls[index];
+  const [first, ...rest] = calls[who];
   sound(first, false, true);
   callTimers = rest.map((note, i) => setTimeout(() => sound(note, false, true), (i + 1) * 105));
 }

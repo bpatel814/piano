@@ -1,7 +1,8 @@
-import { SONGS } from '../song.mjs?v=bb9b349';
-import { readConcerts } from './keepsake_store.mjs?v=bb9b349';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=bb9b349';
-import { replay } from './keepsake_voice.mjs?v=bb9b349';
+import { SONGS } from '../song.mjs?v=f1c14a2';
+import { readConcerts } from './keepsake_store.mjs?v=f1c14a2';
+import { displayName } from './people.mjs?v=f1c14a2';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=f1c14a2';
+import { replay } from './keepsake_voice.mjs?v=f1c14a2';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');
@@ -30,7 +31,7 @@ export function initWall(settings) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'ks-frame';
-      button.setAttribute('aria-label', (SONGS[item.song]?.title || 'Concert') + ' for ' + item.who);
+      button.setAttribute('aria-label', (SONGS[item.song]?.title || 'Concert') + ' for ' + displayName(item.who));
       button.append(picturePerson(item.who), pictureSong(item.song));
       button.onclick = () => {
         const { stage, sing } = concertScene(item);

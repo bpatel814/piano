@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=bb9b349';
-import { emit } from './events.mjs?v=bb9b349';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=bb9b349';
-import { selectedTone, sustainVoice, selectTone, silencePiano } from './audio.mjs?v=bb9b349';
-import { syncChildAgain } from './candles.mjs?v=bb9b349';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=f1c14a2';
+import { emit } from './events.mjs?v=f1c14a2';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=f1c14a2';
+import { selectedTone, sustainVoice, selectTone, silencePiano } from './audio.mjs?v=f1c14a2';
+import { syncChildAgain } from './candles.mjs?v=f1c14a2';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=bb9b349';
-import { acceptTap } from './play.mjs?v=bb9b349';
-import { settleStarLights } from './stars.mjs?v=bb9b349';
-import { box, game, status } from './state.mjs?v=bb9b349';
+} from './ladder.mjs?v=f1c14a2';
+import { acceptTap } from './play.mjs?v=f1c14a2';
+import { settleStarLights } from './stars.mjs?v=f1c14a2';
+import { box, game, status } from './state.mjs?v=f1c14a2';
 
 const friendArt = [
   'characters_pip_idle',
@@ -35,7 +35,10 @@ const friendArt = [
 
 const colors = ['#bfe3ff', '#b3aef0', '#d9c7ff', '#ffb3c8', '#ffd3ab', '#fff2a8', '#b8f0d2', '#9fd0ff'];
 
-const toyKeyNames = { D5: 'Squishy Spider', E5: 'Unicorn Kitty', G5: 'Teddy Bear' };
+const toyKeyNames = {
+  G4:'Pip', A4:'Unicorn', B4:'Caterpillar', C5:'Chellar',
+  D5:'Squishy Spider', E5:'Unicorn Kitty', F5:'Rayna', G5:'Bear',
+};
 
 const shapes = ['●', '◆', '★', '♥', '▲', '☀', '■', '◉'];
 

@@ -1,26 +1,27 @@
-import { sound } from './audio.mjs?v=bb9b349';
-import { choices } from './picker.mjs?v=bb9b349';
-import { game } from './state.mjs?v=bb9b349';
-import { image, hotspot, pulse, world } from './song_world.mjs?v=bb9b349';
+import { sound } from './audio.mjs?v=f1c14a2';
+import { FAMILY } from '../song.mjs?v=f1c14a2';
+import { personImage, displayName } from './people.mjs?v=f1c14a2';
+import { game } from './state.mjs?v=f1c14a2';
+import { image, hotspot, pulse, world } from './song_world.mjs?v=f1c14a2';
 
 export const bus = world('ride', el => {
   const bus = document.createElement('div'); bus.className = 'tour-bus'; bus.dataset.partyObstacle = ''; el.append(bus);
   const driver = document.querySelector('#who').value;
-  const driverArt = choices.find(([name])=>name===driver)[1];
-  const riders = choices.filter(([name])=>name!==driver && !game.away.includes(name)).slice(0,4);
+  const riders = FAMILY.filter(name=>name!==driver && !game.away.includes(name)).slice(0,4);
   let turns=0, rolls=0, doorTimer, hornTimer;
-  const windows = riders.map(([name, art], i) => {
+  const windows = riders.map((name, i) => {
     const seat=document.createElement('div'); seat.className='bus-seat'; seat.style.setProperty('--seat',i); bus.append(seat);
     seat.dataset.partyRider = name;
-    const face=image(seat,'rider',art,true);
-    const window=hotspot(bus,'window','Wave to '+name,()=>{
+    const face=personImage(name,'wave','rider');
+    seat.append(face);
+    const window=hotspot(bus,'window','Wave to '+displayName(name),()=>{
       pulse(face,[{rotate:'0deg'},{rotate:'-12deg',translate:'0 -9%'},{rotate:'9deg'},{rotate:'0deg'}],650);
       sound(['C5','D5','E5','G5'][i],false,true);
     },null);
     window.style.setProperty('--seat',i); return {seat,window};
   });
   const driverSeat=document.createElement('div');driverSeat.className='bus-seat driver-seat';driverSeat.style.setProperty('--seat',4);bus.append(driverSeat);
-  image(driverSeat,'rider',driverArt,true);
+  driverSeat.append(personImage(driver,'wave','rider'));
   image(bus,'bodywork','bus');
   const door = image(bus,'bus-door','door');
   function spin() {

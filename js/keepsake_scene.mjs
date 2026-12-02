@@ -1,4 +1,6 @@
-import { FAMILY, SONGS, KEYS } from '../song.mjs?v=bb9b349';
+import { SONGS, KEYS } from '../song.mjs?v=f1c14a2';
+import { cardPeople } from './keepsake_carddata.mjs?v=f1c14a2';
+import { personArt } from './people.mjs?v=f1c14a2';
 
 
 export function image(src, className = '') {
@@ -12,9 +14,10 @@ export function image(src, className = '') {
 
 export function picturePerson(who) {
   const el = document.createElement('span');
-  const index = FAMILY.indexOf(who);
+  const index = cardPeople.indexOf(who);
   el.className = 'ks-person';
-  el.style.backgroundPosition = (index % 4 * 100 / 3) + '% ' + (Math.floor(index / 4) * 100) + '%';
+  if (index < 8) el.style.backgroundPosition = (index % 4 * 100 / 3) + '% ' + (Math.floor(index / 4) * 100) + '%';
+  else el.style.background = 'url("' + personArt(who,'cheer') + '") center / contain no-repeat';
   return el;
 }
 

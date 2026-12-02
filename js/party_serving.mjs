@@ -1,6 +1,6 @@
-import { sound } from './audio.mjs?v=bb9b349';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=bb9b349';
-import { stillMotion } from './party_dance.mjs?v=bb9b349';
+import { sound } from './audio.mjs?v=f1c14a2';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=f1c14a2';
+import { stillMotion } from './party_dance.mjs?v=f1c14a2';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
@@ -140,7 +140,7 @@ export function setTable() {
   document.body.dataset.serving='cake';
   document.body.append(table);
   const guests=actors();
-  table.style.setProperty('--places',Math.min(4,guests.length));
+  table.style.setProperty('--places',guests.length === 9 ? 3 : Math.min(4,guests.length));
   guests.forEach(()=>setPlace(table));
   layoutFamily();
 }

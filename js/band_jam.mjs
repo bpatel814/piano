@@ -1,6 +1,6 @@
-import { selectedTone, audioReady, soundWithTone, sustainVoice } from './audio.mjs?v=bb9b349';
-import { game } from './state.mjs?v=bb9b349';
-import { PARTS, STEP, playPart } from './band_score.mjs?v=bb9b349';
+import { selectedTone, audioReady, soundWithTone, sustainVoice } from './audio.mjs?v=f1c14a2';
+import { game } from './state.mjs?v=f1c14a2';
+import { PARTS, STEP, playPart } from './band_score.mjs?v=f1c14a2';
 
 const sprites = {rabbit:'stories_rabbit', bee:'stories_bee', fox:'fox-new'};
 const enabled = new Set(), buses = new Map(), buttons = new Map();
@@ -83,7 +83,8 @@ function startReplay() {
   const end=Math.max(...take.map(e=>e.at+(e.duration||0)));
   const chunk=take.filter(e=>e.at>=end-windowMs).sort((a,b)=>a.at-b.at);
   if(!chunk.length)return;
-  audioReady();replaying=true;
+  if (!audioReady()) return;
+  replaying=true;
   for(const part of buses.keys()) hush(part);
   again.parentNode.classList.add('band-listening');
   again.setAttribute('aria-pressed','true');
@@ -152,7 +153,7 @@ export function initJam() {
     b.onclick=()=>{
       cancelReplay();
       if (enabled.has(part)) { enabled.delete(part); hush(part); remember({part,rest:true}); }
-      else { audioReady(); enabled.add(part); }
+      else { if (!audioReady()) return; enabled.add(part); }
       b.setAttribute('aria-pressed',String(enabled.has(part)));
       if (!enabled.size) stopJam();
       else if (!timer) { next=game.audio.currentTime+.015; tick=0; clock(); timer=setInterval(clock,35); }

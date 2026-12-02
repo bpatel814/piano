@@ -1,7 +1,7 @@
-import { starChime } from './audio.mjs?v=bb9b349';
-import { choices } from './picker.mjs?v=bb9b349';
-import { game } from './state.mjs?v=bb9b349';
-import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=bb9b349';
+import { starChime } from './audio.mjs?v=f1c14a2';
+import { personImage } from './people.mjs?v=f1c14a2';
+import { game } from './state.mjs?v=f1c14a2';
+import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=f1c14a2';
 
 const pitches = [523.25, 587.33, 659.25, 783.99, 880];
 export const jingle = world('ride', el => {
@@ -9,7 +9,7 @@ export const jingle = world('ride', el => {
   const team = document.createElement('div'); team.className = 'sleigh-team'; team.dataset.partyObstacle = ''; el.append(team);
   image(team, 'sleigh-back', 'sleigh');
   const who = document.querySelector('#who').value;
-  image(team, 'sleigh-rider', choices.find(([name])=>name===who)[1], true);
+  team.append(personImage(who,'wave','sleigh-rider','sit'));
   image(team, 'sleigh-front', 'sleigh');
   image(team, 'sleigh-harness', 'harness');
   image(team, 'puller', 'characters_unicorn_idle', true);

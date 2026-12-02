@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=bb9b349';
-import { sound } from './audio.mjs?v=bb9b349';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=f1c14a2';
+import { sound } from './audio.mjs?v=f1c14a2';
 
 let pendingSong;
 let previewTimers = [];
@@ -50,10 +50,6 @@ function confirmSong() {
 function initShelf() {
   const row = document.querySelector('#song-choices');
   const ids = ['birthday', 'twinkle', ...Object.keys(SONGS).filter(id => id !== 'birthday' && id !== 'twinkle')];
-  if (new Date().getMonth() === 11 && ids.includes('jingle')) {
-    ids.splice(ids.indexOf('jingle'), 1);
-    ids.unshift('jingle');
-  }
   for (const id of ids) {
     const song = SONGS[id];
     const button = document.createElement('button');
@@ -66,6 +62,17 @@ function initShelf() {
     button.append(img);
     row.append(button);
   }
+  function placeChristmasSong() {
+    const jingle = row.querySelector('[data-song="jingle"]');
+    if (!jingle) return;
+    if (document.body.dataset.season === 'xmas') row.prepend(jingle);
+    else {
+      const next = ids[ids.indexOf('jingle') + 1];
+      row.insertBefore(jingle, next ? row.querySelector('[data-song="'+next+'"]') : null);
+    }
+  }
+  placeChristmasSong();
+  document.addEventListener('piano:season',placeChristmasSong);
   syncShelf();
   row.addEventListener('click', e => {
     const b = e.target.closest('button[data-song]');

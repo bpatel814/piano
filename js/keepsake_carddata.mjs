@@ -1,11 +1,11 @@
-import { FAMILY, KEYS, validPerformance } from '../song.mjs?v=bb9b349';
+import { FAMILY, KEYS, validPerformance } from '../song.mjs?v=f1c14a2';
 
 // IDs are permanent. Appending a song leaves issued cards readable.
 export const concertSongIds = ['birthday','twinkle','spider','jingle','bus','lamb'];
-const people = ['Rayna','Mommy','Daddy','Ba','Grandpa','Veer','Ishan','Valley friend'];
+export const cardPeople = ['Rayna','Mommy','Daddy','Ba','Grandpa','Veer','Ishan','Valley friend','Hiralba'];
 const dayMs = 86400000;
 const publicCard = 'https://bpatel814.github.io/piano/card.html#';
-export const displayName = who => who === 'Grandpa' ? 'Dada' : who === 'Valley friend' ? 'Pip' : who;
+export { displayName } from './people.mjs?v=f1c14a2';
 
 function put(bytes, value) {
   while (value >= 128) {
@@ -25,9 +25,10 @@ function checksum(bytes) {
 }
 
 export function cardLink(entry) {
-  const song = concertSongIds.indexOf(entry.song), who = people.indexOf(entry.who);
+  const song = concertSongIds.indexOf(entry.song), who = cardPeople.indexOf(entry.who);
   if (song < 0 || who < 0) return null;
-  const bytes = [1, song * 8 + who];
+  // Preserve the exact links for the original eight people. New recipients use separate ID bytes.
+  const bytes = who < 8 ? [1, song * 8 + who] : [2, song, who];
   const local = new Date(entry.date);
   put(bytes, Math.floor(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) / dayMs));
   put(bytes, entry.notes.length);
@@ -47,9 +48,11 @@ export function readCard(hash) {
     if (!/^[A-Za-z0-9_-]{8,2400}$/.test(data)) return null;
     const bytes = [...atob(data.replaceAll('-','+').replaceAll('_','/'))].map(ch => ch.charCodeAt(0));
     const sum = bytes.pop() + bytes.pop() * 256;
-    if (bytes[0] !== 1 || checksum(bytes) !== sum) return null;
-    const song = concertSongIds[bytes[1] >> 3], who = people[bytes[1] & 7];
-    let pos = 2;
+    const version = bytes[0];
+    if (![1,2].includes(version) || checksum(bytes) !== sum) return null;
+    const song = concertSongIds[version === 1 ? bytes[1] >> 3 : bytes[1]];
+    const who = cardPeople[version === 1 ? bytes[1] & 7 : bytes[2]];
+    let pos = version === 1 ? 2 : 3;
     function take() {
       let value = 0;
       for (let factor = 1; pos < bytes.length && factor <= 128 ** 4; factor *= 128) {

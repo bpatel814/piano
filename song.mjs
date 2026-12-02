@@ -262,7 +262,7 @@ export function migrateSave(saved) {
 
 // Who she has played the song for today (picker shows them wearing their party hat). Names only, no times.
 // Balk, Nov 16: Ba (grandmother) and the cousins Veer and Ishan are birthday people too.
-export const FAMILY = Object.freeze(['Rayna','Mommy','Daddy','Ba','Grandpa','Veer','Ishan','Valley friend']);
+export const FAMILY = Object.freeze(['Rayna','Mommy','Daddy','Grandpa','Hiralba','Ba','Veer','Ishan','Valley friend']);
 export function validPlayedToday(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>k==='date'||k==='who')&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.who)&&x.who.length<=FAMILY.length&&x.who.every(n=>FAMILY.includes(n))&&new Set(x.who).size===x.who.length}
 
 // Validate the legacy Copy me cursor before restoring old saves.

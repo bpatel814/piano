@@ -71,12 +71,22 @@ export function mountSettings() {
             <input type="range" id="volume" min="20" max="100" step="5" value="100" />
           </label>
           <div id="sound-preview-status" role="status"></div>
+          <p id="sound-warning" role="status" hidden>Tap a piano key to restart sound.</p>
+          <small>If the keys are quiet, check the iPad volume, Silent Mode and the selected speaker.</small>
           <h3>Party for</h3>
           <div id="who-choices"></div>
           <h3>Coming to the party</h3>
           <div id="party-ticks" aria-label="Who comes to the party after the song"></div>
         </section>
       </div>
+      <details id="christmas-settings">
+        <summary>Christmas</summary>
+        <label><input type="checkbox" id="christmas-on" /> Celebrate from December 1 through January 1</label>
+        <div class="panel-row">
+          <label>Try a day <input type="date" id="season-day" /></label>
+          <button type="button" id="season-today">Use today</button>
+        </div>
+      </details>
       <details id="today-birthdays">
         <summary>Birthdays</summary>
         <p>On their birthday, their picture holds three balloons. Dates stay on this device.</p>
@@ -90,7 +100,6 @@ export function mountSettings() {
       </section>
     </div>
     <div class="panel-data" hidden>
-      <p id="sound-warning" role="status" hidden>Sound could not start.</p>
       <select id="sound" disabled>
         <option value="sine">Music box</option>
         <option value="triangle">Soft piano</option>

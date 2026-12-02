@@ -80,6 +80,9 @@ body.celebrating.party[data-song-scene="jingle"] #birthday-guest { left: calc(30
 body.celebrating.party:is([data-song-scene="bus"],[data-song-scene="spider"]) #birthday-guest {
   left: max(5px, calc(22vw - var(--guest-h) * .83));
 }
+body.celebrating.party[data-song-scene="lamb"] #birthday-guest {
+  left: calc(46vw - var(--guest-h) * .415);
+}
 .song-world .snowfall { inset: -2% -4% 0; }
 .song-world .snowfall .particle { width: 2.8%; height: 5%; animation-duration: calc(var(--fall) * 2); }
 .song-world.flurry .snowfall .particle { width: 4%; height: 8%; animation-duration: var(--fall); }
@@ -97,6 +100,9 @@ body.celebrating.party:is([data-song-scene="bus"],[data-song-scene="spider"]) #b
 .tour-bus .bus-door { left: 71%; top: 48%; width: 8%; height: 31%; object-fit: fill; transform-origin: left; transition: transform .35s; }
 .tour-bus .bus-door.open { transform: perspective(90px) rotateY(82deg); }
 .song-world[data-finished] .tour-bus { top: 0; bottom: auto; height: 65%; }
+@media (orientation:landscape) and (max-height:360px) {
+  .song-world[data-finished] .tour-bus { left:15%; width:70%; height:45%; }
+}
 .song-world[data-finished] .driver-seat { visibility: hidden; }
 
 body.twinkle:not(.cake-stage,.celebrating) { --band: 48vh; }

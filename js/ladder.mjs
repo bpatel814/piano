@@ -1,8 +1,9 @@
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=bb9b349';
-import { sound } from './audio.mjs?v=bb9b349';
-import { save } from './main.mjs?v=bb9b349';
-import { friendSings } from './play.mjs?v=bb9b349';
-import { box, game, helpLines, todayKey } from './state.mjs?v=bb9b349';
+import { displayName } from './people.mjs?v=f1c14a2';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=f1c14a2';
+import { sound } from './audio.mjs?v=f1c14a2';
+import { save } from './main.mjs?v=f1c14a2';
+import { friendSings } from './play.mjs?v=f1c14a2';
+import { box, game, helpLines, todayKey } from './state.mjs?v=f1c14a2';
 
 let hintTimer;
 
@@ -317,9 +318,9 @@ function updateParentNote() {
   else if (nextLabel) t += ` Next song: ${nextLabel} (step ${game.nextStage}).`;
   else t += ' Automatic step changes start with the next song.';
   if (game.byHeart) t += ` Last played a song by heart on ${game.byHeart}.`;
-  t += ` Playing for ${who === 'Valley friend' ? 'Pip' : who}.`;
+  t += ` Playing for ${displayName(who)}.`;
   if (game.playedToday.date === todayKey() && game.playedToday.who.length)
-    t += ` Played for today: ${game.playedToday.who.map((n) => (n === 'Valley friend' ? 'Pip' : n)).join(', ')}.`;
+    t += ` Played for today: ${game.playedToday.who.map(displayName).join(', ')}.`;
   document.querySelector('#parent-note').textContent = t;
 }
 
