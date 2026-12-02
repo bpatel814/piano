@@ -1,0 +1,114 @@
+#bedtime-room { display:none; }
+body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #stage::before {
+  content:''; position:absolute; inset:0;
+  background:url('../art/bedtime/room.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image:none; mask-image:none; filter:brightness(var(--bed-light,1));
+  transition:filter .9s ease;
+}
+body:has(#bedtime-room:is([data-line="2"],[data-line="3"])) { --bed-light:.92; }
+body:has(#bedtime-room:is([data-line="4"],[data-line="5"],[data-line="6"])) { --bed-light:.82; }
+body.lights-out:has(#bedtime-room) { --bed-light:.34; }
+body.twinkle:not(.choosing,.free-play) #bedtime-room {
+  --sleep-height:min(calc(var(--band)*.42),27vw);
+  --sleep-width:min(55vw,calc(var(--sleep-height) * var(--sleep-ratio,2)));
+  position:fixed; display:block; z-index:26; top:0; left:0; width:100%; height:var(--band); pointer-events:none;
+}
+body:has(#bedtime-room):not(.choosing) :is(#birthday-guest,#firefly-jar,#night-sky) { visibility:hidden; }
+body.free-play #bedtime-room,body:has(#settings[open]) #bedtime-room { visibility:hidden; }
+#bedtime-room button {
+  appearance:none; position:absolute; margin:0; padding:0; border:0; background:transparent;
+  touch-action:manipulation; pointer-events:auto; -webkit-tap-highlight-color:transparent;
+}
+#bedtime-room button:disabled { pointer-events:none; }
+#bedtime-room button:focus-visible { outline:3px solid #ad84c0; outline-offset:2px; border-radius:12px; }
+#bedtime-room img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+#bedtime-room [hidden] { display:none !important; }
+#bedtime-room .bedtime-host { left:37%; bottom:12%; width:26%; height:78%; }
+#bedtime-room .bedtime-host img { object-position:center bottom; }
+#bedtime-room[data-pose="bed-sit"] .bedtime-host { left:48%; bottom:17%; height:65%; }
+#bedtime-room[data-pose="asleep"] .bedtime-host {
+  left:calc(79% - var(--sleep-width)); bottom:31%; width:var(--sleep-width); height:var(--sleep-height);
+}
+#bedtime-room[data-pose="asleep"] .bedtime-host img { object-position:right bottom; transform-origin:60% 85%; }
+#bedtime-room:is([data-stir],[data-heard]) .bedtime-host::after {
+  content:''; position:absolute; right:4%; top:-5%; width:16%; height:24%;
+  background:url('../art/songs/heart.webp') center/contain no-repeat;
+}
+#bedtime-room .tuck-blanket {
+  left:23%; bottom:28%; width:min(12vw,calc(var(--band)*.36)); height:max(58px,calc(var(--band)*.16));
+  touch-action:none; z-index:3; transition:left .48s,bottom .48s,width .48s,height .48s;
+}
+#bedtime-room:not([data-ready]) :is(.tuck-blanket,.bedtime-toys,.bedtime-visitor) { display:none; }
+#bedtime-room[data-ready][data-tucked="true"] .tuck-blanket {
+  left:calc(79% - var(--sleep-width)*1.04); bottom:30%;
+  width:calc(var(--sleep-width)*.68); height:calc(var(--sleep-height)*.80);
+}
+#bedtime-room[data-tucked="true"] .tuck-blanket img { object-fit:fill; }
+#bedtime-room .bedtime-toys {
+  position:absolute; left:31%; right:33%; bottom:2%; height:min(18%,100px); display:flex; justify-content:center; gap:4%;
+}
+#bedtime-room .bedtime-toy {
+  position:relative; width:29%; height:100%; min-height:48px; touch-action:none;
+}
+#bedtime-room .bedtime-toy[aria-pressed="true"] { opacity:.5; }
+#bedtime-room .held { z-index:9; }
+#bedtime-room img.bedtime-buddy {
+  position:absolute; right:calc(21% + var(--sleep-width)*.34); bottom:29%;
+  width:min(13vw,calc(var(--sleep-width)*.28)); height:calc(var(--sleep-height)*.6); z-index:4;
+}
+#bedtime-room .bedtime-lamp { top:32%; left:84%; width:15%; height:29%; min-height:50px; }
+#bedtime-room .bedtime-visitor { left:2%; bottom:4%; width:16%; height:40%; }
+body.lights-out #bedtime-room :is(.bedtime-host,.tuck-blanket,.bedtime-toys,.bedtime-buddy) { filter:brightness(.72); }
+body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #star-row {
+  --star-size:clamp(52px,min(8.7vw,calc(var(--band)*.176)),98px);
+  left:max(10.3%,calc(var(--edge) + var(--btn) + 7px)); right:auto; top:3%; translate:none;
+  width:calc(var(--star-size)*3 + 6px); height:calc(var(--star-size)*2 + 3px);
+  grid-template-columns:repeat(3,var(--star-size)); grid-template-rows:repeat(2,var(--star-size)); gap:2px 3px;
+}
+body.twinkle:has(#bedtime-room) :is(.song-star,.song-star img,#child-pick img,#child-pick::after) { animation:none !important; }
+body.twinkle:has(#bedtime-room) .song-star { transform:none; }
+body.twinkle:has(#bedtime-room) #child-pick::after { display:none; }
+body.twinkle:has(#bedtime-room) :is(.party-jar-fly,.shooting-star,.sung-note) { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  #bedtime-room[data-stir] .bedtime-host img { animation:bedtimeStir .9s ease-in-out; }
+  @keyframes bedtimeStir { 45% { transform:rotate(-1.5deg) translateY(-2%); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.twinkle:has(#bedtime-room) #stage::before,#bedtime-room .tuck-blanket { transition:none; }
+}
+body.twinkle.lights-out .keyboard-window {
+  filter:brightness(.68) saturate(.78);
+  transition:filter .9s ease;
+}
+@media (prefers-reduced-motion:reduce) { body.twinkle.lights-out .keyboard-window { transition:none; } }
+
+
+#song-choices .bedtime-suggestion::before {
+  content:''; position:absolute; left:-4%; bottom:0; width:33%; height:33%;
+  background:url('../art/songs/moon.webp') center/contain no-repeat; pointer-events:none;
+}
+#bedtime-room[data-ready]:not([data-tucked="true"],[data-dark="true"]) .tuck-blanket:not(.held)::after {
+  content:''; position:absolute; right:-8%; bottom:-11%; width:34%; height:44%;
+  background:url('../art/valley/ui_hand.webp') center/contain no-repeat; pointer-events:none;
+  animation:bedtimePoint 3.3s 3s ease-out 2 both;
+}
+@keyframes bedtimePoint { 0%,100% { opacity:0; } 18%,58% { opacity:.85; } 70% { transform:translate(12%,-9%); } }
+@media (prefers-reduced-motion:reduce) {
+  #bedtime-room[data-ready]:not([data-tucked="true"],[data-dark="true"]) .tuck-blanket:not(.held)::after { animation:none; }
+}
+
+
+/* Pip curls up with a forward-facing face and folded wings. Leave the face above the quilt. */
+#bedtime-room[data-who="Valley friend"][data-tucked="true"] .tuck-blanket {
+  width:calc(var(--sleep-width)*.45); height:calc(var(--sleep-height)*.53);
+}
+#bedtime-room[data-who="Valley friend"] .bedtime-buddy {
+  right:calc(21% + var(--sleep-width)*.60); height:calc(var(--sleep-height)*.47);
+}
+@media (orientation:landscape) and (min-height:501px) and (max-aspect-ratio:7/5) {
+  body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #star-row {
+    left:max(8%,calc(var(--edge) + var(--btn) + 7px)); --star-size:96px;
+    width:calc(var(--star-size)*2 + 3px); height:calc(var(--star-size)*3 + 4px);
+    grid-template-columns:repeat(2,var(--star-size)); grid-template-rows:repeat(3,var(--star-size));
+  }
+}

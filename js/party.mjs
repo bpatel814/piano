@@ -1,8 +1,8 @@
-import { clearPlates, setTable } from './party_serving.mjs?v=6d6a59d';
-import { emit, songDetail, tuneBack } from './events.mjs?v=6d6a59d';
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=6d6a59d';
-import { sfx, sound } from './audio.mjs?v=6d6a59d';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=6d6a59d';
+import { clearPlates, setTable } from './party_serving.mjs?v=5173a9c';
+import { emit, songDetail, tuneBack } from './events.mjs?v=5173a9c';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=5173a9c';
+import { sfx, sound } from './audio.mjs?v=5173a9c';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=5173a9c';
 import {
   familyCheer,
   familyBeat,
@@ -12,9 +12,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=6d6a59d';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=6d6a59d';
-import { box, game } from './state.mjs?v=6d6a59d';
+} from './family.mjs?v=5173a9c';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=5173a9c';
+import { box, game } from './state.mjs?v=5173a9c';
 
 const partyTimers = [];
 const candleCueTimers = new Set();
@@ -128,8 +128,11 @@ function startSongParty() {
 }
 
 function starryFinale(keyboardOrigin = null) {
-  startSongParty();
-  document.body.classList.add('night');
+  endCelebration();
+  game.partyTime = true;
+  document.body.classList.add('celebrating','party','night');
+  syncChildAgain();
+  emit('party',songDetail());
   renderStars();
   layoutFamily();
   if (keyboardOrigin && document.activeElement === keyboardOrigin) {
@@ -250,7 +253,7 @@ function restoreFinale() {
     if (SONG_ID === 'twinkle') document.body.classList.add('night');
     renderCandles();
     renderStars();
-    showFamily(true);
+    if (SONG_ID !== 'twinkle') showFamily(true);
     if (SONG_ID === 'birthday') setTable();
     syncChildAgain();
     layoutFamily();

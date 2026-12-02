@@ -1,15 +1,15 @@
-import './keepsake_sticker.mjs?v=6d6a59d';
-import { initWall } from './keepsake_wall.mjs?v=6d6a59d';
-import { renderConcertBook } from './keepsake_book.mjs?v=6d6a59d';
-import { keepConcert } from './keepsake_store.mjs?v=6d6a59d';
-import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=6d6a59d';
-import { sfx, silencePiano, sound } from './audio.mjs?v=6d6a59d';
-import { save } from './main.mjs?v=6d6a59d';
-import { box, game, status } from './state.mjs?v=6d6a59d';
+import './keepsake_sticker.mjs?v=5173a9c';
+import { initWall } from './keepsake_wall.mjs?v=5173a9c';
+import { renderConcertBook } from './keepsake_book.mjs?v=5173a9c';
+import { keepConcert } from './keepsake_store.mjs?v=5173a9c';
+import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=5173a9c';
+import { sfx, silencePiano, sound } from './audio.mjs?v=5173a9c';
+import { save } from './main.mjs?v=5173a9c';
+import { box, game, status } from './state.mjs?v=5173a9c';
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');
-  if (!jar || game.jarResetTimer) return;
+  if (!jar || game.jarResetTimer || document.body.dataset.guestMood==='sleepy') return;
   jar.classList.add('jar-full');
   sfx('jarfull');
   const r = jar.getBoundingClientRect();
@@ -49,6 +49,7 @@ function renderJar() {
 }
 
 function flyToJar(key) {
+  if (document.body.dataset.guestMood==='sleepy') return;
   const source = key?.getBoundingClientRect?.(),
     target = document.querySelector('#firefly-jar')?.getBoundingClientRect?.();
   if (!source || !target || !document.body?.append) return;

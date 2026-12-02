@@ -1,34 +1,20 @@
-import { lightStar, starryFinale } from './party.mjs?v=6d6a59d';
-import { game } from './state.mjs?v=6d6a59d';
-import { image } from './song_world.mjs?v=6d6a59d';
+import { lightStar, starryFinale } from './party.mjs?v=5173a9c';
+import { makeBedroom } from './bedtime.mjs?v=5173a9c';
+import { game } from './state.mjs?v=5173a9c';
 
-let props = [];
-function bedtime(phrase) {
-  const guest = document.querySelector('#birthday-guest');
-  guest.classList.toggle('cloud-bedtime', phrase >= 1);
-  guest.classList.toggle('tucked-in', phrase >= 3);
-  guest.classList.toggle('wearing-cap', phrase >= 4);
-  guest.classList.toggle('sleep-breath', phrase >= 5);
-}
+let room;
 export const twinkle = {
   mood: 'sleepy',
   start() {
-    const guest = document.querySelector('#birthday-guest');
-    props = ['bed','blanket','cap','sleepy-z'].map(name => image(guest,'song-prop bedtime-'+name,name));
-    const stage = document.querySelector('#stage-scene');
-    for (const [pose,art] of [['bedtime-moon','moon-awake'],['dreaming-moon','moon']]) {
-      const moon=image(stage,'song-prop '+pose,art);
-      moon.dataset.partyObstacle='';
-      props.push(moon);
-    }
-    bedtime(game.state.complete ? 6 : game.state.phrase);
+    room=makeBedroom();
+    room.line(game.state.phrase);
+    if (game.state.complete) room.finish();
   },
-  line(index, key) { lightStar(index, key); bedtime(index+1); },
-  end(keyboardOrigin) { starryFinale(keyboardOrigin); },
+  line(index,key) { lightStar(index,key); room?.line(index+1); },
+  end(keyboardOrigin) { starryFinale(keyboardOrigin); room?.finish(); },
   reset() {
-    props.forEach(el=>el.remove()); props = [];
-    bedtime(0);
+    room?.remove();
+    room=undefined;
     document.body.classList.remove('moon-asleep');
   },
 };
-

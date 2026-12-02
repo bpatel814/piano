@@ -1,9 +1,9 @@
-import './shop.mjs?v=6d6a59d';
-import { displayName } from './people.mjs?v=6d6a59d';
-import { abandonTake } from './learn_progress.mjs?v=6d6a59d';
-import { initLineView } from './learn_view.mjs?v=6d6a59d';
-import { emit, songStart } from './events.mjs?v=6d6a59d';
-import { initSeason } from './season.mjs?v=6d6a59d';
+import './shop.mjs?v=5173a9c';
+import { displayName } from './people.mjs?v=5173a9c';
+import { abandonTake } from './learn_progress.mjs?v=5173a9c';
+import { initLineView } from './learn_view.mjs?v=5173a9c';
+import { emit, songStart } from './events.mjs?v=5173a9c';
+import { initSeason } from './season.mjs?v=5173a9c';
 import {
   FAMILY,
   JAR_FULL,
@@ -20,11 +20,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=6d6a59d';
-import { initMute, sfx } from './audio.mjs?v=6d6a59d';
-import { initCandles, renderCandles } from './candles.mjs?v=6d6a59d';
-import { initFamily } from './family.mjs?v=6d6a59d';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=6d6a59d';
+} from '../song.mjs?v=5173a9c';
+import { initMute, sfx } from './audio.mjs?v=5173a9c';
+import { initCandles, renderCandles } from './candles.mjs?v=5173a9c';
+import { initFamily } from './family.mjs?v=5173a9c';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=5173a9c';
 import {
   activity,
   handCue,
@@ -37,13 +37,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=6d6a59d';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=6d6a59d';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=6d6a59d';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=6d6a59d';
-import { renderJar, showStickers } from './rewards.mjs?v=6d6a59d';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=6d6a59d';
-import { mountSettings } from './settings-view.mjs?v=6d6a59d';
+} from './ladder.mjs?v=5173a9c';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=5173a9c';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=5173a9c';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=5173a9c';
+import { renderJar, showStickers } from './rewards.mjs?v=5173a9c';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=5173a9c';
+import { mountSettings } from './settings-view.mjs?v=5173a9c';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],

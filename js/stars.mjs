@@ -1,7 +1,6 @@
-import { PHRASES, SONG_ID } from '../song.mjs?v=6d6a59d';
-import { sfx, silencePiano, sound, starChime } from './audio.mjs?v=6d6a59d';
-import { familyCheer } from './family.mjs?v=6d6a59d';
-import { game } from './state.mjs?v=6d6a59d';
+import { PHRASES, SONG_ID } from '../song.mjs?v=5173a9c';
+import { silencePiano, sound, starChime } from './audio.mjs?v=5173a9c';
+import { game } from './state.mjs?v=5173a9c';
 
 const STAR_ART = [
   'star1_sleepy',
@@ -105,7 +104,6 @@ function lightStar(i, fromKey) {
     star.classList.add('lit', 'wake');
     const current = sky.querySelectorAll('.song-star')[i];
     if (!current?.classList.contains('star-reacting')) starSing(i, 700);
-    sfx('light');
   }, 430);
   pendingLights.set(timer, star);
 }
@@ -120,6 +118,8 @@ function settleStarLights() {
 }
 
 function clearStarSinging() {
+  lullabyTimers.forEach(clearTimeout);
+  lullabyTimers = [];
   for (const star of sky.querySelectorAll('.song-star.singing')) {
     clearTimeout(singTimers.get(star));
     singTimers.delete(star);
@@ -147,7 +147,6 @@ function react(star, keyboard = false) {
   const again = document.querySelector('#child-again');
   if (keyboard && document.activeElement === star && again && !again.hidden)
     again.focus({ preventScroll: true });
-  familyCheer();
   document.body.classList.add('moon-asleep');
   lullabyTimers.forEach(clearTimeout);
   lullabyTimers = PHRASES.at(-1).map((note, index) => setTimeout(() => {
@@ -159,11 +158,6 @@ function react(star, keyboard = false) {
   trail.alt = '';
   sky.append(trail);
   setTimeout(() => trail.remove(), 2300);
-  const bonus = document.createElement('span');
-  bonus.className = 'star-bonus';
-  bonus.setAttribute('aria-hidden', 'true');
-  sky.append(bonus);
-  setTimeout(() => bonus.remove(), 2300);
 }
 
 function visit(swipe, x, y) {

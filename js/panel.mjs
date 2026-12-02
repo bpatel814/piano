@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=6d6a59d';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=6d6a59d';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=6d6a59d';
-import { leaveOrPicker, reset, save } from './main.mjs?v=6d6a59d';
-import { cancelCandleCues } from './party.mjs?v=6d6a59d';
-import { openPicker } from './picker.mjs?v=6d6a59d';
-import { renderJar, showStickers } from './rewards.mjs?v=6d6a59d';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=6d6a59d';
-import { game, todayKey } from './state.mjs?v=6d6a59d';
+import { emit } from './events.mjs?v=5173a9c';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=5173a9c';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=5173a9c';
+import { leaveOrPicker, reset, save } from './main.mjs?v=5173a9c';
+import { cancelCandleCues } from './party.mjs?v=5173a9c';
+import { openPicker } from './picker.mjs?v=5173a9c';
+import { renderJar, showStickers } from './rewards.mjs?v=5173a9c';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=5173a9c';
+import { game, todayKey } from './state.mjs?v=5173a9c';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -43,10 +43,8 @@ function canPreviewSound() {
 function openStageSettings() {
   cancelCandleCues();
   settleStarLights();
-  if (game.playback.length) {
-    silencePiano();
-    clearStarSinging();
-  }
+  if (game.playback.length || document.querySelector('#bedtime-room')) silencePiano();
+  clearStarSinging();
   const settings = document.querySelector('#settings');
   lockPanel();
   newGate();

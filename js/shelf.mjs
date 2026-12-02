@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=6d6a59d';
-import { sound } from './audio.mjs?v=6d6a59d';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=5173a9c';
+import { sound } from './audio.mjs?v=5173a9c';
 
 let pendingSong;
 let previewTimers = [];
@@ -50,11 +50,13 @@ function confirmSong() {
 function initShelf() {
   const row = document.querySelector('#song-choices');
   const ids = ['birthday', 'twinkle', ...Object.keys(SONGS).filter(id => id !== 'birthday' && id !== 'twinkle')];
+  const hour = new Date().getHours();
   for (const id of ids) {
     const song = SONGS[id];
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.song = id;
+    if (id === 'twinkle' && (hour >= 18 || hour < 5)) button.classList.add('bedtime-suggestion');
     button.setAttribute('aria-label', song.title);
     const img = new Image();
     img.src = song.picture;
@@ -77,6 +79,7 @@ function initShelf() {
   row.addEventListener('click', e => {
     const b = e.target.closest('button[data-song]');
     if (!b || !document.body.matches('.choosing:not(.selecting)')) return;
+    row.querySelector('.bedtime-suggestion')?.classList.remove('bedtime-suggestion');
     pendingSong = b.dataset.song;
     markSongChoice(pendingSong);
     preview(pendingSong);
@@ -86,4 +89,3 @@ function initShelf() {
 }
 
 export { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice };
-
