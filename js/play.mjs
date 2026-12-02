@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=5173a9c';
-import { observeTap } from './learn_progress.mjs?v=5173a9c';
+import { emit, songDetail } from './events.mjs?v=7486211';
+import { observeTap } from './learn_progress.mjs?v=7486211';
 import {
   JAR_FULL,
   SONG_ID,
@@ -11,16 +11,17 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=5173a9c';
-import { silencePiano, sound } from './audio.mjs?v=5173a9c';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=5173a9c';
-import { guestHop, singNote } from './family.mjs?v=5173a9c';
-import { showCue } from './keyboard.mjs?v=5173a9c';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=5173a9c';
-import { save, words } from './main.mjs?v=5173a9c';
-import { shootingStars } from './party.mjs?v=5173a9c';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=5173a9c';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=5173a9c';
+} from '../song.mjs?v=7486211';
+import { silencePiano, sound } from './audio.mjs?v=7486211';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=7486211';
+import { guestHop, singNote } from './family.mjs?v=7486211';
+import { showCue } from './keyboard.mjs?v=7486211';
+import { consumeEchoKey } from './together.mjs?v=7486211';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=7486211';
+import { save, words } from './main.mjs?v=7486211';
+import { shootingStars } from './party.mjs?v=7486211';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=7486211';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=7486211';
 
 let wrongStreak = 0;
 
@@ -76,6 +77,7 @@ function hit(key, keyboardOrigin) {
     );
     friendSings(pressed);
   }
+  if (consumeEchoKey(key)) return;
   if (game.free || game.state.complete || game.practiceFinished) {
     sound(key);
     if (!game.free && document.body.matches('.celebrating')) emit('partykey', {key, ...songDetail()});

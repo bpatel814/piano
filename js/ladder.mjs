@@ -1,10 +1,10 @@
-import { displayName } from './people.mjs?v=5173a9c';
-import { hasSeenHelp, isHerTurn, markShown } from './learn_progress.mjs?v=5173a9c';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=5173a9c';
-import { sound } from './audio.mjs?v=5173a9c';
-import { save } from './main.mjs?v=5173a9c';
-import { friendSings } from './play.mjs?v=5173a9c';
-import { box, game, helpLines, todayKey } from './state.mjs?v=5173a9c';
+import { displayName } from './people.mjs?v=7486211';
+import { hasSeenHelp, isHerTurn, markShown } from './learn_progress.mjs?v=7486211';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=7486211';
+import { sound } from './audio.mjs?v=7486211';
+import { save } from './main.mjs?v=7486211';
+import { friendSings } from './play.mjs?v=7486211';
+import { box, game, helpLines, todayKey } from './state.mjs?v=7486211';
 
 let hintTimer;
 
@@ -14,7 +14,7 @@ let idleTimer;
 
 let lastVisualAt = -Infinity;
 let panelPaused = false;
-const panelOpen = () => !!document.querySelector('#settings')?.open;
+const panelOpen = () => !!document.querySelector('#settings')?.open || document.body.dataset.together === 'echo';
 const phonePortrait = window.matchMedia('(orientation: portrait) and (max-width: 560px)');
 const byHeartCovered = () =>
   game.state.stage === 4 && (document.hidden || phonePortrait.matches || document.body.classList.contains('choosing'));

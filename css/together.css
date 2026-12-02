@@ -1,0 +1,52 @@
+#together-panel {
+  margin: .65rem 0;
+}
+#together-panel h4 {margin: .85rem 0 .2rem;}
+#together-panel p {margin: .35rem 0;}
+#together-panel a {color: inherit; text-decoration: underline;}
+#together-panel select {max-width: 100%;padding: .45em;}
+body.together-playing {--duet-width: clamp(77px, 9vw, 123px);}
+body.together-playing .keyboard-window {left: calc(var(--duet-width) + 1.7%);}
+#together-rail {
+  position: fixed; z-index: 24; left: max(.8%,env(safe-area-inset-left)); top: var(--band); bottom: 6px;
+  width: var(--duet-width); box-sizing: border-box; padding: clamp(3px,.65vh,8px);
+  border: 2px solid #bc9276; border-radius: 22% / 9%; background: linear-gradient(105deg,#fff6da,#eccca6);
+  box-shadow: inset 1px 2px 0 #fff9e6, 0 2px 5px #61483155;
+}
+#together-roots,#together-echo {
+  position:relative; display:flex; width:100%; height:100%; align-items:center; justify-content:center;
+  gap: min(1vh,9px); flex-direction:column;
+}
+#together-dad,#together-turn {display:block;width:85%;height:29%;object-fit:contain;}
+#together-turn {width:95%;height:42%;}
+#together-rail button {
+  width:100%; height:30%; min-height:38px; max-height:120px; border:0; border-radius:30%;
+  padding:2%; background:transparent; box-shadow:none; touch-action:none;
+}
+#together-rail button img {width:100%;height:100%;object-fit:contain;pointer-events:none;}
+#together-rail button:disabled {opacity:.4;}
+#together-rail :focus-visible,#together-five:focus-visible {outline:3px solid #285882;}
+#together-beads {display:grid;grid-template-columns:repeat(4,1fr);gap:2px;min-height:8px;}
+#together-beads i {height:7px;width:7px;background:#a97149;border-radius:50%;}
+#together-beads .copied {background:#2f9674;}
+#together-spark {position:absolute;top:4%;right:0;width:31%;height:19%;object-fit:contain;}
+#together-five {
+  position:fixed; z-index:43; left:50%; transform:translateX(-50%); bottom:calc(100% - var(--band) + 2vh);
+  width:clamp(155px,24vw,325px); height:clamp(85px,26vh,235px);
+  display:flex;align-items:flex-end;justify-content:center;gap:1%; padding:4px 8px;
+  background:linear-gradient(130deg,#fff9e9,#fae5b5);border:2px solid #ba8d62;border-radius:25% / 35%;
+  box-shadow:inset 0 2px 0 #fffaf1,0 3px 6px #60452755;
+}
+body.together-five-up #stage {opacity:.35;}
+/* The driver or rider turns back from the road to Rayna's picture when Daddy hands over the line. */
+body.together-copy :is(.sleigh-rider,.driver-seat .rider) {scale:-1 1;}
+#together-host {height:100%;width:57%;object-fit:contain;object-position:right bottom;}
+#together-palm {height:69%;width:39%;object-fit:contain;align-self:center;}
+#together-five:disabled {opacity:1;}
+#together-five[hidden],#together-rail[hidden],#together-rail [hidden] {display:none!important;}
+body[data-together=echo] .together-next {outline:4px solid #fdd872;outline-offset:-5px;}
+body[data-together=echo].together-playing :is(#hand-cue,#line-markers,#key-cue) {visibility:hidden!important;}
+@media (orientation:portrait) {
+  body.together-playing {--duet-width:clamp(48px,10vw,74px);}
+  #together-rail {top:calc(var(--band) + 2vh);height:min(46vh,92vw);bottom:auto;}
+}

@@ -1,5 +1,5 @@
-import { displayName } from './people.mjs?v=5173a9c';
-import { todayKey } from './state.mjs?v=5173a9c';
+import { displayName } from './people.mjs?v=7486211';
+import { todayKey } from './state.mjs?v=7486211';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;

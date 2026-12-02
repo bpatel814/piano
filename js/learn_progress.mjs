@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=5173a9c';
-import { emit, songDetail } from './events.mjs?v=5173a9c';
-import { todayKey } from './state.mjs?v=5173a9c';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=7486211';
+import { emit, songDetail } from './events.mjs?v=7486211';
+import { todayKey } from './state.mjs?v=7486211';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -88,7 +88,7 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
   const completed=next.complete;
   const day=todayKey(), song=SONG_ID, record=recordFor(song);
   const id=cursor(prior), firstTouch=!missed.has(id);
-  const independent=!document.hidden && !document.body.matches('.choosing') &&
+  const independent=!document.hidden && !document.body.matches('.choosing,[data-together="duet"]') &&
     (isHerTurn(prior) || prior.stage===4) && !hasSeenHelp(prior);
   const correct=keyPlayed===SONGS[song].phrases[prior.phrase][prior.note];
   if (!line || line.song!==song || line.phrase!==prior.phrase || line.stage!==prior.stage || line.day!==day)

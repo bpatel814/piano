@@ -1,13 +1,13 @@
-import { initChristmasHill } from './xmas_home.mjs?v=5173a9c';
-import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=5173a9c';
-import { emit, songDetail } from './events.mjs?v=5173a9c';
-import { displayName, setPersonArt, personImage } from './people.mjs?v=5173a9c';
-import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=5173a9c';
-import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=5173a9c';
-import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=5173a9c';
-import { sfx } from './audio.mjs?v=5173a9c';
-import { showFamily } from './family.mjs?v=5173a9c';
-import { interruptPiano } from './keyboard.mjs?v=5173a9c';
+import { initChristmasHill } from './xmas_home.mjs?v=7486211';
+import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=7486211';
+import { emit, songDetail } from './events.mjs?v=7486211';
+import { displayName, setPersonArt, personImage } from './people.mjs?v=7486211';
+import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=7486211';
+import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=7486211';
+import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=7486211';
+import { sfx } from './audio.mjs?v=7486211';
+import { showFamily } from './family.mjs?v=7486211';
+import { interruptPiano } from './keyboard.mjs?v=7486211';
 import {
   copy,
   copyActive,
@@ -16,12 +16,12 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=5173a9c';
-import { reset, save, words } from './main.mjs?v=5173a9c';
-import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=5173a9c';
-import { endCelebration } from './party.mjs?v=5173a9c';
-import { renderJar } from './rewards.mjs?v=5173a9c';
-import { game, todayKey } from './state.mjs?v=5173a9c';
+} from './ladder.mjs?v=7486211';
+import { reset, save, words } from './main.mjs?v=7486211';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=7486211';
+import { endCelebration } from './party.mjs?v=7486211';
+import { renderJar } from './rewards.mjs?v=7486211';
+import { game, todayKey } from './state.mjs?v=7486211';
 
 const picker = document.querySelector('#birthday-pictures');
 
