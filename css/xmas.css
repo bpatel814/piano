@@ -1,3 +1,4 @@
+@import url('./encore.css');
 body[data-season="xmas"].choosing .valley-backdrop::after {
   background: url('../art/xmas/winter-hill.webp') center / cover;
   opacity: 1;

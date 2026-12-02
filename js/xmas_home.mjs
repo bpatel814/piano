@@ -1,7 +1,8 @@
-import {currentSeason} from './season.mjs?v=7486211';
-import {displayName,personImage} from './people.mjs?v=7486211';
-import {sound} from './audio.mjs?v=7486211';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=7486211';
+import {initTreeConcert} from './tree_concert.mjs?v=4a09ef9';
+import {currentSeason} from './season.mjs?v=4a09ef9';
+import {displayName,personImage} from './people.mjs?v=4a09ef9';
+import {sound} from './audio.mjs?v=4a09ef9';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=4a09ef9';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';
@@ -27,6 +28,7 @@ export function initChristmasHill() {
   const room=document.createElement('dialog'); room.id='tree-room';
   room.setAttribute('aria-label','Decorate your Christmas tree');
   document.body.append(hill,room);
+  const concertInvitation=initTreeConcert();
   let helper='Mommy', reacting=false, reactTimer;
   function react(who) {
     helper=who||'Mommy'; reacting=true; clearTimeout(reactTimer);
@@ -130,6 +132,7 @@ export function initChristmasHill() {
       react(near?.who||helper);reply('E5');
     };
     room.replaceChildren(close,tree,helperArt());
+    concertInvitation(room);
     if(pending){
       const b=button(pending.open?'Pick up the ornament':'Open ornament box',pending.open?()=>{
         tree.focus({preventScroll:true});

@@ -1,0 +1,41 @@
+#tree-room .tree-concert-invite { top:8%; left:52%; width:clamp(72px,10vw,122px); height:clamp(70px,14vh,115px); border-radius:28%; background:#fff3cf; border:3px solid #ad7549; box-shadow:0 3px 0 #825135; }
+#tree-room .tree-concert-invite img:first-child { width:78%; margin-left:-12%; object-position:bottom; }
+#tree-room .tree-concert-invite img:last-child { position:absolute; right:3%; top:1%; width:37%; height:44%; }
+#encore-parent { display:block; margin:.6rem 0; }
+#encore-parent[hidden] { display:none; }
+#tree-concert { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; box-sizing:border-box; background:#f5e8cf; touch-action:manipulation; }
+#tree-concert[open] { display:grid; grid-template-rows:54% 46%; }
+.encore-stage { position:relative; background:#d8aa82 url('../art/xmas/tree-room.webp') center / 100% 100%; overflow:hidden; }
+.encore-stage .encore-tree { position:absolute; left:1%; bottom:3%; height:79%; width:22%; }
+.encore-tree img { width:100%; height:100%; object-fit:contain; }
+.encore-family { position:absolute; left:20%; right:2.5%; bottom:4%; height:63%; display:flex; align-items:flex-end; justify-content:space-around; }
+.encore-place { display:flex; align-items:flex-end; justify-content:center; height:87%; position:relative; flex:1 1 0; min-width:0; }
+.encore-place[data-who="Rayna"] { height:69%; }
+.encore-person { width:100%; height:100%; object-fit:contain; object-position:center bottom; z-index:1; }
+.encore-place.taking-turn::before { content:""; position:absolute; left:1%; right:1%; bottom:-2%; height:10%; border-radius:50%; background:#ffe294; box-shadow:0 0 8px 3px #ffdb8dbe; }
+.encore-place.taking-turn::after { content:""; position:absolute; right:1%; top:-5%; width:35%; height:25%; background:url('../art/valley/music-note.png') center/contain no-repeat; }
+.encore-nav { position:absolute; top:max(8px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left)); right:max(8px,env(safe-area-inset-right)); display:flex; gap:8px; justify-content:flex-end; }
+.encore-nav button,.encore-again { display:grid; place-items:center; border:0; background:transparent; padding:0; width:clamp(54px,7.2vh,78px); height:clamp(54px,7.2vh,78px); }
+.encore-nav img,.encore-again img {width:100%;height:100%;object-fit:contain;}
+.encore-close { margin-right:auto; }
+.encore-nav .encore-pause { border:3px solid #936e48; border-radius:50%; background:#ffefce; }
+.encore-pause::before { content:""; width:25%; height:42%; border-inline:6px solid #7d5f78; box-sizing:content-box; }
+#tree-concert[data-paused] .encore-pause::before { width:0; height:0; border:12px solid transparent; border-left:18px solid #7d5f78; margin-left:14px; }
+.encore-again { position:absolute; left:46%; top:4%; }
+.encore-nav button[hidden], .encore-again[hidden], .encore-hand[hidden] {display:none;}
+.encore-piano { position:relative; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:0; padding:5px max(4px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)); background:#42353e; }
+.encore-key { min-width:0; position:relative; display:flex; justify-content:center; align-items:flex-end; padding:0; border:0; border-radius:8px 8px 15px 15px; background:transparent center / 100% 100% no-repeat; forced-color-adjust:none; touch-action:none; }
+.encore-key img.idle { width:100%; height:67%; object-fit:contain; object-position:center bottom; pointer-events:none; padding:0 2px 5px;box-sizing:border-box; }
+.encore-key:is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(7))::after {content:"";position:absolute;z-index:2;top:-1%;right:-14%;width:27%;height:42%;background:transparent url('../art/pastels/accidental-face.png') center/100% 100% no-repeat;pointer-events:none; }
+.encore-key.encore-cue { outline:5px solid #edaa35;outline-offset:-6px;box-shadow:inset 0 0 20px 4px #fff1a9; }
+.encore-key.encore-played { box-shadow:inset 0 0 0 6px #fff6bd; }
+.encore-key .encore-hand {pointer-events:none;position:absolute;right:12%;top:32%;width:43%;height:32%;object-fit:contain;z-index:3;}
+#tree-concert[data-paused] .encore-family,#tree-concert[data-paused] .encore-piano {opacity:.64;}
+@media(prefers-reduced-motion:no-preference){
+  .encore-place.taking-turn .encore-person {animation:encoreStep .85s ease-in-out infinite alternate;transform-origin:center bottom;}
+  #tree-concert[data-paused] .encore-person {animation-play-state:paused;}
+  @keyframes encoreStep{from{transform:rotate(-1deg)}to{transform:translateY(-1.5%) rotate(1deg)}}
+}
+
+.encore-key[data-pitch="F5"] img.idle {position:absolute; left:-31%;bottom:0; width:155%;height:67%;clip-path:inset(0 14% 0 22%);}
+.encore-again img { transform:scale(1.55); }
