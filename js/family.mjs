@@ -1,10 +1,10 @@
-import { initPartyTouches } from './party_moves.mjs?v=b9e8c28';
-import { initDance } from './party_dance.mjs?v=b9e8c28';
-import { seatFamily } from './party_layout.mjs?v=b9e8c28';
-import { FAMILY } from '../song.mjs?v=b9e8c28';
-import { game } from './state.mjs?v=b9e8c28';
+import { initPartyTouches } from './party_moves.mjs?v=464d2ba';
+import { initDance } from './party_dance.mjs?v=464d2ba';
+import { seatFamily } from './party_layout.mjs?v=464d2ba';
+import { FAMILY } from '../song.mjs?v=464d2ba';
+import { game } from './state.mjs?v=464d2ba';
 
-import { personArt, setPersonArt } from './people.mjs?v=b9e8c28';
+import { personArt, setPersonArt } from './people.mjs?v=464d2ba';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;
@@ -103,7 +103,7 @@ function familyObstacles(kbTop) {
 function layoutFamily() {
   const layer = document.querySelector('#family-scene'),
     keyboard = document.querySelector('.keyboard-window');
-  if (!layer || !keyboard) return;
+  if (!layer?.getClientRects().length || !keyboard) return;
   const base = keyboard.getBoundingClientRect().top - 2;
   if (base < 60) return;
   const obstacles = familyObstacles(base + 2),
@@ -197,8 +197,10 @@ function familyCheer() {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('#family-scene .fam').forEach((img, k) => {
     try {
+      // A tall guest beside the sleeping stars has only a small gap above their head.
+      const lift = document.body.matches('.twinkle.night') ? 'translateY(-6px)' : 'translateY(-12%)';
       img.animate(
-        [{ transform: 'none' }, { transform: 'translateY(-12%)', offset: 0.4 }, { transform: 'none' }],
+        [{ transform: 'none' }, { transform: lift, offset: 0.4 }, { transform: 'none' }],
         { duration: 700, delay: 80 + k * 90, easing: 'cubic-bezier(.3,.7,.4,1)' },
       );
     } catch {}

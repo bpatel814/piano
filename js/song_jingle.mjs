@@ -1,16 +1,21 @@
-import { starChime } from './audio.mjs?v=b9e8c28';
-import { personImage } from './people.mjs?v=b9e8c28';
-import { game } from './state.mjs?v=b9e8c28';
-import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=b9e8c28';
+import { starChime } from './audio.mjs?v=464d2ba';
+import { PHRASES } from '../song.mjs?v=464d2ba';
+import { clearGiftRecord, giftParty } from './gift_party.mjs?v=464d2ba';
+import { personImage, setPersonArt } from './people.mjs?v=464d2ba';
+import { game } from './state.mjs?v=464d2ba';
+import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=464d2ba';
 
 const pitches = [523.25, 587.33, 659.25, 783.99, 880];
 export const jingle = world('ride', el => {
   particles(el, 'snowfall', 'flake', 19);
   const team = document.createElement('div'); team.className = 'sleigh-team'; team.dataset.partyObstacle = ''; el.append(team);
-  image(team, 'sleigh-back', 'sleigh');
+  const basket=document.createElement('div'); basket.className='sleigh-basket'; team.append(basket);
+  const back=image(basket, 'sleigh-back', 'sleigh');
   const who = document.querySelector('#who').value;
-  team.append(personImage(who,'wave','sleigh-rider','sit'));
-  image(team, 'sleigh-front', 'sleigh');
+  const everydayPose=who==='Mommy'?'sit-everyday':'wave';
+  const rider = personImage(who,everydayPose,'sleigh-rider','sit');
+  basket.append(rider);
+  const front=image(basket, 'sleigh-front', 'sleigh');
   image(team, 'sleigh-harness', 'harness');
   image(team, 'puller', 'characters_unicorn_idle', true);
   const harness = document.createElement('div'); harness.className = 'bell-harness'; el.append(harness);
@@ -49,9 +54,62 @@ export const jingle = world('ride', el => {
     if(e.clientY<document.querySelector('#stage').getBoundingClientRect().bottom) flurry();
   }
   document.addEventListener('pointerdown',skyTouch);
+  const controller = new AbortController(), listen = {signal:controller.signal};
+  let tree, leaveParty, earned = false, poseTimer;
+  const length = PHRASES.reduce((n,line)=>n+line.length,0);
+  if (!game.state.complete) clearGiftRecord();
+  function drawRide(state) {
+    el.style.setProperty('--travel', state.complete ? 1 : state.phrase/5);
+    if (!tree) return;
+    const played = state.complete ? length : PHRASES.slice(0,state.phrase).reduce((n,line)=>n+line.length,0)+state.note;
+    document.body.style.setProperty('--road-position', (100*played/length)+'%');
+    el.style.setProperty('--played', played/length);
+    el.style.setProperty('--sleigh-position', (8+47*played/length)+'%');
+    const treePose = played === length ? 'lit' : state.phrase >= 2 ? 'decorated' : 'bare';
+    tree.style.transform='scale('+(.53+.47*played/length)+')';
+    if (tree.dataset.pose !== treePose) {
+      tree.src='./art/season/tree-'+treePose+'.webp'; tree.dataset.pose=treePose;
+    }
+    if (played && !state.complete) pulse(rider,[{translate:'0 0'},{translate:'0 -2.5%'},{translate:'0 0'}],210);
+  }
+  function arrive() {
+    if (tree && !leaveParty) leaveParty=giftParty(el,who,earned);
+  }
+  function season() {
+    const active=document.body.dataset.season==='xmas';
+    el.classList.toggle('jingle-christmas',active);
+    back.src=front.src=active || who==='Mommy'?'./art/gift/sleigh.webp':'./art/songs/sleigh.webp';
+    if (active && !tree) {
+      tree = new Image(); tree.alt=''; tree.className='road-tree'; el.prepend(tree);
+      drawRide(game.state);
+      if (el.dataset.finished) arrive();
+    } else if (!active && tree) {
+      leaveParty?.(); leaveParty=null; tree.remove(); tree=null;
+      clearTimeout(poseTimer); rider.dataset.winterPose='sit'; setPersonArt(rider,who,everydayPose);
+    }
+  }
+  function react(event) {
+    if ((!tree && who!=='Mommy') || game.free || event.detail?.song!=='jingle' || event.detail.who!==who) return;
+    event.detail.handled=true;
+    clearTimeout(poseTimer);
+    if (who==='Mommy') { rider.dataset.winterPose='sit-wave'; setPersonArt(rider,who,everydayPose); }
+    pulse(rider,[{rotate:'0deg'},{rotate:'-5deg'},{rotate:'3deg'},{rotate:'0deg'}],500);
+    poseTimer=setTimeout(()=>{rider.dataset.winterPose='sit';setPersonArt(rider,who,everydayPose);},720);
+  }
+  document.addEventListener('piano:season',season,listen);
+  document.addEventListener('piano:lineowned',react,listen);
+  document.addEventListener('piano:recovered',react,listen);
+  document.addEventListener('piano:songend',e=>{
+    if (e.detail.song==='jingle' && e.detail.who===who) earned=(e.detail.unaided ?? e.detail.byHeart)===true;
+  },listen);
+  season();
   return {
-    draw(state) { el.style.setProperty('--travel', state.complete ? 1 : state.phrase/5); },
-    cleanup() { clearTimeout(flurryTimer); document.removeEventListener('pointerdown',skyTouch); },
+    draw:drawRide, toy:arrive,
+    cleanup() {
+      controller.abort(); leaveParty?.(); clearTimeout(flurryTimer); clearTimeout(poseTimer);
+      document.body.style.removeProperty('--road-position');
+      document.removeEventListener('pointerdown',skyTouch);
+    },
   };
 });
 

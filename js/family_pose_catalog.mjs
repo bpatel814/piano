@@ -43,6 +43,8 @@ export const familyPoses = {
   "mommy": [
     "clap",
     "gift",
+    "sit-everyday",
+    "sit-wave",
     "sit",
     "winter-cheer",
     "winter-wave"

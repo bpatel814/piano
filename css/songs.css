@@ -1,3 +1,5 @@
+@import url('./gift.css');
+
 body.choosing #song-choices {
   --cover: clamp(48px, min(calc((95vw - 272px) / 6), max(76px, 16vh)), 104px);
   left: calc(50% - 54px);

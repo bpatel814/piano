@@ -1,12 +1,12 @@
-import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=b9e8c28';
-import { emit, songDetail } from './events.mjs?v=b9e8c28';
-import { displayName, setPersonArt, personImage } from './people.mjs?v=b9e8c28';
-import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=b9e8c28';
-import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=b9e8c28';
-import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=b9e8c28';
-import { sfx } from './audio.mjs?v=b9e8c28';
-import { showFamily } from './family.mjs?v=b9e8c28';
-import { interruptPiano } from './keyboard.mjs?v=b9e8c28';
+import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=464d2ba';
+import { emit, songDetail } from './events.mjs?v=464d2ba';
+import { displayName, setPersonArt, personImage } from './people.mjs?v=464d2ba';
+import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=464d2ba';
+import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=464d2ba';
+import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=464d2ba';
+import { sfx } from './audio.mjs?v=464d2ba';
+import { showFamily } from './family.mjs?v=464d2ba';
+import { interruptPiano } from './keyboard.mjs?v=464d2ba';
 import {
   copy,
   copyActive,
@@ -15,12 +15,12 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=b9e8c28';
-import { reset, save, words } from './main.mjs?v=b9e8c28';
-import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=b9e8c28';
-import { endCelebration } from './party.mjs?v=b9e8c28';
-import { renderJar } from './rewards.mjs?v=b9e8c28';
-import { game, todayKey } from './state.mjs?v=b9e8c28';
+} from './ladder.mjs?v=464d2ba';
+import { reset, save, words } from './main.mjs?v=464d2ba';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=464d2ba';
+import { endCelebration } from './party.mjs?v=464d2ba';
+import { renderJar } from './rewards.mjs?v=464d2ba';
+import { game, todayKey } from './state.mjs?v=464d2ba';
 
 const picker = document.querySelector('#birthday-pictures');
 

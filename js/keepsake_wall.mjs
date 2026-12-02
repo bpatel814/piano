@@ -1,8 +1,8 @@
-import { SONGS } from '../song.mjs?v=b9e8c28';
-import { readConcerts } from './keepsake_store.mjs?v=b9e8c28';
-import { displayName } from './people.mjs?v=b9e8c28';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=b9e8c28';
-import { replay } from './keepsake_voice.mjs?v=b9e8c28';
+import { SONGS } from '../song.mjs?v=464d2ba';
+import { readConcerts } from './keepsake_store.mjs?v=464d2ba';
+import { displayName } from './people.mjs?v=464d2ba';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=464d2ba';
+import { replay } from './keepsake_voice.mjs?v=464d2ba';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');

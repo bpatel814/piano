@@ -1,0 +1,64 @@
+body[data-song-scene="jingle"][data-season="xmas"] { --land:url('../art/gift/ride-home.webp'); }
+.song-world.jingle-christmas { left:0; top:0; width:100%; height:var(--band); }
+body[data-season="xmas"][data-song-scene="jingle"]:has(.jingle-christmas):not(.choosing,.free-play) #stage::before {
+  background:url('../art/gift/ride-home.webp') var(--road-position,0%) center / 165% 100% no-repeat;
+  transition:background-position .38s ease-out;
+}
+body[data-season="xmas"][data-song-scene="jingle"]:has(.jingle-christmas[data-finished]):not(.choosing,.free-play) #stage::before {
+  bottom:0; background-image:url('../art/gift/parlor.webp'); background-position:center; background-size:100% 100%;
+  -webkit-mask-image:none; mask-image:none;
+}
+.jingle-christmas .sleigh-team {
+  --team-width:min(45vw,calc(var(--band) * 1.78));
+  left:var(--sleigh-position,8%); bottom:4%; width:var(--team-width); height:calc(var(--team-width) * .53); transition:left .38s ease-out;
+}
+.sleigh-basket { display:contents; }
+:is(.jingle-christmas,.sleigh-team:has([data-person-id="Mommy"])) .sleigh-basket { display:block; position:absolute; left:0; bottom:0; width:56%; aspect-ratio:338 / 210; }
+:is(.jingle-christmas,.sleigh-team:has([data-person-id="Mommy"])) .sleigh-basket :is(.sleigh-back,.sleigh-front) { inset:0; width:100%; height:100%; }
+:is(.jingle-christmas,.sleigh-team:has([data-person-id="Mommy"])) .sleigh-basket .sleigh-rider { left:15%; bottom:23%; width:62%; height:107%; object-position:center bottom; transform-origin:45% 78%; }
+:is(.jingle-christmas,.sleigh-team:has([data-person-id="Mommy"])) .sleigh-basket .sleigh-rider { clip-path:inset(0 0 20%); }
+:is(.jingle-christmas,.sleigh-team:has([data-person-id="Mommy"])) .sleigh-basket .sleigh-front { clip-path:polygon(0 20%,17% 20%,29% 40%,40% 56%,62% 56%,72% 48%,79% 34%,100% 28%,100% 100%,0 100%); }
+.jingle-christmas img.road-tree { left:84%; bottom:12%; width:13%; height:44%; object-position:bottom; transform-origin:center bottom; transition:transform .4s; }
+.jingle-christmas[data-finished]:not(.flurry) .snowfall { visibility:hidden; }
+.jingle-christmas[data-finished] .sleigh-team, .jingle-christmas[data-finished] .road-tree { display:none; }
+body[data-season="xmas"][data-song-scene="jingle"]:not(.celebrating) #firefly-jar { left:var(--edge); right:auto; }
+body.celebrating[data-season="xmas"][data-song-scene="jingle"] :is(#family-scene,#birthday-guest,#firefly-jar,#party-sky) { display:none; }
+body[data-season="xmas"][data-song-scene="jingle"]:has(#settings[open]) .jingle-christmas {visibility:hidden;}
+.jingle-christmas[data-finished] .bell-harness { left:32%; right:32%; top:2%; height:12%; z-index:3; }
+.jingle-christmas[data-finished] .flurry-target { right:20%; top:2%; height:12%; width:6%; z-index:3; }
+.jingle-christmas .gift-party { position:absolute; inset:0; }
+.gift-party img.hearth-tree { left:0; top:8%; width:24%; height:62%; object-position:center bottom; }
+.gift-party button.hearth-santa { left:1%; bottom:7%; width:17%; height:46%; min-height:64px; }
+.gift-party button.gift-sack { left:14%; bottom:1.5%; width:11%; height:24%; min-width:64px; min-height:64px; }
+.gift-party .gift-sack .sack-present { left:14%; top:-5%; width:72%; height:58%; }
+.gift-party .gift-sack[data-carrying="true"] .sack-present { top:-34%; transform:rotate(-7deg); }
+.gift-party .gift-sack[data-final="true"] .sack-present { top:16%; left:31%; width:38%; height:30%; }
+.gift-party .gift-sack[data-final="true"]:has(.sack-art[src$="gift-open.webp"]) .sack-present { top:-24%; left:16%; width:69%; height:74%; }
+.gift-party .gift-family { position:absolute; left:23%; right:4%; top:25%; bottom:5%; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:0 1%; align-content:end; }
+.gift-party button.gift-guest { position:relative; width:100%; height:100%; min-width:0; min-height:0; }
+.gift-party button { -webkit-tap-highlight-color:transparent; }
+.gift-party .gift-guest .gift-person { object-position:center bottom; }
+.gift-party .gift-guest .gift-in-hands { left:47%; top:58%; height:34%; width:52%; object-position:center; filter:drop-shadow(0 1px 1px #302e4f55); }
+.gift-party .gift-guest[data-gift="wrapped"] .gift-in-hands { right:1%; left:auto; top:63%; height:28%; width:45%; }
+.gift-party .gift-guest[data-seated="true"] .gift-in-hands { left:51%; top:55%; height:29%; width:40%; }
+.gift-party .gift-hand { position:absolute; z-index:2; left:68%; top:70%; width:clamp(19px,3.3vw,39px); height:clamp(19px,3.3vw,39px); animation:giftPoint 4s infinite; }
+.gift-party .gift-sack .gift-hand {top:59%;}
+.gift-party img.gift-drag { position:fixed; width:clamp(46px,7vw,84px); height:clamp(46px,7vw,84px); translate:-50% -50%; z-index:4; }
+@keyframes giftPoint { 0%,42%,100% {opacity:0;} 56%,82% {opacity:1;} 72% {transform:translate(-10%,-10%);} }
+@media (orientation:landscape) and (max-height:500px) and (min-width:700px) {
+  .gift-party .gift-family { left:18%; right:1%; top:auto; bottom:28%; height:48%; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:1fr; gap:0; }
+  .gift-party button.hearth-santa { left:0; bottom:14%; width:14%; height:50%; }
+  .gift-party button.gift-sack { left:10%; bottom:0; width:9%; height:27%; }
+  .gift-party img.hearth-tree { width:16%; top:11%; height:45%; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .jingle-christmas .sleigh-team { left:calc(8% + var(--played,0) * 33%); }
+}
+@media (orientation:landscape) and (max-width:699px), (orientation:portrait) {
+  .gift-party .gift-family { left:21%; right:1%; top:17%; bottom:19%; }
+  .jingle-christmas[data-finished] .bell-harness { left:21%; right:38%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-season="xmas"][data-song-scene="jingle"] #stage::before, .jingle-christmas .sleigh-team { transition:none; }
+  .gift-party .gift-hand { animation:none; }
+}
