@@ -1,3 +1,4 @@
+@import url('./beat.css');
 #line-markers {
   position:fixed; left:calc(var(--edge) + var(--btn) + 10px); top:var(--edge); z-index:24;
   display:flex; align-items:center; gap:2px; pointer-events:none;

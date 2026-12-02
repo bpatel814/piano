@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=e48b473';
-import { observeTap } from './learn_progress.mjs?v=e48b473';
+import { emit, songDetail } from './events.mjs?v=cfc49ae';
+import { observeTap } from './learn_progress.mjs?v=cfc49ae';
 import {
   JAR_FULL,
   PHRASES,
@@ -10,16 +10,16 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=e48b473';
-import { silencePiano, sound } from './audio.mjs?v=e48b473';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=e48b473';
-import { guestHop, singNote } from './family.mjs?v=e48b473';
-import { showCue } from './keyboard.mjs?v=e48b473';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=e48b473';
-import { save, words } from './main.mjs?v=e48b473';
-import { shootingStars } from './party.mjs?v=e48b473';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=e48b473';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=e48b473';
+} from '../song.mjs?v=cfc49ae';
+import { silencePiano, sound } from './audio.mjs?v=cfc49ae';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=cfc49ae';
+import { guestHop, singNote } from './family.mjs?v=cfc49ae';
+import { showCue } from './keyboard.mjs?v=cfc49ae';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=cfc49ae';
+import { save, words } from './main.mjs?v=cfc49ae';
+import { shootingStars } from './party.mjs?v=cfc49ae';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=cfc49ae';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=cfc49ae';
 
 let wrongStreak = 0;
 
@@ -57,6 +57,7 @@ function friendSings(el) {
 }
 
 function hit(key, keyboardOrigin) {
+  const struckAt=performance.now();
   if (game.songbookPlaying) silencePiano();
   activity();
   const pressed = box.querySelector(`[data-note="${key}"]`);
@@ -106,8 +107,14 @@ function hit(key, keyboardOrigin) {
   }
   let result = game.state.stage === 1 ? press(game.state, key) : practicePress(game.state, key);
   game.state = result.state;
+  if (result.sound)
+    sound(
+      result.sound,
+      prior.stage === 1 ? correct : result.advanced,
+      (prior.stage === 1 && !correct) || (prior.stage > 1 && !result.advanced),
+    );
   const lineEnd = !!result.advanced && phraseEnd;
-  emit('note', { key, correct: key === wanted, advanced: !!result.advanced, phrase: prior.phrase,
+  emit('note', { key, struckAt, correct: key === wanted, advanced: !!result.advanced, phrase: prior.phrase,
     note: prior.note, lineEnd, ...songDetail(), stage: prior.stage });
   const unaided = observeTap(prior,key,result.advanced,lineEnd,game.state);
   if (lineEnd) emit('lineend', { phrase: prior.phrase, lines: PHRASES.length, ...songDetail() });
@@ -149,12 +156,6 @@ function hit(key, keyboardOrigin) {
       singNote();
     }
   }
-  if (result.sound)
-    sound(
-      result.sound,
-      prior.stage === 1 ? correct : result.advanced,
-      (prior.stage === 1 && !correct) || (prior.stage > 1 && !result.advanced),
-    );
   let el = box.querySelector(`[data-note="${result.sound}"]`);
   if (el && game.state.stage === 1) {
     game.cueNote = result.sound;

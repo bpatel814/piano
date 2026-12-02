@@ -1,9 +1,10 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=e48b473';
-import { game } from './state.mjs?v=e48b473';
-import { replay } from './keepsake_voice.mjs?v=e48b473';
-import { personArt, setPersonArt } from './people.mjs?v=e48b473';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=e48b473';
-import { dailyLine, enableLearning, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=e48b473';
+import { initBeat } from './beat.mjs?v=cfc49ae';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=cfc49ae';
+import { game } from './state.mjs?v=cfc49ae';
+import { replay } from './keepsake_voice.mjs?v=cfc49ae';
+import { personArt, setPersonArt } from './people.mjs?v=cfc49ae';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=cfc49ae';
+import { dailyLine, enableLearning, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=cfc49ae';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -123,5 +124,5 @@ export function initLineView() {
   }
   document.addEventListener('piano:lineowned',e=>notice(e,'cheer'));
   document.addEventListener('piano:recovered',e=>notice(e,'clap'));
-  refresh(); panel();
+  refresh(); panel(); initBeat();
 }
