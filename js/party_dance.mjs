@@ -1,4 +1,4 @@
-import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=cfc49ae';
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=6d6a59d';
 export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.

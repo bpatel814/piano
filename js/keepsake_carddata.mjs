@@ -1,11 +1,11 @@
-import { FAMILY, KEYS, validPerformance } from '../song.mjs?v=cfc49ae';
+import { FAMILY, KEYS, validPerformance } from '../song.mjs?v=6d6a59d';
 
 // IDs are permanent. Appending a song leaves issued cards readable.
 export const concertSongIds = ['birthday','twinkle','spider','jingle','bus','lamb'];
 export const cardPeople = ['Rayna','Mommy','Daddy','Ba','Grandpa','Veer','Ishan','Valley friend','Hiralba'];
 const dayMs = 86400000;
 const publicCard = 'https://bpatel814.github.io/piano/card.html#';
-export { displayName } from './people.mjs?v=cfc49ae';
+export { displayName } from './people.mjs?v=6d6a59d';
 
 function put(bytes, value) {
   while (value >= 128) {

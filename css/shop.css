@@ -1,0 +1,39 @@
+.shop-door { display:none; }
+body.choosing:not(.selecting) .shop-door:not([hidden]) { display:block; position:fixed; z-index:54; right:2%; top:49%; width:max(64px,7.5vw); height:max(64px,12vh); }
+.shop-door,#ice-cream-shop button { padding:0; border:0; background:transparent; touch-action:manipulation; }
+.shop-door img,#ice-cream-shop img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+#ice-cream-shop { position:fixed; inset:0; margin:0; padding:0; border:0; width:100%; height:100%; max-width:none; max-height:none; overflow:hidden; background:#d1deb0 url('../art/shop/counter.webp') center/100% 100%; }
+#ice-cream-shop button:focus-visible,.shop-door:focus-visible { outline:4px solid #584f8e; border-radius:12px; }
+#ice-cream-shop button { position:absolute; }
+#ice-cream-shop .shop-close { left:max(10px,env(safe-area-inset-left)); top:max(10px,env(safe-area-inset-top)); width:64px; height:64px; z-index:8; }
+.shop-customer { left:12%; width:36%; bottom:37%; height:52%; overflow:hidden; }
+#ice-cream-shop .shop-customer img { height:145%; object-position:top center; }
+#ice-cream-shop .shop-customer:is([data-customer="Chellar"],[data-customer="Bear"],[data-customer="Unicorn Kitty"]) img { height:104%; }
+.shop-order { position:absolute; left:46%; bottom:40%; width:min(23vw,33vh); height:38%; border:3px solid #976b50; border-radius:45%; background:#fffae9; box-shadow:0 3px 0 #9a6f4960; }
+.shop-order::before { content:''; position:absolute; left:-9%; bottom:17%; width:18%; height:17%; background:#fffae9; border:solid #976b50; border-width:0 0 3px 3px; transform:skew(-30deg,-18deg); }
+.shop-dessert { display:flex; flex-direction:column-reverse; align-items:center; justify-content:center; position:relative; height:100%; width:100%; isolation:isolate; }
+#ice-cream-shop .shop-dessert img { width:57%; height:26%; flex-shrink:1; object-fit:fill; }
+#ice-cream-shop .shop-dessert .dessert-base { width:52%; height:41%; z-index:0; }
+.stand-base { position:relative; flex-shrink:1; }
+.stand-base::before,.stand-base::after { content:''; position:absolute; top:56%; width:65%; height:57%; left:17.5%; background:url('../art/shop/cone-stand.webp') center/100% 100% no-repeat; }
+.stand-base::after { clip-path:inset(23% 0 55% 0); }
+#ice-cream-shop .shop-dessert img.cone-paper { position:relative; width:100%; height:100%; }
+#ice-cream-shop .shop-dessert .dessert-scoop { margin-bottom:-9%; z-index:1; }
+#ice-cream-shop .shop-dessert .dessert-topping { width:26%; height:18%; margin-bottom:-5%; object-fit:contain; z-index:2; }
+.shop-building { left:22%; top:59%; width:min(21vw,23vh); height:36%; z-index:3; touch-action:none!important; }
+#ice-cream-shop .shop-utensil { width:77%; height:60%; transform:rotate(13deg); }
+#ice-cream-shop .shop-hand { position:absolute; right:-13%; bottom:17%; width:37%; height:35%; }
+.shop-options { position:absolute; right:3%; bottom:7%; width:50%; height:22%; display:flex; gap:2%; align-items:center; justify-content:center; }
+#ice-cream-shop .shop-options button { position:relative; min-width:56px; max-width:22%; flex:1; height:92%; touch-action:none; z-index:4; }
+#ice-cream-shop .shop-options .shop-next { max-width:40%; height:105%; padding:5%; border:3px solid #9d7258; border-radius:45%; background:#fff5dc; align-self:center; }
+#ice-cream-shop:is([data-phase="taste"],[data-phase="next"]) .shop-customer { height:57%; width:41%; left:14%; }
+#ice-cream-shop[data-phase="taste"] .shop-building { left:31%; top:55%; width:min(14vw,18vh); height:28%; }
+#ice-cream-shop .shop-customer:is([data-customer="Chellar"],[data-customer="Bear"],[data-customer="Unicorn Kitty"]) { height:31%; }
+@media(prefers-reduced-motion:no-preference){
+  .shop-door:not([hidden]) img,.shop-next { animation:shop-invite 2.8s ease-in-out 2; }
+  #ice-cream-shop[data-match="exact"] .shop-customer img { animation:shop-delight .6s ease-out; }
+  .shop-hand { animation:shop-handoff 2.4s ease 2; }
+  @keyframes shop-handoff { 65% {transform:translateY(-38%)} }
+  @keyframes shop-invite { 80% {rotate:0deg} 89% {rotate:-4deg} 95% {rotate:3deg} }
+  @keyframes shop-delight { 35% {transform:translateY(2%) rotate(-1deg)} }
+}
