@@ -1,7 +1,7 @@
-import { flyFlame, focusNextCandle, renderCandles } from './candles.mjs?v=f1c14a2';
-import { guestHop } from './family.mjs?v=f1c14a2';
-import { startCelebration } from './party.mjs?v=f1c14a2';
-import { game } from './state.mjs?v=f1c14a2';
+import { flyFlame, focusNextCandle, renderCandles } from './candles.mjs?v=b9e8c28';
+import { guestHop } from './family.mjs?v=b9e8c28';
+import { startCelebration } from './party.mjs?v=b9e8c28';
+import { game } from './state.mjs?v=b9e8c28';
 
 export const birthday = {
   mood: 'dance',

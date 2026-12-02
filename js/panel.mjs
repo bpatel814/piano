@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=f1c14a2';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=f1c14a2';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=f1c14a2';
-import { leaveOrPicker, reset, save } from './main.mjs?v=f1c14a2';
-import { cancelCandleCues } from './party.mjs?v=f1c14a2';
-import { openPicker } from './picker.mjs?v=f1c14a2';
-import { renderJar, showStickers } from './rewards.mjs?v=f1c14a2';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=f1c14a2';
-import { game, todayKey } from './state.mjs?v=f1c14a2';
+import { emit } from './events.mjs?v=b9e8c28';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=b9e8c28';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=b9e8c28';
+import { leaveOrPicker, reset, save } from './main.mjs?v=b9e8c28';
+import { cancelCandleCues } from './party.mjs?v=b9e8c28';
+import { openPicker } from './picker.mjs?v=b9e8c28';
+import { renderJar, showStickers } from './rewards.mjs?v=b9e8c28';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=b9e8c28';
+import { game, todayKey } from './state.mjs?v=b9e8c28';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -402,7 +402,7 @@ function initPanel() {
       resetConfirmation = attempt;
       document.querySelector('#reset-progress').textContent = 'Tap again to reset';
       document.querySelector('#reset-status').textContent =
-        'Starts the song over and clears fireflies, stickers, saved replays in the Songbook and today’s plays. Keeps your birthday choice, birthdays, sound and By Heart date.' +
+        'Starts the song over and clears fireflies, stickers, saved replays in the Songbook and today’s plays. Also clears gold lines, play days, and Then and Now recordings. Keeps your birthday choice, birthdays, sound and By Heart date.' +
         (document.querySelector('.ks-book') ? ' Your kept concerts stay on the shelf.' : '');
       setTimeout(() => {
         if (resetConfirmation === attempt) disarmReset({ keepWarning: true });

@@ -1,9 +1,10 @@
-import { displayName } from './people.mjs?v=f1c14a2';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=f1c14a2';
-import { sound } from './audio.mjs?v=f1c14a2';
-import { save } from './main.mjs?v=f1c14a2';
-import { friendSings } from './play.mjs?v=f1c14a2';
-import { box, game, helpLines, todayKey } from './state.mjs?v=f1c14a2';
+import { displayName } from './people.mjs?v=b9e8c28';
+import { hasSeenHelp, isHerTurn, markShown } from './learn_progress.mjs?v=b9e8c28';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=b9e8c28';
+import { sound } from './audio.mjs?v=b9e8c28';
+import { save } from './main.mjs?v=b9e8c28';
+import { friendSings } from './play.mjs?v=b9e8c28';
+import { box, game, helpLines, todayKey } from './state.mjs?v=b9e8c28';
 
 let hintTimer;
 
@@ -34,6 +35,7 @@ function positionHandCue() {
 
 // P06: the one way to show the paw. Always called after the song state has moved on, so paw and glow agree.
 function showPaw() {
+  markShown(game.state);
   positionHandCue();
   handCue.hidden = false;
   handCue.classList.remove('demonstrate');
@@ -43,6 +45,7 @@ function showPaw() {
 
 function pawAllowed() {
   return (
+    (!isHerTurn(game.state) || hasSeenHelp(game.state)) &&
     !document.hidden &&
     !byHeartCovered() &&
     !panelOpen() &&
@@ -104,6 +107,7 @@ function copyLater(fn, ms) {
 function copyActive() {
   return (
     game.state.stage === 3 &&
+    !isHerTurn(game.state) &&
     !panelOpen() &&
     !game.free &&
     !game.state.complete &&
@@ -117,6 +121,7 @@ function callFriend(note, whisper = false) {
   if (panelOpen()) return;
   const key = note && box.querySelector(`[data-note="${note}"]`);
   if (!key) return;
+  markShown(game.state);
   key.classList.remove('call');
   void key.offsetWidth;
   key.classList.add('call');
@@ -166,6 +171,10 @@ function copyAfterTap(prior, result) {
 function hints() {
   clearTimeout(hintTimer);
   clearTimeout(clearTimer);
+  if (isHerTurn(game.state)) {
+    box.querySelectorAll('.key.hint,.key.peek,.key.call').forEach(k=>k.classList.remove('hint','peek','call'));
+    return;
+  }
   if (byHeartCovered()) {
     box.querySelectorAll('.key.call,.key.hint').forEach((key) => key.classList.remove('call', 'hint'));
     return;
@@ -182,6 +191,7 @@ function hints() {
     if (game.state.complete || game.practiceFinished || game.free) return;
     const notes = PHRASES[game.state.phrase];
     if (!showHint) return;
+    markShown(game.state);
     const current = box.querySelector(`[data-note="${notes[game.state.note]}"]`);
     if (game.state.stage === 4 && current) {
       callFriend(notes[game.state.note], true);
@@ -213,8 +223,10 @@ function hints() {
 let glowWarmTimer;
 
 let glowStrongTimer;
+let turnTimer;
 
 function clearGlowRamp() {
+  clearTimeout(turnTimer);
   clearTimeout(glowWarmTimer);
   clearTimeout(glowStrongTimer);
   game.nextCue?.key.classList.remove('glow-warm', 'glow-strong');
@@ -230,21 +242,40 @@ function refreshNextCue() {
     !document.body.classList.contains('choosing') &&
     PHRASES[phrase]?.[note];
   const key = expected && box.querySelector(`[data-note="${expected}"]`);
+  const turn = !!key && isHerTurn(game.state);
   if (
     game.nextCue &&
     game.nextCue.key === key &&
     game.nextCue.stage === stage &&
+    game.nextCue.turn === turn &&
     game.nextCue.phrase === phrase &&
     game.nextCue.note === note
   )
     return;
   clearGlowRamp();
   game.nextCue?.key.classList.remove('cue-active', 'quiet-cue', 'soft-cue');
-  game.nextCue = key ? { key, stage, phrase, note } : null;
+  game.nextCue = key ? { key, stage, phrase, note, turn } : null;
   if (!key) return;
   key.classList.add('cue-active');
+  if (turn) {
+    const cue=game.nextCue;
+    const reveal=()=>{
+      if (game.nextCue!==cue || panelOpen() || document.hidden || phonePortrait.matches ||
+          document.body.matches('.choosing,.free-play')) return;
+      key.classList.remove('quiet-cue');
+      key.classList.add('soft-cue');
+      markShown(game.state);
+      if (stage >= 3) helpLines.add(phrase);
+    };
+    key.classList.remove('call','hint','peek');
+    key.classList.add('quiet-cue');
+    if (hasSeenHelp(game.state)) reveal();
+    else turnTimer=setTimeout(reveal,note>0 && PHRASES[phrase][note]===PHRASES[phrase][note-1] ? 2300 : 1500);
+    return;
+  }
   if (stage >= 3) key.classList.add('quiet-cue');
   if (stage !== 2) return;
+  markShown(game.state);
   key.classList.add('soft-cue');
   glowWarmTimer = setTimeout(() => {
     if (!panelOpen()) key.classList.add('glow-warm');
@@ -325,6 +356,13 @@ function updateParentNote() {
 }
 
 function initIdle() {
+  function resumeTurn() {
+    if (document.hidden || phonePortrait.matches || !game.nextCue?.turn) return;
+    game.nextCue.turn = false;
+    refreshNextCue();
+  }
+  document.addEventListener('visibilitychange',resumeTurn);
+  phonePortrait.addEventListener('change',resumeTurn);
   phonePortrait.addEventListener('change', () => {
     if (game.state.stage !== 4 || document.body.classList.contains('choosing')) return;
     // While the turn prompt covers the keyboard, stop By Heart guidance.

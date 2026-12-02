@@ -1,4 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=f1c14a2';
+import { emit, songDetail } from './events.mjs?v=b9e8c28';
+import { observeTap } from './learn_progress.mjs?v=b9e8c28';
 import {
   JAR_FULL,
   PHRASES,
@@ -9,16 +10,16 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=f1c14a2';
-import { silencePiano, sound } from './audio.mjs?v=f1c14a2';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=f1c14a2';
-import { guestHop, singNote } from './family.mjs?v=f1c14a2';
-import { showCue } from './keyboard.mjs?v=f1c14a2';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=f1c14a2';
-import { save, words } from './main.mjs?v=f1c14a2';
-import { shootingStars } from './party.mjs?v=f1c14a2';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=f1c14a2';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=f1c14a2';
+} from '../song.mjs?v=b9e8c28';
+import { silencePiano, sound } from './audio.mjs?v=b9e8c28';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=b9e8c28';
+import { guestHop, singNote } from './family.mjs?v=b9e8c28';
+import { showCue } from './keyboard.mjs?v=b9e8c28';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=b9e8c28';
+import { save, words } from './main.mjs?v=b9e8c28';
+import { shootingStars } from './party.mjs?v=b9e8c28';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=b9e8c28';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=b9e8c28';
 
 let wrongStreak = 0;
 
@@ -107,6 +108,7 @@ function hit(key, keyboardOrigin) {
   const lineEnd = !!result.advanced && phraseEnd;
   emit('note', { key, correct: key === wanted, advanced: !!result.advanced, phrase: prior.phrase,
     note: prior.note, lineEnd, ...songDetail(), stage: prior.stage });
+  const unaided = observeTap(prior,key,result.advanced,lineEnd,game.state);
   if (lineEnd) emit('lineend', { phrase: prior.phrase, lines: PHRASES.length, ...songDetail() });
   copyAfterTap(prior, result);
   if (prior.stage > 1) {
@@ -210,7 +212,7 @@ function hit(key, keyboardOrigin) {
     )
       recorded = validPerformance(game.sessionNotes);
     if (recorded && !game.tooLong && game.captureEligible) game.performances[game.state.stage] = recorded;
-    emit('songend', { ...songDetail(), stage: prior.stage, byHeart: playedByHeart,
+    emit('songend', { ...songDetail(), stage: prior.stage, byHeart: playedByHeart, unaided,
       notes: recorded && !game.tooLong ? recorded : null });
     scene().end(keyboardOrigin);
     if (playedByHeart) shootingStars();

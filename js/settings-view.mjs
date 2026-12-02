@@ -92,6 +92,20 @@ export function mountSettings() {
         <p>On their birthday, their picture holds three balloons. Dates stay on this device.</p>
         <div id="today-dates"></div>
       </details>
+      <details id="line-progress">
+        <summary>Playing by herself <span id="line-overview"></span></summary>
+        <label><input id="line-learning-on" type="checkbox"> Let Rayna try a line before the glow</label>
+        <label>Song <select id="line-progress-song"></select></label>
+        <p id="line-summary"></p>
+        <p id="line-history"></p>
+        <details><summary>Lines and days played</summary>
+          <ol id="line-dates"></ol><p id="line-days"></p>
+        </details>
+        <p>Listen to the keys she touched, including her timing and any extra notes.</p>
+        <button id="line-then" type="button">Then</button>
+        <button id="line-now" type="button">Now</button>
+        <span id="line-listening" role="status"></span>
+      </details>
       <section id="songbook-section" aria-labelledby="songbook-title">
         <h3 id="songbook-title">Songbook</h3>
         <p id="songbook-empty">Finish a song to earn your first sticker.</p>

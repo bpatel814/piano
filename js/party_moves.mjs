@@ -1,6 +1,6 @@
-import { setPersonArt } from './people.mjs?v=f1c14a2';
-import { sound } from './audio.mjs?v=f1c14a2';
-import { stillMotion } from './party_dance.mjs?v=f1c14a2';
+import { setPersonArt } from './people.mjs?v=b9e8c28';
+import { sound } from './audio.mjs?v=b9e8c28';
+import { stillMotion } from './party_dance.mjs?v=b9e8c28';
 
 // Each movement uses the original painted, single-piece puppet.
 const moves = {

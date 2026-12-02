@@ -1,6 +1,6 @@
-import { lightStar, starryFinale } from './party.mjs?v=f1c14a2';
-import { game } from './state.mjs?v=f1c14a2';
-import { image } from './song_world.mjs?v=f1c14a2';
+import { lightStar, starryFinale } from './party.mjs?v=b9e8c28';
+import { game } from './state.mjs?v=b9e8c28';
+import { image } from './song_world.mjs?v=b9e8c28';
 
 let props = [];
 function bedtime(phrase) {

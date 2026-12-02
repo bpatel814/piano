@@ -1,7 +1,7 @@
-import { PHRASES, SONG_ID } from '../song.mjs?v=f1c14a2';
-import { sfx, silencePiano, sound, starChime } from './audio.mjs?v=f1c14a2';
-import { familyCheer } from './family.mjs?v=f1c14a2';
-import { game } from './state.mjs?v=f1c14a2';
+import { PHRASES, SONG_ID } from '../song.mjs?v=b9e8c28';
+import { sfx, silencePiano, sound, starChime } from './audio.mjs?v=b9e8c28';
+import { familyCheer } from './family.mjs?v=b9e8c28';
+import { game } from './state.mjs?v=b9e8c28';
 
 const STAR_ART = [
   'star1_sleepy',

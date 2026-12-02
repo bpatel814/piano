@@ -1,0 +1,19 @@
+#line-markers {
+  position:fixed; left:calc(var(--edge) + var(--btn) + 10px); top:var(--edge); z-index:24;
+  display:flex; align-items:center; gap:2px; pointer-events:none;
+}
+#line-markers img { width:clamp(22px,4vh,32px); height:clamp(22px,4vh,32px); object-fit:contain; }
+#line-markers img:not(.owned) { filter:grayscale(1); opacity:.36; }
+#line-markers img.current:not(.owned) { opacity:.72; }
+#line-markers .owned, .line-cover img { filter:sepia(.72) saturate(2.2) drop-shadow(0 1px 2px #755220); }
+#line-markers[hidden], body:is(.choosing,.free-play) #line-markers {display:none;}
+#song-choices button {position:relative;}
+#song-choices .line-cover {
+  position:absolute; bottom:-4%; left:2%; width:96%; display:flex; flex-wrap:wrap; justify-content:center;
+  pointer-events:none;
+}
+#song-choices .line-cover img {width:clamp(15px,2.1vw,24px);max-width:24%;height:clamp(15px,2.1vw,24px);object-fit:contain;}
+#line-progress {margin-block:1rem;}
+#line-progress label {display:block;margin:.5rem 0;}
+#line-progress select, #line-progress button {font:inherit;padding:.35em .55em;}
+#line-progress ol {padding-inline-start:1.6rem;}
