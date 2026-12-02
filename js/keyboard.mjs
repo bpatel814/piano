@@ -1,6 +1,8 @@
-import { KEYS, PHRASES, keyDirection } from '../song.mjs?v=58e6662';
-import { selectTone, silencePiano } from './audio.mjs?v=58e6662';
-import { syncChildAgain } from './candles.mjs?v=58e6662';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=bb9b349';
+import { emit } from './events.mjs?v=bb9b349';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=bb9b349';
+import { selectedTone, sustainVoice, selectTone, silencePiano } from './audio.mjs?v=bb9b349';
+import { syncChildAgain } from './candles.mjs?v=bb9b349';
 import {
   activity,
   clearGlowRamp,
@@ -15,9 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=58e6662';
-import { acceptTap } from './play.mjs?v=58e6662';
-import { box, game, status } from './state.mjs?v=58e6662';
+} from './ladder.mjs?v=bb9b349';
+import { acceptTap } from './play.mjs?v=bb9b349';
+import { settleStarLights } from './stars.mjs?v=bb9b349';
+import { box, game, status } from './state.mjs?v=bb9b349';
 
 const friendArt = [
   'characters_pip_idle',
@@ -81,7 +84,32 @@ function trackPointer(id) {
 // Both images are in the page from the start, so the first press never waits for a download.
 const SING_ART = ['pip', 'unicorn', 'caterpillar', 'cat', 'spider', 'unicorn_kitty', 'rayna', 'bear'];
 
+const holds = new Map();
+
+function liftKey(id) {
+  const hold = holds.get(id);
+  if (!hold) return;
+  holds.delete(id);
+  releaseJamKey(hold.recording);
+  clearTimeout(hold.timer);
+  if (![...holds.values()].some(other => other.key === hold.key)) hold.key.classList.remove('band-held');
+  if (hold.voice?.sustained && game.voices.includes(hold.voice)) hold.voice.node.stop();
+}
+
+function touchKey(id, key, button) {
+  liftKey(id);
+  const recording = recordJamKey(key);
+  const previous = game.voices.filter(v => !v.pad).at(-1);
+  acceptTap(key);
+  const latest = game.voices.filter(v => !v.pad).at(-1);
+  const voice = latest !== previous ? latest : null;
+  button.classList.add('band-held');
+  const hold = { key: button, voice, recording, timer: setTimeout(() => sustainVoice(voice), 180) };
+  holds.set(id, hold);
+}
+
 function forgetPointer(id) {
+  liftKey(id);
   active.delete(id);
   pointerLastKey.delete(id);
   lastPressAt.delete(id);
@@ -123,6 +151,7 @@ function layoutAccidentals() {
 }
 
 function interruptPiano() {
+  settleStarLights();
   copyStop();
   clearGlowRamp();
   if (game.nextCue) {
@@ -135,6 +164,9 @@ function interruptPiano() {
   active.forEach(forgetPointer);
   clearTimeout(hintTimer);
   clearTimeout(clearTimer);
+  if (game.state.stage === 4) {
+    box.querySelectorAll('.key.hint').forEach((key) => key.classList.remove('hint'));
+  }
   game.lightTimers.forEach(clearTimeout);
   game.lightTimers.clear();
   box
@@ -173,12 +205,13 @@ function initKeyboard() {
       if (isPalm(e) || doubleFire(e.pointerId, key)) return;
       trackPointer(e.pointerId);
       if (game.free) pointerLastKey.set(e.pointerId, key);
-      acceptTap(key);
+      touchKey(e.pointerId, key, b);
     });
     b.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
         e.preventDefault();
-        acceptTap(key);
+        recordJamKey(key);
+        acceptTap(key, b);
       }
     });
     box.append(b);
@@ -191,7 +224,7 @@ function initKeyboard() {
     if (!note || pointerLastKey.get(e.pointerId) === note || doubleFire(e.pointerId, note)) return;
     pointerLastKey.set(e.pointerId, note);
     trackPointer(e.pointerId);
-    acceptTap(note);
+    touchKey(e.pointerId, note, key);
   });
   accidentals = accidentalNotes.map((note) => {
     const a = document.createElement('div');
@@ -238,42 +271,49 @@ function initKeyboard() {
 }
 
 function initFreePlay() {
+  initJam();
+  const voiceButton = document.createElement('button');
+  voiceButton.id = 'tone-voice'; voiceButton.type = 'button';
+  voiceButton.setAttribute('aria-label','Singing voice');
+  document.querySelector('#tone-choices').append(voiceButton);
+  try {
+    const preference = JSON.parse(localStorage.getItem('birthday-piano-x-band'));
+    document.querySelector('#sound').dataset.bandVoice = String(preference?.voice === true);
+  } catch {}
+  document.querySelector('#sound').addEventListener('change', e=>selectTone(e.target.value));
   document.querySelector('#keyboard-window').addEventListener('scroll', showCue);
 
   [
     ['#tone-musicbox', 'sine'],
     ['#tone-piano', 'triangle'],
     ['#tone-bells', 'bell'],
+    ['#tone-voice', 'voice'],
   ].forEach(([id, tone]) => {
     document.querySelector(id).onclick = () => selectTone(tone);
   });
 
-  document.querySelector('#child-free').onclick = () => {
-    document.querySelector('#free').click();
-    document.querySelector('#tone-choices').hidden = !game.free;
-    if (game.free) selectTone(document.querySelector('#sound').value);
-    document
-      .querySelector('#child-free')
-      .setAttribute('aria-label', game.free ? 'Return to birthday song' : 'Free play');
-  };
+  document.querySelector('#child-free').onclick = () => document.querySelector('#free').click();
 
   document.querySelector('#free').onclick = () => {
-    interruptPiano();
+    if (!game.playback.length || game.songbookPlaying) interruptPiano();
     game.pendingHintScroll = false;
     document.querySelector('#key-cue').textContent = '';
     game.free = !game.free;
     document.body.classList.toggle('free-play', game.free);
+    emit('free', { on: game.free });
     syncChildAgain();
     refreshNextCue();
     activity();
+    const { title, picture } = SONGS[SONG_ID];
+    document.querySelector('#child-free').style.setProperty('--band-return', `url("${new URL(picture, document.baseURI).href}")`);
     document.querySelector('#tone-choices').hidden = !game.free;
-    if (game.free) selectTone(document.querySelector('#sound').value);
+    if (game.free) selectTone(selectedTone());
     document
       .querySelector('#child-free')
-      .setAttribute('aria-label', game.free ? 'Return to birthday song' : 'Free play');
+      .setAttribute('aria-label', game.free ? 'Return to ' + title : 'Free play');
     document.querySelector('#free').innerHTML =
       `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>${game.free ? 'Back to song' : 'Free play'}</span>`;
-    status.textContent = game.free ? 'Free play' : 'Birthday song';
+    status.textContent = game.free ? 'Free play' : title;
     if (game.free) {
       clearTimeout(hintTimer);
       clearTimeout(clearTimer);

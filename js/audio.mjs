@@ -1,6 +1,7 @@
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=58e6662';
-import { save } from './main.mjs?v=58e6662';
-import { box, game, status } from './state.mjs?v=58e6662';
+import { tuneBack } from './events.mjs?v=bb9b349';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=bb9b349';
+import { save } from './main.mjs?v=bb9b349';
+import { box, game, status } from './state.mjs?v=bb9b349';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 
@@ -68,6 +69,38 @@ function release(v, when) {
     });
   } catch {}
 }
+function selectedTone() {
+  const select = document.querySelector('#sound');
+  return select.dataset?.bandVoice === 'true' ? 'voice' : select.value;
+}
+
+// A six-harmonic glottal source feeds the open vowel and its brighter upper
+// resonance. Keeping the top harmonic below 5 kHz leaves the sung note soft.
+function singingSource(ctx, oscillator, envelope, f, t, stop) {
+  const real = new Float32Array(7);
+  const imag = Float32Array.of(0, 1, .34, .19, .10, .055, .027);
+  oscillator.setPeriodicWave(ctx.createPeriodicWave(real, imag, { disableNormalization: true }));
+  oscillator.frequency.setValueAtTime(f * 0.975, t);
+  oscillator.frequency.exponentialRampToValueAtTime(f, t + .055);
+  oscillator.connect(envelope);
+  for (const [start, vowel, depth] of [[550,820,.19],[1900,1460,.14]]) {
+    const filter = ctx.createBiquadFilter(), mix = ctx.createGain();
+    filter.type = 'bandpass'; filter.Q.value = 1.3;
+    filter.frequency.setValueAtTime(start,t);
+    filter.frequency.exponentialRampToValueAtTime(vowel,t+.075);
+    mix.gain.value = depth;
+    oscillator.connect(filter).connect(mix).connect(envelope);
+  }
+  const vibrato = ctx.createOscillator(), depth = ctx.createGain();
+  vibrato.frequency.value = 5.3;
+  depth.gain.setValueAtTime(0,t);
+  depth.gain.setValueAtTime(0,t+.18);
+  depth.gain.linearRampToValueAtTime(6,t+.47);
+  vibrato.connect(depth).connect(oscillator.detune);
+  vibrato.start(t); vibrato.stop(stop);
+  return vibrato;
+}
+
 function strike(t, f, level, shape, pad = false) {
   game.voices = game.voices.filter((v) => v.until > t);
   if (!pad)
@@ -100,6 +133,8 @@ function strike(t, f, level, shape, pad = false) {
   out.gain.value = level;
   out.connect(game.master);
   const oscs = [];
+  const modulators = [];
+  const envelopes = [];
   let end = t;
   for (const [ratio, amp, decay] of shape.partials) {
     const o = game.audio.createOscillator(),
@@ -109,16 +144,20 @@ function strike(t, f, level, shape, pad = false) {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(amp, t + shape.attack);
     g.gain.setTargetAtTime(0, t + shape.attack, decay / 4.5);
-    o.connect(g).connect(out);
+    g.connect(out);
     const stop = t + shape.attack + decay * 1.5;
+    if (shape.sung) modulators.push(singingSource(game.audio,o,g,f,t,stop));
+    else o.connect(g);
     o.start(t);
     o.stop(stop);
     end = Math.max(end, stop);
     oscs.push(o);
+    envelopes.push({gain:g.gain, amp, decay, stop});
   }
   const v = {
     f,
-    oscs,
+    oscs: [...oscs,...modulators],
+    envelopes, start: t, attack: shape.attack,
     gain: out,
     level,
     pad,
@@ -126,6 +165,25 @@ function strike(t, f, level, shape, pad = false) {
     node: { stop: () => release(v, game.audio.currentTime) },
   };
   game.voices.push(v);
+}
+
+// A touch becomes a hold only after the initial attack. A short tap keeps the
+// original automation and oscillator stop times sample for sample.
+function sustainVoice(voice) {
+  if (!voice || !game.voices.includes(voice) || voice.sustained) return;
+  const now = game.audio.currentTime, end = voice.start + 2;
+  if (now >= end - 0.08) return;
+  voice.sustained = true;
+  voice.until = end;
+  voice.envelopes.forEach(({gain, amp, decay, stop}, i) => {
+    if (stop <= now) return;
+    const amplitude = amp * Math.exp(-(now - voice.start - voice.attack) / (decay / 4.5));
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(amplitude, now);
+    gain.exponentialRampToValueAtTime(Math.max(0.000001, amplitude * 0.38), end - 0.08);
+    gain.linearRampToValueAtTime(0, end);
+    voice.oscs[i].stop(end);
+  });
 }
 
 const STAR_BELL = {
@@ -146,15 +204,20 @@ function starChime(frequency) {
 }
 
 function sound(note, harmony = false, soft = false) {
+  return soundWithTone(note, harmony, soft, null);
+}
+
+function soundWithTone(note, harmony, soft, requestedTone) {
   if (game.muted) return;
   try {
     game.audio ??= new AudioContext();
     audioReady();
     const t = game.audio.currentTime,
-      tone = document.querySelector('#sound').value;
+      tone = requestedTone || selectedTone();
     // [frequency ratio, amplitude, decay seconds]. Music box: bright tine with a quick metallic ping. Soft piano: warm
     // Soft piano has a short hammer attack, quick upper harmonics and a little woody body beneath the fundamental.
     const VOICES = {
+        voice: {sung:true,attack:.025,level:.80,partials:[[1,1,1.5]]},
         sine: {
           attack: 0.003,
           partials: [
@@ -305,9 +368,14 @@ function sfx(kind) {
   } catch {}
 }
 
-function silencePiano() {
-  game.playback.forEach(clearTimeout);
-  game.playback = [];
+function silencePiano(keepBand = false) {
+  if (!keepBand) tuneBack(false);
+  if (game.songbookPlaying) document.querySelector('#songbook-status').textContent = '';
+  game.songbookPlaying = false;
+  if (!keepBand) {
+    game.playback.forEach(clearTimeout);
+    game.playback = [];
+  }
   box.querySelectorAll('.key').forEach((k) => {
     if (k.classList.contains('replay-note')) {
       clearTimeout(game.lightTimers.get(k));
@@ -336,19 +404,23 @@ function applyVolume() {
 }
 
 function selectTone(tone) {
-  document.querySelector('#sound').value = tone;
+  const select = document.querySelector('#sound');
+  if (select.dataset) select.dataset.bandVoice = String(tone === 'voice');
+  if (tone !== 'voice') select.value = tone;
+  try { localStorage.setItem('birthday-piano-x-band', JSON.stringify({ voice: tone === 'voice' })); } catch {}
   save();
   [
     ['#tone-musicbox', 'sine'],
     ['#tone-piano', 'triangle'],
     ['#tone-bells', 'bell'],
-  ].forEach(([id, value]) => document.querySelector(id).setAttribute('aria-pressed', String(value === tone)));
+    ['#tone-voice', 'voice'],
+  ].forEach(([id, value]) => document.querySelector(id)?.setAttribute('aria-pressed', String(value === tone)));
 }
 
 function initMute() {
   document.querySelector('#mute').onclick = () => {
     game.muted = !game.muted;
-    if (game.muted) silencePiano();
+    if (game.muted) silencePiano(game.playback.length > 0 && !game.songbookPlaying);
     const b = document.querySelector('#mute');
     b.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="${game.muted ? 'm44 24 13 16m0-16L44 40' : 'M43 22q12 10 0 20M51 14q21 18 0 36'}"/></svg><span>${game.muted ? 'Muted' : 'Sound'}</span>`;
     b.setAttribute('aria-pressed', String(game.muted));
@@ -356,4 +428,4 @@ function initMute() {
   };
 }
 
-export { applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };
+export { soundWithTone, selectedTone, audioReady, sustainVoice, applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };

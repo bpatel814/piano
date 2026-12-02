@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="./art/valley/icon-192.png">
+<title>Piano friends · printable key strip</title>
+<style>
+@page {size:letter landscape;margin:12mm;}
+* {box-sizing:border-box;}
+body {margin:0;background:#f7f1e7;color:#422f24;font:16px/1.45 system-ui,sans-serif;}
+main {width:fit-content;margin:2rem auto;padding:1rem 2rem 2rem;background:white;}
+h1 {font: bold 1.8rem Georgia,serif;margin:0 0 .4rem;}
+p {max-width:50rem;} button {padding:.65em 1em;}
+.sheet {position:relative;width:188mm;margin:14mm auto 0;}
+.row {display:flex;width:188mm;}
+.rules {position:absolute;z-index:1;left:-1mm;top:-1mm;width:190mm;height:70mm;pointer-events:none;}
+.tile {position:relative;flex:0 0 23.5mm;height:34mm;text-align:center;padding-top:2mm;}
+
+.friend {position:relative;display:block;width:22mm;height:22mm;margin:auto;overflow:hidden;}
+.friend img {position:absolute;width:400%;height:200%;max-width:none;}
+.tile b {font:600 11pt system-ui;}
+.fold {height:34mm;display:grid;place-items:center;color:#594e45;font:9pt system-ui;}
+@media screen and (max-width:850px){main {margin:0;padding:1rem;min-width:100%;}body {overflow-x:auto;}header {width:90vw;}}
+@media print {html,body,main {background:#fff;margin:0;padding:0;}main {width:auto;}header {width:188mm;margin:0 auto;}button {display:none;}*{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+</style></head><body><main>
+<header><h1>Piano friends</h1><p>Print on US Letter in landscape at <strong>100% / Actual size</strong>. Cut along the outside edge and fold the blank half back along the dashed line. Stand the friends behind the white keys, starting on G.</p>
+<button type="button" onclick="window.print()">Print key strip</button></header>
+<section class="sheet" aria-label="Eight white keys">
+<div class="row"></div>
+<div class="fold">Fold back on the dashed line</div>
+<svg class="rules" viewBox="-1 -1 190 70" aria-hidden="true" fill="none" stroke="#685749">
+  <rect x="0" y="0" width="188" height="68" stroke-width=".28"/>
+  <path d="M23.5 0V34 M47 0V34 M70.5 0V34 M94 0V34 M117.5 0V34 M141 0V34 M164.5 0V34" stroke-width=".22"/>
+  <path d="M0 34H188" stroke-width=".28" stroke-dasharray="1.8 1.2"/>
+</svg>
+</section>
+</main><script type="module">
+import {KEYS} from './song.mjs?v=bb9b349';
+const row = document.querySelector('.row');
+for (const [i,key] of KEYS.entries()) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  const friend = document.createElement('span');
+  friend.className = 'friend';
+  const img = document.createElement('img');
+  img.src = './art/keepsake/friends.webp'; img.alt = '';
+  img.style.left = (-100 * (i % 4)) + '%';
+  img.style.top = (-100 * Math.floor(i / 4)) + '%';
+  friend.append(img);
+  const name = document.createElement('b');
+  name.textContent = key[0];
+  tile.append(friend,name); row.append(tile);
+}
+</script></body></html>

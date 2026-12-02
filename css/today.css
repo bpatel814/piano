@@ -1,0 +1,168 @@
+/* Animate the painting while its large touch target stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  body.choosing #birthday-pictures button > img:first-child {
+    transform-origin: 50% 96%;
+    animation: todayBreathe var(--breath-period) ease-in-out var(--breath-delay) infinite alternate;
+  }
+  body.choosing #birthday-pictures button.today-wave > img:first-child {
+    animation: todayWave 720ms ease-in-out;
+  }
+}
+@keyframes todayBreathe {
+  from { transform: rotate(-0.8deg) scale(.995, .991); }
+  to { transform: rotate(.9deg) scale(1.004, 1.009); }
+}
+@keyframes todayWave {
+  0%, 100% { transform: none; }
+  28% { transform: translateY(-4%) rotate(-4deg); }
+  62% { transform: translateY(-1%) rotate(2.5deg); }
+}
+@keyframes todayTouch {
+  0% { transform: translateY(-3%) rotate(-2deg); }
+  45% { transform: translateY(-8%) rotate(2deg); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.choosing #birthday-pictures button { animation: none; }
+}
+
+body.choosing.selecting #birthday-guest {
+  display: flex !important;
+  visibility: hidden;
+}
+body.choosing.selecting #birthday-pictures .chosen { visibility: hidden; }
+.today-traveler {
+  position: fixed;
+  z-index: 54;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.choosing.selecting #birthday-pictures button:not(.chosen) > img:first-child {
+    animation: todayGoodbye 370ms ease-out both;
+  }
+}
+@keyframes todayGoodbye {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-3%) rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+}
+
+#birthday-pictures .today-invited { z-index: 1; }
+#birthday-pictures .today-invited > img:first-child {
+  translate: 0 1.15vh;
+  scale: 1.045;
+  transform-origin: bottom center;
+}
+.today-props {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  translate: -50% 1.15vh;
+}
+#birthday-pictures button .today-props img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+.today-props.birthday-balloons img:nth-child(2),
+.today-props.birthday-balloons img:nth-child(3) {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform-origin: 50% 100%;
+}
+.today-props.birthday-balloons img:nth-child(2) { transform: rotate(-18deg) scale(.84); filter: hue-rotate(38deg); }
+.today-props.birthday-balloons img:nth-child(3) { transform: rotate(19deg) scale(.9); filter: hue-rotate(260deg); }
+#birthday-pictures button .today-props .birthday-cake-badge {
+  position: absolute;
+  bottom: -36%;
+  left: -130%;
+  height: 43%;
+  width: auto;
+  filter: drop-shadow(0 2px 1px #6c432957);
+}
+#today-birthdays { margin-block: .75rem; }
+#today-birthdays summary { cursor: pointer; font-weight: 700; padding-block: .55em; }
+#today-dates { display: grid; gap: .4rem; }
+#today-dates > div { display: grid; grid-template-columns: minmax(4em, 1fr) minmax(7em, 2fr) minmax(4em, 1fr); gap: .5rem; align-items: center; }
+#today-dates select { font: inherit; min-height: 2.6rem; max-width: 100%; color: inherit; background: var(--p-card); border: 1px solid var(--p-line); border-radius: .4rem; }
+
+.today-hat-visitor {
+  position: fixed;
+  z-index: 53;
+  pointer-events: none;
+}
+.today-hat-visitor {
+  right: calc(var(--edge) + var(--btn));
+  bottom: 6vh;
+  height: min(27vh, 170px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.choosing #birthday-pictures button.family-hop { animation: none; }
+  body.choosing #birthday-pictures button.family-hop > img:first-child {
+    animation: todayDance 750ms ease-in-out 4;
+    transform-origin: bottom center;
+  }
+  body.choosing #birthday-pictures button.hat-arrives > img:first-child, .today-hat-visitor.hat-arrives {
+    animation: todayNewHat 640ms ease-out both;
+    transform-origin: bottom center;
+  }
+}
+@keyframes todayDance {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(-3.5%) rotate(-3deg); }
+  58% { transform: translateY(-1%) rotate(3deg); }
+  78% { transform: translateY(-2%) rotate(1deg); }
+}
+@keyframes todayNewHat {
+  0% { transform: scale(.96,1.02); }
+  38% { transform: translateY(-7%) rotate(-3deg); }
+  68% { transform: translateY(-1%) rotate(2deg); }
+  100% { transform: none; }
+}
+
+body.choosing #picker-more {
+  overflow: hidden;
+  width: clamp(90px, 12vw, 146px);
+  height: clamp(64px, 11vh, 100px);
+  padding: 0 2% 5px 0;
+  gap: 0;
+  background: none;
+}
+#picker-more .today-peek {
+  position: relative;
+  width: 34%;
+  height: 80%;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 80%, transparent);
+}
+#picker-more .today-peek:nth-child(2) { height: 70%; }
+#picker-more .today-peek:nth-child(3) { height: 57%; }
+#picker-more .today-peek img {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  translate: -50% 0;
+  width: 140%;
+  height: auto;
+  max-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #picker-more .peek-wave img { animation: todayPeek 620ms ease-in-out; }
+}
+@keyframes todayPeek {
+  0%, 100% { transform: none; }
+  38% { transform: translateY(-6%) rotate(-7deg); }
+  72% { transform: rotate(3deg); }
+}
+
+/* A finger takes precedence even during a hat arrival or the family dance. */
+@media (prefers-reduced-motion: no-preference) {
+  body.choosing #birthday-pictures button.touch-hop > img:first-child {
+    animation: todayTouch 290ms ease-out both;
+  }
+}

@@ -1,0 +1,82 @@
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=bb9b349';
+import { sound } from './audio.mjs?v=bb9b349';
+
+let pendingSong;
+let previewTimers = [];
+function stopPreview() {
+  previewTimers.forEach(clearTimeout);
+  previewTimers = [];
+}
+function preview(id) {
+  stopPreview();
+  const song = SONGS[id];
+  let at = 0;
+  song.phrases[0].forEach((note, i) => {
+    if (i === 0) sound(note, false, true);
+    else previewTimers.push(setTimeout(() => sound(note, false, true), at));
+    at += song.beats[0][i] * (song.beatMs || 300);
+  });
+}
+function markSongChoice(id) {
+  document.body.dataset.shelfSong = id;
+  for (const b of document.querySelectorAll('#song-choices button'))
+    b.setAttribute('aria-pressed', String(b.dataset.song === id));
+}
+function chooseSong(id) {
+  useSong(id);
+  document.body.classList.toggle('twinkle', SONG_ID === 'twinkle');
+  pendingSong = SONG_ID;
+  markSongChoice(pendingSong);
+}
+let songWobbled = false;
+function wobbleSongChoice() {
+  if (songWobbled) return;
+  songWobbled = true;
+  setTimeout(() => {
+    const b = document.querySelector('#song-choices button[aria-pressed="false"]');
+    if (!b || !document.body.classList.contains('choosing')) return;
+    b.classList.add('wobble');
+    setTimeout(() => b.classList.remove('wobble'), 1200);
+  }, 1200);
+}
+function syncShelf() {
+  pendingSong = SONG_ID;
+  markSongChoice(pendingSong);
+}
+function confirmSong() {
+  stopPreview();
+  chooseSong(pendingSong ?? SONG_ID);
+}
+function initShelf() {
+  const row = document.querySelector('#song-choices');
+  const ids = ['birthday', 'twinkle', ...Object.keys(SONGS).filter(id => id !== 'birthday' && id !== 'twinkle')];
+  if (new Date().getMonth() === 11 && ids.includes('jingle')) {
+    ids.splice(ids.indexOf('jingle'), 1);
+    ids.unshift('jingle');
+  }
+  for (const id of ids) {
+    const song = SONGS[id];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.song = id;
+    button.setAttribute('aria-label', song.title);
+    const img = new Image();
+    img.src = song.picture;
+    img.alt = '';
+    button.append(img);
+    row.append(button);
+  }
+  syncShelf();
+  row.addEventListener('click', e => {
+    const b = e.target.closest('button[data-song]');
+    if (!b || !document.body.matches('.choosing:not(.selecting)')) return;
+    pendingSong = b.dataset.song;
+    markSongChoice(pendingSong);
+    preview(pendingSong);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
+  document.querySelector('#stages').addEventListener('pointerdown', stopPreview);
+}
+
+export { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice };
+

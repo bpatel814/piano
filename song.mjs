@@ -21,8 +21,70 @@ const CHORDS = Object.freeze({
   G7: Object.freeze([196, 246.94, 293.66, 349.23, 392]),
   D7: Object.freeze([146.83, 220, 261.63, 369.99])
 });
+function nurserySong(title, picture, beatMs, phrases, beats) {
+  return Object.freeze({
+    title, picture, beatMs, phrases: Object.freeze(phrases.map(line => Object.freeze(line.split(' ')))), beats,
+    chords: {G4: CHORDS.C, A4: CHORDS.F, B4: CHORDS.G, C5: CHORDS.C, D5: CHORDS.G, E5: CHORDS.C, F5: CHORDS.F, G5: CHORDS.C},
+    light: [1567.98, 2093, 2637], jarfull: [523.25, 659.25, 783.99, 1046.5],
+  });
+}
 export const SONGS = Object.freeze({
+  spider: nurserySong('Itsy Bitsy Spider', './art/valley/squishy_spider_idle.webp', 380, [
+    'G4 C5 C5 C5 D5 E5 E5',
+    'E5 D5 C5 D5 E5 C5',
+    'E5 E5 F5 G5',
+    'G5 F5 E5 F5 G5 E5',
+    'C5 C5 D5 E5',
+    'E5 D5 C5 D5 E5 C5',
+    'G4 G4 C5 C5 C5 D5 E5 E5',
+    'E5 D5 C5 D5 E5 C5',
+  ], [
+    [0.5, 1, 0.5, 1, 0.5, 1.5, 1],
+    [0.5, 1, 0.5, 1, 0.5, 2],
+    [1.5, 1, 0.5, 2.5],
+    [0.5, 1, 0.5, 1, 0.5, 2],
+    [1.5, 1, 0.5, 2.5],
+    [0.5, 1, 0.5, 1, 0.5, 2],
+    [0.5, 0.5, 1, 0.5, 1, 0.5, 1.5, 1],
+    [0.5, 1, 0.5, 1, 0.5, 3],
+  ]),
+  jingle: nurserySong('Jingle Bells', './art/songs/bell.webp', 330, [
+    'E5 E5 E5',
+    'E5 E5 E5',
+    'E5 G5 C5 D5 E5',
+    'F5 F5 F5 F5 F5 E5 E5 E5 E5',
+    'G5 G5 F5 D5 C5',
+  ], [
+    [1, 1, 2],
+    [1, 1, 2],
+    [1, 1, 1.5, 0.5, 4],
+    [1, 1, 1.5, 0.5, 1, 1, 1, 0.5, 0.5],
+    [1, 1, 1, 1, 4],
+  ]),
+  bus: nurserySong('Wheels on the Bus', './art/songs/bus.webp', 355, [
+    'G4 C5 C5 C5 C5 E5 G5 E5 C5',
+    'D5 B4 G4 G5 E5 C5',
+    'G4 C5 C5 C5 C5 E5 G5 E5 C5',
+    'D5 G4 G4 C5',
+  ], [
+    [0.5, 1, 0.5, 0.5, 1, 1, 1, 1, 2],
+    [1, 1, 2, 1, 1, 2],
+    [0.5, 1, 0.5, 0.5, 1, 1, 1, 1, 2],
+    [2, 1, 1, 4],
+  ]),
+  lamb: nurserySong('Mary Had a Little Lamb', './art/songs/lamb.webp', 365, [
+    'E5 D5 C5 D5 E5 E5 E5',
+    'D5 D5 D5 E5 G5 G5',
+    'E5 D5 C5 D5 E5 E5 E5 E5',
+    'D5 D5 E5 D5 C5',
+  ], [
+    [1, 1, 1, 1, 1, 1, 2],
+    [1, 1, 2, 1, 1, 2],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 4],
+  ]),
   birthday: Object.freeze({
+    title: 'Happy Birthday', picture: './art/valley/cake.webp',
     phrases: BIRTHDAY,
     beats: [[.75,.25,1,1,1,2],[.75,.25,1,1,1,2],[.75,.25,1,1,1,1,2],[.75,.25,1,1,1,3]],
     chords: Object.freeze({G4: CHORDS.C, A4: CHORDS.F, B4: CHORDS.G7, C5: CHORDS.C, D5: CHORDS.G7, E5: CHORDS.C, F5: CHORDS.F, G5: CHORDS.C}),
@@ -30,6 +92,7 @@ export const SONGS = Object.freeze({
     jarfull: Object.freeze([523.25, 659.25, 783.99, 1046.5])
   }),
   twinkle: Object.freeze({
+    title: 'Twinkle Twinkle Little Star', picture: './art/valley/star_hero.webp',
     phrases: TWINKLE,
     beats: TWINKLE.map(() => [1,1,1,1,1,1,2]),
     chords: Object.freeze({G4: CHORDS.G, A4: CHORDS.D7, B4: CHORDS.G, C5: CHORDS.C, D5: CHORDS.G, E5: CHORDS.C, F5: CHORDS.D7, G5: CHORDS.G}),
@@ -42,7 +105,7 @@ export const JAR_FULL = 25;
 // The song being played. PHRASES is a live binding: importers always see the current song's lines.
 export let SONG_ID = 'birthday';
 export let PHRASES = BIRTHDAY;
-export function useSong(id) { if (!SONGS[id]) id = 'birthday'; SONG_ID = id; PHRASES = SONGS[id].phrases; return id; }
+export function useSong(id) { if (!Object.hasOwn(SONGS,id)) id = 'birthday'; SONG_ID = id; PHRASES = SONGS[id].phrases; return id; }
 const phrasesOf = id => (SONGS[id] || SONGS.birthday).phrases;
 export const KEYS = Object.freeze(['G4','A4','B4','C5','D5','E5','F5','G5']);
 export function newSong(stage = 1) {
@@ -76,7 +139,7 @@ export function practicePress(state, key) {
 
 // Validate only the module's own progress. Unknown versions and malformed data are ignored.
 export function restoreProgress(value) {
-  if (value && value.song != null && !SONGS[value.song]) return null;
+  if (value && value.song != null && !Object.hasOwn(SONGS,value.song)) return null;
   const P = phrasesOf(value && value.song);
   if (!value || value.v !== 1 || !value.state || typeof value.state !== 'object') return null;
   const s=value.state;
@@ -115,7 +178,7 @@ export function compatibleSave(saved) {
   if(saved.away!=null&&!validAway(saved.away))return false;
   if(saved.copyAt!=null&&!validCopyAt(saved.copyAt))return false;
   if(saved.byHeart!=null&&!(typeof saved.byHeart==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(saved.byHeart)))return false;
-  if(saved.song!=null&&!SONGS[saved.song])return false;
+  if(saved.song!=null&&!Object.hasOwn(SONGS,saved.song))return false;
   if(saved.volume!=null&&!(typeof saved.volume==='number'&&saved.volume>=0.2&&saved.volume<=1))return false;
   if(saved.panelTheme!=null&&!['auto','light','dark'].includes(saved.panelTheme))return false;
   if(saved.playedToday!=null&&!validPlayedToday(saved.playedToday))return false;

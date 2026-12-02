@@ -1,10 +1,11 @@
-import { KEYS } from '../song.mjs?v=58e6662';
-import { sfx, sound } from './audio.mjs?v=58e6662';
-import { guestHop, singNote } from './family.mjs?v=58e6662';
-import { save } from './main.mjs?v=58e6662';
-import { hopKey, later, startParty } from './party.mjs?v=58e6662';
-import { choices, nextPerson } from './picker.mjs?v=58e6662';
-import { game, status } from './state.mjs?v=58e6662';
+import { emit } from './events.mjs?v=bb9b349';
+import { KEYS } from '../song.mjs?v=bb9b349';
+import { sfx, sound } from './audio.mjs?v=bb9b349';
+import { guestHop, singNote } from './family.mjs?v=bb9b349';
+import { save } from './main.mjs?v=bb9b349';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=bb9b349';
+import { choices, nextPerson } from './picker.mjs?v=bb9b349';
+import { game, status } from './state.mjs?v=bb9b349';
 
 let answerAt = 0;
 
@@ -13,7 +14,7 @@ function candleAnswer(i, order = i) {
     wait = Math.max(0, answerAt - now);
   answerAt = now + wait + 130;
   if (wait) {
-    later(() => candleAnswer2(i, order), wait);
+    laterCandleCue(() => candleAnswer2(i, order), wait);
     return;
   }
   candleAnswer2(i, order);
@@ -125,8 +126,16 @@ function nearestCandle(x, y, target) {
   const direct = lit.find(
     (c) => Math.abs(x - c.cx) <= (c.right - c.left) * 0.27 && y >= c.top - 10 && y <= c.bottom + 6,
   );
-  if (direct) return direct.i;
   const b = target?.closest?.('#candles button');
+  if (direct) {
+    // A wide button's center can sit beside a neighboring wick on short phones.
+    // Resolve this narrow overlap by the closer center, so both real targets work.
+    if (b && game.candles[Number(b.dataset.i)]) {
+      const box=b.getBoundingClientRect(), dx=Math.abs(x-box.left-box.width/2);
+      if (dx < Math.min(box.width*.12,Math.abs(x-direct.cx)) && Math.abs(y-box.top-box.height/2) < box.height*.22) return Number(b.dataset.i);
+    }
+    return direct.i;
+  }
   if (b && game.candles[Number(b.dataset.i)]) return Number(b.dataset.i);
   const gap = spans.length > 1 ? Math.abs(spans[1].cx - spans[0].cx) : 60,
     reach = Math.max(32, gap / 2 + 6);
@@ -152,7 +161,7 @@ function flyFlame(fromEl, i) {
   f.style.setProperty('--dy', `${to.top - y}px`);
   document.body.append(f);
   setTimeout(() => f.remove(), 700);
-  setTimeout(() => sfx('light'), 420);
+  laterCandleCue(() => sfx('light'), 420);
 }
 
 function blowCandle(i, lean) {
@@ -195,6 +204,7 @@ function blowCandle(i, lean) {
     navigator.vibrate?.(12);
   } catch {}
   game.candles[i] = false;
+  emit('candle', { index: i, left: game.candles.filter(Boolean).length });
   candleAnswer(i, game.candlesBlown++);
   if (game.candles.every((x) => !x)) {
     game.cakeReady = false;
@@ -275,9 +285,17 @@ function syncChildAgain() {
       const art = choices.find(([x]) => x === n)?.[1];
       if (art) pick.querySelector('img').src = `./art/valley/${art}.webp`;
       pick.dataset.who = n;
+      pick.setAttribute('aria-label', 'Choose '+n+' next');
     }
     pick.hidden = !n;
   }
+}
+
+function focusNextCandle(after = -1) {
+  const lit = [...document.querySelectorAll('#candles button:not(:disabled)')];
+  const target = lit.find((b) => Number(b.dataset.i) > after) || lit[0] ||
+    document.querySelector('#child-again:not([hidden])');
+  if (target?.getClientRects().length) target.focus({ preventScroll: true });
 }
 
 function renderCandles() {
@@ -299,7 +317,10 @@ function renderCandles() {
       lit ? (game.cakeReady ? 'Put out candle' : 'Lit candle, finish the song first') : 'Unlit candle',
     );
     b.onclick = (e) => {
-      if (e.detail === 0) blowCandle(i, 0);
+      if (e.detail !== 0) return;
+      const fromKeyboard = document.activeElement === b;
+      blowCandle(i, 0);
+      if (fromKeyboard) focusNextCandle(i);
     };
     if (i === game.justLit) {
       b.classList.add('just-lit');
@@ -313,7 +334,33 @@ function renderCandles() {
   layoutCandles();
 }
 
+// The Today picker handles 'next-person' itself. The foundation picker emits 'choose'
+// and opens the old host's page. Keep this branch independently playable as well.
+function initNextWave() {
+  const pick = document.querySelector('#child-pick');
+  let expected;
+  pick.addEventListener('click', () => { expected=pick.dataset.who; }, true);
+  document.addEventListener('piano:picker', ({detail}) => {
+    const name=expected;
+    expected=null;
+    if (!name || detail.reason!=='choose') return;
+    const cards=[...document.querySelectorAll('#birthday-pictures [data-who]')];
+    const card=cards.find(c=>c.dataset.who===name);
+    if (!card) return;
+    if (!card.getClientRects().length) {
+      const back=card.dataset.group==='2';
+      document.body.classList.toggle('picker-group-2',back);
+      const switcher=document.querySelector('#picker-more');
+      const others=cards.filter(c=>c.dataset.group===(back?'1':'2'));
+      switcher.setAttribute('aria-label','More family: '+others.map(c=>c.dataset.who).join(', '));
+      switcher.replaceChildren(...others.slice(0,2).map(c=>c.querySelector('img').cloneNode()));
+    }
+    card.focus({preventScroll:true});
+  });
+}
 function initCandles() {
+  initNextWave();
+  new ResizeObserver(layoutCandles).observe(document.querySelector('#cake'));
   addEventListener('resize', () => requestAnimationFrame(layoutCandles));
 
   document.addEventListener(
@@ -321,6 +368,7 @@ function initCandles() {
     (e) => {
       if (!game.cakeReady || !bandPoint(e)) return;
       swipe.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (e.target.closest?.('#birthday-guest,.fam,#child-again')) return;
       const hit = nearestCandle(e.clientX, e.clientY, e.target);
       if (hit >= 0) blowCandle(hit, 0);
       nearFlames(e.clientX);
@@ -365,4 +413,4 @@ function initCandles() {
   renderCandles();
 }
 
-export { answerAt, flyFlame, initCandles, inviteCandles, renderCandles, sparkBurst, syncChildAgain };
+export { answerAt, flyFlame, focusNextCandle, initCandles, inviteCandles, renderCandles, sparkBurst, syncChildAgain };

@@ -1,8 +1,8 @@
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=58e6662';
-import { sound } from './audio.mjs?v=58e6662';
-import { save } from './main.mjs?v=58e6662';
-import { friendSings } from './play.mjs?v=58e6662';
-import { box, game, helpLines, todayKey } from './state.mjs?v=58e6662';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=bb9b349';
+import { sound } from './audio.mjs?v=bb9b349';
+import { save } from './main.mjs?v=bb9b349';
+import { friendSings } from './play.mjs?v=bb9b349';
+import { box, game, helpLines, todayKey } from './state.mjs?v=bb9b349';
 
 let hintTimer;
 
@@ -13,6 +13,9 @@ let idleTimer;
 let lastVisualAt = -Infinity;
 let panelPaused = false;
 const panelOpen = () => !!document.querySelector('#settings')?.open;
+const phonePortrait = window.matchMedia('(orientation: portrait) and (max-width: 560px)');
+const byHeartCovered = () =>
+  game.state.stage === 4 && (document.hidden || phonePortrait.matches || document.body.classList.contains('choosing'));
 
 const handCue = document.querySelector('#hand-cue');
 
@@ -40,6 +43,7 @@ function showPaw() {
 function pawAllowed() {
   return (
     !document.hidden &&
+    !byHeartCovered() &&
     !panelOpen() &&
     !document.body.classList.contains('choosing') &&
     (game.free ||
@@ -128,7 +132,7 @@ function startPiece(delay = 450) {
   hints();
   const note = PHRASES[game.state.phrase][game.state.note];
   copyLater(() => {
-    if (copy.phase === 'call') callFriend(note);
+    if (copy.phase === 'call' && !copy.rescued) callFriend(note);
   }, delay);
   copyLater(rescue, delay + callWait);
 }
@@ -161,11 +165,15 @@ function copyAfterTap(prior, result) {
 function hints() {
   clearTimeout(hintTimer);
   clearTimeout(clearTimer);
+  if (byHeartCovered()) {
+    box.querySelectorAll('.key.call,.key.hint').forEach((key) => key.classList.remove('call', 'hint'));
+    return;
+  }
   if (panelOpen()) return;
   const now = performance.now();
   const wait = visualDelay(now, lastVisualAt);
   const render = (showHint) => {
-    if (panelOpen()) return;
+    if (panelOpen() || byHeartCovered()) return;
     lastVisualAt = performance.now();
     box
       .querySelectorAll('.key')
@@ -178,7 +186,7 @@ function hints() {
       callFriend(notes[game.state.note], true);
       helpLines.add(game.state.phrase);
       hintTimer = setTimeout(() => {
-        if (!panelOpen()) current.classList.add('hint');
+        if (!panelOpen() && !byHeartCovered()) current.classList.add('hint');
       }, 1500);
       return;
     }
@@ -316,6 +324,13 @@ function updateParentNote() {
 }
 
 function initIdle() {
+  phonePortrait.addEventListener('change', () => {
+    if (game.state.stage !== 4 || document.body.classList.contains('choosing')) return;
+    // While the turn prompt covers the keyboard, stop By Heart guidance.
+    // Returning to the keys starts the pause again on the same note.
+    activity();
+    hints();
+  });
   let pawFrame;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(pawFrame);

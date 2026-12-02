@@ -1,0 +1,146 @@
+import { sound } from './audio.mjs?v=bb9b349';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=bb9b349';
+import { stillMotion } from './party_dance.mjs?v=bb9b349';
+
+const sprite = name => './art/party/' + name + '.webp';
+const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
+const center = r => ({x:r.left+r.width/2,y:r.top+r.height/2});
+const pause = ms => new Promise(done=>setTimeout(done,ms));
+
+export function clearPlates() {
+  document.querySelector('#party-plates')?.remove();
+  document.querySelectorAll('.serving-float,.serving-heart').forEach(el=>el.remove());
+  delete document.querySelector('#birthday-guest').dataset.fed;
+  delete document.body.dataset.serving;
+}
+
+function recipient(point, drag) {
+  const options=actors().filter(el=>!el.dataset.fed).map(el=>{
+    const r=el.getBoundingClientRect(), c=center(r);
+    return {el,dist:Math.hypot(point.x-c.x,point.y-c.y),
+      inside:point.x>=r.left-3 && point.x<=r.right+3 && point.y>=r.top-3 && point.y<=r.bottom+3};
+  });
+  return options.filter(o=>!drag||o.inside).sort((a,b)=>a.dist-b.dist)[0]?.el;
+}
+
+function floating(src, r) {
+  const im=new Image();
+  im.src=src;
+  im.className='serving-float';
+  im.alt='';
+  im.style.width=r.width+'px';
+  im.style.height=r.height+'px';
+  move(im,center(r));
+  document.body.append(im);
+  return im;
+}
+function move(im,p) {
+  im.style.left=p.x+'px';
+  im.style.top=p.y+'px';
+}
+
+async function feed(table,button,im,person) {
+  // Reserve both immediately so two fingers can never feed the same guest.
+  person.dataset.fed='eating';
+  button.disabled=true;
+  button.dataset.served='true';
+  button.querySelector('img').src=sprite('crumbs');
+  const r=person.getBoundingClientRect();
+  const small=stillMotion();
+  im.style.transition=small?'none':'left 320ms ease-in-out, top 320ms ease-in-out';
+  move(im,{x:r.left+r.width*.52,y:r.top+r.height*.56});
+  await pause(small?60:330);
+  if (!table.isConnected) return;
+  for(const scale of [.74,.48,.22]) {
+    im.style.scale=String(scale);
+    im.style.transformOrigin='0 0';
+    im.dataset.bites=String(Number(im.dataset.bites||0)+1);
+    await pause(180);
+    if (!table.isConnected) return;
+  }
+  im.remove();
+  person.dataset.fed='yes';
+  const heart=new Image();
+  heart.src=sprite('heart');
+  heart.className='serving-heart';
+  heart.alt='';
+  move(heart,{x:r.left+r.width*.65,y:r.top+r.height*.2});
+  document.body.append(heart);
+  if (!small) person.animate([{transform:'none'},{transform:'rotate(-4deg) scale(1.04,.98)'},{transform:'rotate(4deg)'},{transform:'translateY(-8%)'},{transform:'none'}],{duration:720});
+  sound('E5',false,true);
+  setTimeout(()=>heart.remove(),1100);
+  if (actors().every(el=>el.dataset.fed==='yes') && !table.dataset.shared) {
+    table.dataset.shared='yes';
+    // The child may start a new party during the cheer. Clear only this table.
+    setTimeout(()=>table.remove(),2400);
+    await pause(680);
+    if (table.isConnected) { familyCheer();guestHop(true); }
+  }
+}
+
+function setPlace(table) {
+  const button=document.createElement('button');
+  button.type='button';
+  button.setAttribute('aria-label','Share a slice');
+  const art=new Image();
+  art.src=sprite('slice');
+  art.alt='';
+  art.draggable=false;
+  button.append(art);
+  table.append(button);
+  let hold=null;
+
+  button.onpointerdown=e=>{
+    if (button.disabled||hold) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    hold={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,im:floating(art.src,art.getBoundingClientRect())};
+    art.style.opacity='0';
+  };
+  button.onpointermove=e=>{
+    if (hold?.id!==e.pointerId) return;
+    const point={x:e.clientX,y:e.clientY};
+    if (Math.hypot(point.x-hold.x,point.y-hold.y)>9) hold.drag=true;
+    if (hold.drag) move(hold.im,point);
+  };
+  function release(e,cancel) {
+    if (hold?.id!==e.pointerId) return;
+    const {im,drag}=hold;
+    hold=null;
+    if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
+    const point={x:e.clientX,y:e.clientY};
+    const person=!cancel && recipient(point,drag);
+    if (person) {
+      art.style.opacity='';
+      void feed(table,button,im,person);
+    } else {
+      button.disabled=true;
+      im.style.transition=stillMotion()?'none':'left 250ms ease-out, top 250ms ease-out';
+      move(im,center(button.getBoundingClientRect()));
+      setTimeout(()=>{im.remove();art.style.opacity='';button.disabled=false;},260);
+    }
+  }
+  button.onpointerup=e=>release(e,false);
+  button.onpointercancel=button.onlostpointercapture=e=>release(e,true);
+  button.onclick=e=>{
+    if (e.detail!==0||button.disabled) return;
+    const person=recipient(center(button.getBoundingClientRect()),false);
+    if (person) void feed(table,button,floating(art.src,art.getBoundingClientRect()),person);
+  };
+}
+
+export function setTable() {
+  clearPlates();
+  const table=document.createElement('div');
+  table.id='party-plates';
+  table.dataset.partyObstacle='';
+  // Pointer handlers own serving. Keep the browser's native drag gesture from
+  // suppressing the child's next ordinary button tap when the slice is released.
+  table.addEventListener('touchstart', event => event.preventDefault(), {passive:false});
+  document.body.dataset.serving='cake';
+  document.body.append(table);
+  const guests=actors();
+  table.style.setProperty('--places',Math.min(4,guests.length));
+  guests.forEach(()=>setPlace(table));
+  layoutFamily();
+}

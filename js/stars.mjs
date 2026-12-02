@@ -1,7 +1,7 @@
-import { PHRASES } from '../song.mjs?v=58e6662';
-import { sfx, silencePiano, starChime } from './audio.mjs?v=58e6662';
-import { familyCheer } from './family.mjs?v=58e6662';
-import { game } from './state.mjs?v=58e6662';
+import { PHRASES, SONG_ID } from '../song.mjs?v=bb9b349';
+import { sfx, silencePiano, sound, starChime } from './audio.mjs?v=bb9b349';
+import { familyCheer } from './family.mjs?v=bb9b349';
+import { game } from './state.mjs?v=bb9b349';
 
 const STAR_ART = [
   'star1_sleepy',
@@ -19,14 +19,23 @@ const sky = document.querySelector('#star-row');
 const tapped = new Set();
 const swipes = new Map();
 const singTimers = new WeakMap();
+const pendingLights = new Map();
+let lullabyTimers = [];
 
 function finaleVisible() {
   return document.body.matches('.twinkle.night:not(.choosing, .free-play)');
 }
 
 function renderStars() {
+  lullabyTimers.forEach(clearTimeout);
+  lullabyTimers = [];
   tapped.clear();
   swipes.clear();
+  if (SONG_ID !== 'twinkle') {
+    sky.replaceChildren();
+    sky.setAttribute('aria-hidden', 'true');
+    return;
+  }
   const interactive = finaleVisible();
   sky.setAttribute('aria-hidden', String(!interactive));
   const lit = game.state.complete ? PHRASES.length : game.state.phrase;
@@ -62,7 +71,7 @@ function renderStars() {
 
 function starSing(i, ms = 420, reacting = false) {
   const star = sky.querySelectorAll('.song-star')[i];
-  if (!star) return;
+  if (!star || (!reacting && star.classList.contains('star-reacting'))) return;
   clearTimeout(singTimers.get(star));
   star.classList.remove('singing', 'star-reacting');
   void star.offsetWidth;
@@ -90,27 +99,66 @@ function lightStar(i, fromKey) {
     document.body.append(sparkle);
     setTimeout(() => sparkle.remove(), 700);
   }
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    pendingLights.delete(timer);
     if (!star.isConnected && !finaleVisible()) return;
     star.classList.add('lit', 'wake');
     const current = sky.querySelectorAll('.song-star')[i];
     if (!current?.classList.contains('star-reacting')) starSing(i, 700);
     sfx('light');
   }, 430);
+  pendingLights.set(timer, star);
 }
 
-function react(star) {
+function settleStarLights() {
+  for (const [timer, star] of pendingLights) {
+    clearTimeout(timer);
+    // The phrase was earned; keep its lit state without playing a delayed cue.
+    if (star.isConnected) star.classList.add('lit');
+  }
+  pendingLights.clear();
+}
+
+function clearStarSinging() {
+  for (const star of sky.querySelectorAll('.song-star.singing')) {
+    clearTimeout(singTimers.get(star));
+    singTimers.delete(star);
+    star.classList.remove('singing', 'star-reacting');
+  }
+}
+
+function react(star, keyboard = false) {
   if (!star || !finaleVisible() || document.querySelector('#settings').open) return;
-  if (game.playback.length) silencePiano();
+  if (game.songbookPlaying) silencePiano();
 
   const i = Number(star.dataset.index);
   starSing(i, 650, true);
   starChime(STAR_PITCHES[i]);
 
-  if (tapped.has(i)) return;
+  if (tapped.has(i)) {
+    tapped.delete(i);
+    star.classList.remove('asleep');
+    document.body.classList.remove('moon-asleep');
+    return;
+  }
   tapped.add(i);
+  star.classList.add('asleep');
   if (tapped.size !== STAR_ART.length) return;
+  const again = document.querySelector('#child-again');
+  if (keyboard && document.activeElement === star && again && !again.hidden)
+    again.focus({ preventScroll: true });
   familyCheer();
+  document.body.classList.add('moon-asleep');
+  lullabyTimers.forEach(clearTimeout);
+  lullabyTimers = PHRASES.at(-1).map((note, index) => setTimeout(() => {
+    if (finaleVisible() && !document.querySelector('#settings').open && !document.hidden) sound(note, false, true);
+  }, 280 + index * 340));
+  const trail = new Image();
+  trail.src = './art/valley/star_hero.webp';
+  trail.className = 'bedtime-shooting-star';
+  trail.alt = '';
+  sky.append(trail);
+  setTimeout(() => trail.remove(), 2300);
   const bonus = document.createElement('span');
   bonus.className = 'star-bonus';
   bonus.setAttribute('aria-hidden', 'true');
@@ -124,6 +172,12 @@ function visit(swipe, x, y) {
   swipe.visited.add(star);
   react(star);
 }
+
+// The stars play on pointer contact. Cancel Chrome's parallel native touch gesture
+// here so ending a fast star swipe cannot consume the next button's tap as a fling stop.
+sky.addEventListener('touchstart', e => {
+  if (finaleVisible() && !document.querySelector('#settings').open && e.cancelable) e.preventDefault();
+}, {passive: false});
 
 sky.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !finaleVisible() || document.querySelector('#settings').open) return;
@@ -148,7 +202,7 @@ sky.addEventListener('pointermove', e => {
 sky.addEventListener('lostpointercapture', e => swipes.delete(e.pointerId));
 sky.addEventListener('click', e => {
   // Pointer gestures play on contact. Keyboard and assistive clicks have no pointer click count.
-  if (e.detail === 0) react(e.target.closest('.song-star'));
+  if (e.detail === 0) react(e.target.closest('.song-star'), true);
 });
 
-export { lightStar, renderStars, starSing };
+export { clearStarSinging, lightStar, renderStars, settleStarLights, starSing };

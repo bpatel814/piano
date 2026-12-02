@@ -1,12 +1,21 @@
-import { applyVolume, selectTone, sound } from './audio.mjs?v=58e6662';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=58e6662';
-import { leaveOrPicker, reset, save } from './main.mjs?v=58e6662';
-import { openPicker } from './picker.mjs?v=58e6662';
-import { renderJar, showStickers } from './rewards.mjs?v=58e6662';
-import { game, todayKey } from './state.mjs?v=58e6662';
+import { emit } from './events.mjs?v=bb9b349';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=bb9b349';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=bb9b349';
+import { leaveOrPicker, reset, save } from './main.mjs?v=bb9b349';
+import { cancelCandleCues } from './party.mjs?v=bb9b349';
+import { openPicker } from './picker.mjs?v=bb9b349';
+import { renderJar, showStickers } from './rewards.mjs?v=bb9b349';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=bb9b349';
+import { game, todayKey } from './state.mjs?v=bb9b349';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
+let tonePreviewTimers = [];
+
+function cancelTonePreview() {
+  tonePreviewTimers.forEach(clearTimeout);
+  tonePreviewTimers = [];
+}
 
 function setBackgroundPaused(settings) {
   if (settings.open) {
@@ -22,10 +31,26 @@ function setBackgroundPaused(settings) {
   pausedControls.clear();
 }
 
+function canPreviewSound() {
+  const status = document.querySelector('#sound-preview-status');
+  const message = game.muted
+    ? 'Sound is muted. Close Grown-ups and tap Muted to turn sound on and hear previews.'
+    : '';
+  if (status.textContent !== message) status.textContent = message;
+  return !game.muted;
+}
+
 function openStageSettings() {
+  cancelCandleCues();
+  settleStarLights();
+  if (game.playback.length) {
+    silencePiano();
+    clearStarSinging();
+  }
   const settings = document.querySelector('#settings');
   lockPanel();
   newGate();
+  document.querySelector('#songbook-status').textContent = '';
   settings.open = true;
   syncChildCuesForPanel();
   document.querySelector('#gate-question').focus({ preventScroll: true });
@@ -40,6 +65,8 @@ function openStageSettings() {
 
 function closeStageSettings(restoreFocus = true) {
   const settings = document.querySelector('#settings');
+  cancelTonePreview();
+  if (game.songbookPlaying) silencePiano();
   settings.open = false;
   setBackgroundPaused(settings);
   syncChildCuesForPanel();
@@ -102,7 +129,7 @@ const home = document.querySelector('.topbar a');
 // Item 8: the grown-up panel. Hold the gear 1 s, answer a sum that changes every time on a number pad (no phone keyboard),
 // then one screen of settings. Closing it locks it again.
 const panelEls = () => [
-  document.querySelector('#stage'),
+  document.querySelector('#learning-stage'),
   document.querySelector('#sound'),
   document.querySelector('#choose-birthday'),
   document.querySelector('#auto-move'),
@@ -121,6 +148,8 @@ function newGate() {
 }
 
 function lockPanel() {
+  cancelTonePreview();
+  document.querySelector('#sound-preview-status').textContent = '';
   disarmReset();
   document.querySelector('#gate-view').hidden = false;
   document.querySelector('#settings-view').hidden = true;
@@ -143,10 +172,12 @@ function unlockPanel() {
 const RESET_CONFIRM_MS = 4000;
 let resetConfirmation = null;
 
-function disarmReset() {
+function disarmReset({ keepWarning = false } = {}) {
   resetConfirmation = null;
   const button = document.querySelector('#reset-progress');
   if (button) button.textContent = 'Reset progress';
+  const feedback = document.querySelector('#reset-status');
+  if (feedback && !keepWarning) feedback.textContent = '';
 }
 
 function syncPanel() {
@@ -176,7 +207,7 @@ function stagePictures() {
 
 function updateStagePictures() {
   Array.from(stagePictures().children).forEach((b) =>
-    b.setAttribute('aria-pressed', String(b.dataset.stage === document.querySelector('#stage').value)),
+    b.setAttribute('aria-pressed', String(b.dataset.stage === document.querySelector('#learning-stage').value)),
   );
 }
 
@@ -318,7 +349,10 @@ function initPanel() {
 
   document.querySelector('#settings').addEventListener('toggle', (e) => {
     document.querySelector('#stages').setAttribute('aria-expanded', String(e.currentTarget.open));
-    if (!e.currentTarget.open) lockPanel();
+    if (!e.currentTarget.open) {
+      if (game.songbookPlaying) silencePiano();
+      lockPanel();
+    }
     setBackgroundPaused(e.currentTarget);
     syncChildCuesForPanel();
   });
@@ -328,7 +362,18 @@ function initPanel() {
     if (!b) return;
     selectTone(b.dataset.tone);
     syncPanel();
-    ['G4', 'B4', 'D5'].forEach((n, k) => setTimeout(() => sound(n, k === 2), k * 180));
+    cancelTonePreview();
+    if (!canPreviewSound()) return;
+    const preview = (note, harmony = false) => {
+      if (document.querySelector('#settings').open && !document.querySelector('#settings-view').hidden) {
+        sound(note, harmony);
+      }
+    };
+    preview('G4');
+    tonePreviewTimers = [
+      setTimeout(() => preview('B4'), 180),
+      setTimeout(() => preview('D5', true), 360),
+    ];
   });
 
   document.querySelector('#volume').addEventListener('input', (e) => {
@@ -337,7 +382,9 @@ function initPanel() {
     save();
   });
 
-  document.querySelector('#volume').addEventListener('change', () => sound('C5'));
+  document.querySelector('#volume').addEventListener('change', () => {
+    if (canPreviewSound()) sound('C5');
+  });
 
   document.querySelector('#theme-row').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-theme-choice]');
@@ -354,8 +401,11 @@ function initPanel() {
       const attempt = { expiresAt: now + RESET_CONFIRM_MS };
       resetConfirmation = attempt;
       document.querySelector('#reset-progress').textContent = 'Tap again to reset';
+      document.querySelector('#reset-status').textContent =
+        'Starts the song over and clears fireflies, stickers, saved replays in the Songbook and today’s plays. Keeps your birthday choice, birthdays, sound and By Heart date.' +
+        (document.querySelector('.ks-book') ? ' Your kept concerts stay on the shelf.' : '');
       setTimeout(() => {
-        if (resetConfirmation === attempt) disarmReset();
+        if (resetConfirmation === attempt) disarmReset({ keepWarning: true });
       }, RESET_CONFIRM_MS);
       return;
     }
@@ -367,13 +417,15 @@ function initPanel() {
     game.nextStage = null;
     game.autoMove = true;
     game.playedToday = { date: todayKey(), who: [] };
-    document.querySelector('#stage').value = '1';
+    emit('reset');
+    document.querySelector('#learning-stage').value = '1';
     renderJar();
     reset();
     showStickers();
     syncPanel();
     updateParentNote();
     save();
+    document.querySelector('#reset-status').textContent = 'Back to Magic play.';
   };
 }
 
@@ -392,7 +444,7 @@ function initStages() {
     b.onclick = () => {
       if (b.disabled) return;
       pinStage();
-      document.querySelector('#stage').value = String(i + 1);
+      document.querySelector('#learning-stage').value = String(i + 1);
       reset();
       closeStageSettings();
     };

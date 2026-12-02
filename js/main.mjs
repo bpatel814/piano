@@ -1,3 +1,4 @@
+import { emit, songStart } from './events.mjs?v=bb9b349';
 import {
   FAMILY,
   JAR_FULL,
@@ -14,11 +15,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=58e6662';
-import { initMute, sfx } from './audio.mjs?v=58e6662';
-import { initCandles, renderCandles } from './candles.mjs?v=58e6662';
-import { initFamily } from './family.mjs?v=58e6662';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=58e6662';
+} from '../song.mjs?v=bb9b349';
+import { initMute, sfx } from './audio.mjs?v=bb9b349';
+import { initCandles, renderCandles } from './candles.mjs?v=bb9b349';
+import { initFamily } from './family.mjs?v=bb9b349';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=bb9b349';
 import {
   activity,
   handCue,
@@ -31,13 +32,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=58e6662';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=58e6662';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=58e6662';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=58e6662';
-import { renderJar, showStickers } from './rewards.mjs?v=58e6662';
-import { game, helpLines, status, todayKey } from './state.mjs?v=58e6662';
-import { mountSettings } from './settings-view.mjs?v=58e6662';
+} from './ladder.mjs?v=bb9b349';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=bb9b349';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=bb9b349';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=bb9b349';
+import { renderJar, showStickers } from './rewards.mjs?v=bb9b349';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=bb9b349';
+import { mountSettings } from './settings-view.mjs?v=bb9b349';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -71,15 +72,26 @@ function words(phrase, note) {
 // Give the standalone activity one history entry so device Back returns to Valley.
 // Stress report, Nov 16: a stray Back or a resting finger must never drop her out of the game mid-song.
 // Back (and holding Home) during the song or the ending goes to the picker; only from the picker does it leave.
-const VALLEY_URL = 'https://bpatel814.github.io/valley/';
+const homeDoor = document.querySelector('.topbar a');
+const valley = new URL(homeDoor.href);
+const world = new URLSearchParams(location.search).get('world');
+const validWorld = id => typeof id === 'string' && /^[a-z]{1,16}$/.test(id);
+let worldId = validWorld(world) ? world : null;
+try {
+  if (worldId) sessionStorage.setItem('piano-valley-world', worldId);
+  else if (world === null) worldId = sessionStorage.getItem('piano-valley-world');
+  else sessionStorage.removeItem('piano-valley-world');
+} catch {}
+if (validWorld(worldId)) valley.searchParams.set('world', worldId);
+homeDoor.href = valley.href;
 
 function leaveOrPicker() {
-  if (document.body.classList.contains('choosing')) {
+  if (document.body.matches('.choosing:not(.selecting)')) {
     interruptPiano();
-    window.location?.assign(VALLEY_URL);
+    window.location?.assign(homeDoor.href);
     return;
   }
-  openPicker();
+  openPicker('home');
 }
 
 function reset(persist = true) {
@@ -92,10 +104,11 @@ function reset(persist = true) {
     if (game.incentive.fireflies >= JAR_FULL) game.incentive = { ...game.incentive, fireflies: 0 };
   }
   if (game.nextStage && game.autoMove) {
-    document.querySelector('#stage').value = String(game.nextStage);
+    document.querySelector('#learning-stage').value = String(game.nextStage);
     updateStagePictures?.();
   }
   game.nextStage = null;
+  game.wholeSongEvidence = true;
   game.songTapCount = 0;
   game.songHitCount = 0;
   game.songWrong = 0;
@@ -108,11 +121,13 @@ function reset(persist = true) {
   game.pendingHintScroll = false;
   game.cueNote = null;
   document.querySelector('#key-cue').textContent = '';
+  const wasFree = game.free;
   game.free = false;
   document.body.classList.remove('free-play');
+  if (wasFree) emit('free', { on: false });
   document.querySelector('#free').innerHTML =
     '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><rect x="7" y="17" width="50" height="34" rx="7"/><path d="M20 18v32M32 18v32M44 18v32"/></svg><span>Free play</span>';
-  let stage = Number(document.querySelector('#stage').value);
+  let stage = Number(document.querySelector('#learning-stage').value);
   game.state = stage === 1 ? newSong(stage) : newPractice(stage);
   if (stage >= 4) handCue.hidden = true;
   updateStagePictures();
@@ -132,7 +147,10 @@ function reset(persist = true) {
   refreshNextCue();
   activity();
   showStickers();
-  if (persist) save();
+  if (persist) {
+    save();
+    songStart();
+  }
   if (game.state.stage === 3) startPiece(900);
 }
 
@@ -165,7 +183,7 @@ function save() {
       KEY,
       JSON.stringify({
         v: 1,
-        stage: Number(document.querySelector('#stage').value),
+        stage: Number(document.querySelector('#learning-stage').value),
         who: document.querySelector('#who').value,
         state: game.state,
         completedStages: game.completedStages,
@@ -214,25 +232,27 @@ function initHistory() {
 function initProgress() {
   document.querySelector('#next').onclick = () => {
     if (game.state.stage < 5 && game.completedStages.includes(game.state.stage)) {
-      if (document.querySelector('#stage').disabled) {
+      if (document.querySelector('#learning-stage').disabled) {
         openStageSettings();
         status.textContent = 'A grown-up can unlock the next stage.';
         return;
       }
       pinStage();
-      document.querySelector('#stage').value = String(game.state.stage + 1);
+      document.querySelector('#learning-stage').value = String(game.state.stage + 1);
       reset();
     }
   };
 
   document.querySelector('#again').onclick = reset;
 
-  document.querySelector('#child-again').onclick = () => {
+  document.querySelector('#child-again').onclick = (e) => {
+    const returnToKeys = e.detail === 0 && document.activeElement === e.currentTarget;
     sfx('again');
     reset();
+    if (returnToKeys) document.querySelector('#keys .key')?.focus();
   };
 
-  document.querySelector('#stage').onchange = () => {
+  document.querySelector('#learning-stage').onchange = () => {
     pinStage();
     reset();
   };
@@ -281,7 +301,7 @@ function restoreSession() {
       saved.stage >= 1 &&
       saved.stage <= 5
     ) {
-      document.querySelector('#stage').value = String(saved.stage);
+      document.querySelector('#learning-stage').value = String(saved.stage);
       game.completedStages = markStageCompleted(saved.completedStages, 0);
       if (
         Array.isArray(saved.candles) &&
@@ -305,8 +325,10 @@ function restoreSession() {
         game.state = restored;
         document.body?.classList.remove('choosing');
         status.textContent = game.state.complete
-          ? 'Happy birthday!'
+          ? songCompletionStatus()
           : ['', 'Magic play', 'Glow follow', 'Follow the friend', 'By heart', 'By heart'][game.state.stage];
+        // Saved progress restores the tune, not the difficulty or help history from before reload.
+        game.wholeSongEvidence = !restored.phrase && !restored.note && !restored.mistakes;
         game.captureEligible = game.state.phrase === 0 && game.state.note === 0;
         const restoredDraft = validFinalDraft(game.state, saved.finalDraft);
         if (restoredDraft) {
@@ -355,7 +377,7 @@ function restoreSession() {
   if (game.cakeReady || game.state.complete) handCue.hidden = true;
   else positionHandCue();
 
-  document.querySelector('#stage').addEventListener('change', save);
+  document.querySelector('#learning-stage').addEventListener('change', save);
 
   document.querySelector('#sound').addEventListener('change', save);
 }
@@ -381,7 +403,10 @@ function finishBoot() {
     }
   } catch {}
 
-  if (document.body.classList.contains('choosing')) wobbleSongChoice();
+  if (document.body.classList.contains('choosing')) {
+    emit('picker', { reason: 'open' });
+    wobbleSongChoice();
+  } else if (!game.state.complete && !game.state.phrase && !game.state.note) songStart();
 }
 
 export { leaveOrPicker, reset, save, words };

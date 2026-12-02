@@ -1121,12 +1121,13 @@ html.boot-failed main {
 }
 #stage-pictures {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 4px 0;
 }
 #stage-pictures button {
-  width: 56px;
-  height: 62px;
+  min-width: 56px;
+  min-height: 62px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1136,6 +1137,7 @@ html.boot-failed main {
 }
 #stage-pictures button img {
   width: 100%;
+  max-width: 46px;
   height: 40px;
   object-fit: contain;
 }
@@ -1193,8 +1195,8 @@ html.boot-failed main {
     font-size: 13px;
   }
   #stage-pictures button {
-    height: 50px;
-    width: 50px;
+    min-height: 50px;
+    min-width: 50px;
   }
   #stage-pictures button img {
     height: 32px;
@@ -1438,7 +1440,7 @@ body.choosing #child-pick {
     transform: translateY(0) scaleY(0.97);
   }
 }
-/* Item 10: Twinkle Twinkle. Stars instead of the cake; night falls at the end. */
+/* Item 10: Twinkle Twinkle. A night sky throughout, with the stars playable at the finale. */
 #star-row,
 #night-sky,
 #song-choices {
@@ -1563,7 +1565,7 @@ body.twinkle.night .song-star:nth-child(odd) {
     left: calc(50% + var(--cake-w) * 0.64 - 302px);
   }
   body.twinkle.night #birthday-guest {
-    left: calc(var(--edge) + var(--btn));
+    left: min(calc(var(--edge) + var(--btn)), calc(50% + var(--cake-w) * 0.64 - 376px));
     width: 66px;
   }
 }
@@ -1674,12 +1676,8 @@ body.twinkle #night-sky {
   top: 0;
   width: 100%;
   height: calc(var(--band) + 4vh);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.2s ease-in-out;
-}
-body.twinkle.night #night-sky {
   opacity: 0.9;
+  pointer-events: none;
 }
 body.choosing #song-choices {
   display: flex;
@@ -1713,13 +1711,13 @@ body.choosing #song-choices {
     transform: none;
   }
   20% {
-    transform: rotate(-12deg) scale(1.1);
+    transform: translateY(8px) rotate(-12deg) scale(1.1);
   }
   40% {
-    transform: rotate(10deg) scale(1.12);
+    transform: translateY(8px) rotate(10deg) scale(1.12);
   }
   60% {
-    transform: rotate(-6deg) scale(1.06);
+    transform: translateY(4px) rotate(-6deg) scale(1.06);
   }
   80% {
     transform: rotate(3deg);
@@ -2357,4 +2355,39 @@ body:has(#who option[value="Ishan"]:checked) #birthday-guest-art {
   .blow-spark {
     display: none;
   }
+}
+
+/* Keep the painted key friends at their original width and height. The extra room above
+   a tablet keyboard belongs to the guest and the cake from the very first note. */
+@media (orientation: landscape) and (min-height: 700px) {
+  body:not(.cake-stage) {
+    --band: 54vh;
+    --guest-h: calc(var(--band) - 18px);
+    --cake-h: calc(var(--band) - 32px);
+  }
+  body:not(.cake-stage) .key img {
+    height: calc((64vh - 1.4vh - 6px) * 0.54);
+  }
+  body:not(.cake-stage) .key[data-note="F5"] img {
+    height: calc((64vh - 1.4vh - 6px) * 0.52);
+  }
+}
+
+#stage { position: absolute; inset: 0 0 auto; height: var(--band); pointer-events: none; }
+#stage-person { position: absolute; inset: 0 auto 0 0; width: calc(var(--edge) + var(--btn) + 10px + var(--guest-h) * 0.8); }
+#stage-scene { position: absolute; inset: 0 0 0 calc(var(--edge) + var(--btn) + 10px + var(--guest-h) * 0.8); }
+body.choosing:not(.selecting) #stage { visibility: hidden; }
+
+/* Reserve space for the actual painted cake inside its transparent export margins. */
+@media (orientation: landscape) and (min-height: 700px) {
+  body:not(.cake-stage) #cake .cake-art { height: 90%; }
+  body:not(.cake-stage) #birthday-guest { left: max(var(--edge), 1.25vw); }
+  body:not(.cake-stage) #stage-person { width: calc(max(var(--edge), 1.25vw) + var(--guest-h) * 0.8); }
+  body:not(.cake-stage) #stage-scene { left: calc(max(var(--edge), 1.25vw) + var(--guest-h) * 0.8); }
+}
+
+/* Twinkle lays out its stars and its two return controls using the space beside the
+   cake in the original scene. A larger Birthday cake must not push them off screen. */
+@media (orientation: landscape) and (min-height: 700px) {
+  body.twinkle:not(.cake-stage) { --cake-w: calc(36vh * 0.78 * 1.5); }
 }

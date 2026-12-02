@@ -1,4 +1,4 @@
-import { newSong } from '../song.mjs?v=58e6662';
+import { SONG_ID, newSong } from '../song.mjs?v=bb9b349';
 
 // Item 6: who she has played for today, so the picker can show them in their party hat.
 const todayKey = () => {
@@ -21,6 +21,7 @@ const game = {
   autoMove: true,
   songHits: [],
   nextStage: null,
+  wholeSongEvidence: true,
   songTapCount: 0,
   songHitCount: 0,
   songWrong: 0,
@@ -35,6 +36,7 @@ const game = {
   muted: false,
   lastGlowAt: -Infinity,
   playback: [],
+  songbookPlaying: false,
   free: false,
   pendingHintScroll: false,
   cueNote: null,
@@ -65,4 +67,8 @@ const game = {
   fullscreenPreference: false,
 };
 
-export { box, game, helpLines, settingsPanel, status, todayKey };
+function songCompletionStatus() {
+  return SONG_ID === 'twinkle' ? 'Twinkle complete! Play the stars.' : 'Happy birthday!';
+}
+
+export { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey };

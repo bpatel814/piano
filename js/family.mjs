@@ -1,5 +1,8 @@
-import { FAMILY } from '../song.mjs?v=58e6662';
-import { game } from './state.mjs?v=58e6662';
+import { initPartyTouches } from './party_moves.mjs?v=bb9b349';
+import { initDance } from './party_dance.mjs?v=bb9b349';
+import { seatFamily } from './party_layout.mjs?v=bb9b349';
+import { FAMILY } from '../song.mjs?v=bb9b349';
+import { game } from './state.mjs?v=bb9b349';
 
 // The birthday person's cheering sprite (party hat drawn in) from the last note to Play Again; preloaded so the swap is instant.
 const CELEBRATE_ART = {
@@ -50,20 +53,23 @@ const FAMILY_ART = {
 
 function partyPeople() {
   const who = document.querySelector('#who').value;
-  return FAMILY.filter((n) => n !== who && !game.away.includes(n));
+  const seated = new Set(Array.from(document.querySelectorAll('.song-world [data-party-rider]:not([hidden])'),
+    seat => seat.dataset.partyRider));
+  return FAMILY.filter((n) => n !== who && !game.away.includes(n) && !seated.has(n));
 }
 
 function hideFamily() {
   document.querySelector('#family-scene')?.remove();
 }
 
-function showFamily() {
+function showFamily(restored = false) {
   hideFamily();
   if (game.free) return;
   const people = partyPeople();
   if (!people.length) return;
   const layer = document.createElement('div');
   layer.id = 'family-scene';
+  if (restored) layer.dataset.restored = '';
   layer.setAttribute('aria-hidden', 'true');
   people.forEach((n, i) => {
     const img = document.createElement('img');
@@ -71,16 +77,22 @@ function showFamily() {
     img.alt = '';
     img.className = 'fam';
     img.dataset.who = n;
-    img.style.setProperty('--d', `${(0.25 + i * 0.16).toFixed(2)}s`);
+    img.style.setProperty('--d', `${(0.10 + i * 0.12).toFixed(2)}s`);
     layer.append(img);
   });
-  document.body.append(layer);
+  document.querySelector('#stage').append(layer);
   layoutFamily();
   [120, 450, 1000].forEach((t) => setTimeout(layoutFamily, t));
 }
 
 // Pictures count only where they are drawn (object-fit: contain), so people can stand close beside the cake and the birthday person.
 function drawnRect(e) {
+  if (e.id === 'birthday-guest-art' && document.body.matches('.celebrating')) {
+    // A replay hop or a touch should never change the host's reserved seat.
+    const host = document.querySelector('#birthday-guest'), style = getComputedStyle(host);
+    const left = parseFloat(style.left), top = parseFloat(style.top), width = host.offsetWidth, height = host.offsetHeight;
+    return {left, top, width, height, right:left+width, bottom:top+height};
+  }
   const r = e.getBoundingClientRect();
   if (e.tagName !== 'IMG' || !e.naturalWidth) return r;
   const k = Math.min(r.width / e.naturalWidth, r.height / e.naturalHeight),
@@ -98,19 +110,16 @@ function familyObstacles(kbTop) {
   const out = [];
   document
     .querySelectorAll(
-      'button,.topbar a,#cake .cake-art,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
+      'button,[data-party-obstacle],.topbar a,#cake .cake-art,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
     )
     .forEach((e) => {
-      if (e.closest('#settings,.keyboard-window,#family-scene,#birthday-pictures,.panel-data')) return;
+      if (e.closest('#settings,.keyboard-window,#family-scene,#birthday-pictures,.panel-data,#party-plates button')) return;
       const r = drawnRect(e);
       if (!r.width || !r.height || r.top >= kbTop || r.width > innerWidth * 0.7) return;
       const cs = getComputedStyle(e);
       if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return;
-      // The family stands behind the birthday person and the cake (drawn on top of them), so only their middles are kept clear.
-      const keep = e.id === 'birthday-guest-art' ? 0.5 : e.classList.contains('cake-art') ? 0.8 : 1,
-        trim = (r.width * (1 - keep)) / 2,
-        pad = keep < 1 ? 0 : 6;
-      out.push({ l: r.left + trim - pad, r: r.right - trim + pad, t: r.top - 4, b: r.bottom + 4 });
+      const pad = e.matches('.song-star,[data-party-obstacle]') ? 12 : 6;
+      out.push({ l:r.left-pad, r:r.right+pad, t:r.top-pad, b:r.bottom+pad });
     });
   return out;
 }
@@ -123,6 +132,7 @@ function layoutFamily() {
   if (base < 60) return;
   const obstacles = familyObstacles(base + 2),
     gap = 5;
+  if (matchMedia('(orientation: landscape)').matches && seatFamily(layer, base, obstacles, FAMILY_ART)) return;
   const people = [...layer.children]
     .map((img) => {
       const [width, height] = FAMILY_ART[img.dataset.who];
@@ -219,6 +229,15 @@ function familyCheer() {
   });
 }
 
+let beatSide = 1;
+function familyBeat() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  beatSide *= -1;
+  document.querySelectorAll('#family-scene .fam').forEach(img => {
+    img.animate([{translate:'0 -2%'},{translate:'0 -6%',rotate:beatSide+'deg',offset:.42},{translate:'0 0'}],
+      {duration:240,easing:'ease-out'});
+  });
+}
 function guestHop(big = false) {
   const g = document.querySelector('#birthday-guest');
   if (!g) return;
@@ -242,11 +261,14 @@ function singNote() {
 }
 
 function initFamily() {
+  initDance(guestArt);
+  initPartyTouches(GUEST_ART);
   Object.values(CELEBRATE_ART).forEach((n) => {
     const i = new Image();
     i.src = `./art/valley/celebrate_${n}.webp`;
   });
 
+  new MutationObserver(() => requestAnimationFrame(layoutFamily)).observe(document.querySelector('#stage-scene'), { childList: true, subtree: true });
   window.addEventListener('resize', () => layoutFamily());
 
   if (typeof ResizeObserver !== 'undefined' && document.querySelector('.keyboard-window'))
@@ -258,6 +280,7 @@ function initFamily() {
 export {
   CELEBRATE_ART,
   familyCheer,
+  familyBeat,
   guestArt,
   guestHop,
   hideFamily,

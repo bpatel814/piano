@@ -21,7 +21,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta charset="utf-8" />
     <title>Birthday Piano</title>
-    <link rel="stylesheet" href="./piano.css?v=58e6662" />
+    <link rel="stylesheet" href="./piano.css?v=bb9b349" />
+    <link rel="stylesheet" href="./css/party.css?v=bb9b349" />
+    <link rel="stylesheet" href="./css/songs.css?v=bb9b349" />
+    <link rel="stylesheet" href="./css/today.css?v=bb9b349" />
+    <link rel="stylesheet" href="./css/keepsake.css?v=bb9b349" />
+    <link rel="stylesheet" href="./css/band.css?v=bb9b349" />
     <script>
       // Update-proofing: if the game module cannot load (for example a phone still holding an old cached song.mjs after an update),
       // hide the half-built page, show the butterfly, and reload once with a fresh URL. Never loops.
@@ -81,40 +86,34 @@
         <option value="Ishan">Ishan</option>
         <option value="Valley friend">★ Valley friend</option>
       </select>
-      <div id="song-choices" aria-label="Choose a song">
-        <button type="button" data-song="birthday" aria-label="Happy Birthday" aria-pressed="true">
-          <img src="./art/valley/cake.webp" alt="" />
-        </button>
-        <button
-          type="button"
-          data-song="twinkle"
-          aria-label="Twinkle Twinkle Little Star"
-          aria-pressed="false"
-        >
-          <img src="./art/valley/star_hero.webp" alt="" />
-        </button>
-      </div>
+      <div id="song-choices" aria-label="Choose a song"></div>
       <div id="birthday-pictures" aria-label="Choose whose birthday"></div>
       <button id="picker-more" type="button" aria-label="More family: Veer, Ishan and Pip">
         <img src="./art/valley/family_child2_idle.webp" alt="" />
         <img src="./art/valley/family_ishan_idle.webp" alt="" />
       </button>
-      <div id="star-row" aria-hidden="true"></div>
-      <img id="night-sky" src="./art/valley/night-sky.webp" alt="" aria-hidden="true" />
-      <div id="birthday-guest" aria-label="Birthday person">
-        <img id="birthday-guest-art" alt="" />
-        <img class="guest-cake" src="./art/valley/cake.webp" alt="" />
-      </div>
-      <div id="firefly-jar" class="firefly-jar" aria-hidden="true">
-        <img src="./art/valley/firefly-jar-face.webp" alt="" />
-        <div id="jar-lights"></div>
+      <div id="stage">
+        <div id="stage-person">
+          <div id="birthday-guest" aria-label="Birthday person">
+            <img id="birthday-guest-art" alt="" />
+            <img class="guest-cake" src="./art/valley/cake.webp" alt="" />
+          </div>
+        </div>
+        <div id="stage-scene">
+          <div id="star-row" aria-hidden="true"></div>
+          <img id="night-sky" src="./art/valley/night-sky.webp" alt="" aria-hidden="true" />
+          <div id="firefly-jar" class="firefly-jar" aria-hidden="true">
+            <img src="./art/valley/firefly-jar-face.webp" alt="" />
+            <div id="jar-lights"></div>
+          </div>
+          <div id="cake" aria-label="Birthday cake">
+            <div id="candles" aria-label="Birthday candles"></div>
+            <img id="candle-paw" src="./art/valley/ui_hand.webp" alt="" aria-hidden="true" hidden />
+            <img class="cake-art" src="./art/valley/cake.webp" alt="" />
+          </div>
+        </div>
       </div>
       <section class="play-area" aria-label="Piano and birthday cake">
-        <div id="cake" aria-label="Birthday cake">
-          <div id="candles" aria-label="Birthday candles"></div>
-          <img id="candle-paw" src="./art/valley/ui_hand.webp" alt="" aria-hidden="true" hidden />
-          <img class="cake-art" src="./art/valley/cake.webp" alt="" />
-        </div>
         <div class="keyboard-window" id="keyboard-window">
           <div class="piano" id="keys" aria-label="Piano keys"></div>
           <div class="hand-cue demonstrate" id="hand-cue" aria-hidden="true">
@@ -139,6 +138,6 @@
       <p id="lyrics" aria-label="Song words"></p>
       <div class="controls"></div>
     </main>
-    <script type="module" src="./js/main.mjs?v=58e6662"></script>
+    <script type="module" src="./js/main.mjs?v=bb9b349"></script>
   </body>
 </html>

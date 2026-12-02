@@ -1,24 +1,40 @@
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=58e6662';
-import { sfx, sound } from './audio.mjs?v=58e6662';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=58e6662';
+import { clearPlates, setTable } from './party_serving.mjs?v=bb9b349';
+import { emit, songDetail, tuneBack } from './events.mjs?v=bb9b349';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=bb9b349';
+import { sfx, sound } from './audio.mjs?v=bb9b349';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=bb9b349';
 import {
   familyCheer,
+  familyBeat,
   guestArt,
   guestHop,
   hideFamily,
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=58e6662';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=58e6662';
-import { box, game } from './state.mjs?v=58e6662';
+} from './family.mjs?v=bb9b349';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=bb9b349';
+import { box, game } from './state.mjs?v=bb9b349';
 
 const partyTimers = [];
+const candleCueTimers = new Set();
 
-const BEAT_MS = 300;
 
 function later(fn, ms) {
   partyTimers.push(setTimeout(fn, ms));
+}
+
+function laterCandleCue(fn, ms) {
+  const timer = setTimeout(() => {
+    candleCueTimers.delete(timer);
+    if (!document.querySelector('#settings').open) fn();
+  }, ms);
+  candleCueTimers.add(timer);
+}
+
+function cancelCandleCues() {
+  candleCueTimers.forEach(clearTimeout);
+  candleCueTimers.clear();
 }
 
 function hopKey(note, delay = 0) {
@@ -60,6 +76,8 @@ function partySky(count) {
 
 // Full-song playback at the end of the song (post-line Step-1 echo removed so phrases never chatter over her).
 function playTuneBack() {
+  const beatMs = SONGS[SONG_ID].beatMs ?? 300;
+  tuneBack(true);
   let at = 450;
   PHRASES.forEach((line, p) =>
     line.forEach((note, n) => {
@@ -78,34 +96,46 @@ function playTuneBack() {
                   key.classList.remove('replay-note');
                   game.lightTimers.delete(key);
                 },
-                Math.min(520, beat * BEAT_MS),
+                Math.min(520, beat * beatMs),
               ),
             );
           }
           hopKey(note);
           guestHop();
+          familyBeat();
           if (n % 2 === 0) singNote();
-          if (SONG_ID === 'twinkle') starSing(p, Math.min(420, beat * BEAT_MS));
+          if (SONG_ID === 'twinkle') starSing(p, Math.min(420, beat * beatMs));
         }, at),
       );
-      at += beat * BEAT_MS;
+      at += beat * beatMs;
     }),
   );
   game.playback.push(
     setTimeout(() => {
       game.playback = [];
+      tuneBack(false);
     }, at),
   );
 }
 
-function starryFinale() {
+function startSongParty() {
   startCelebration();
-  document.body.classList.add('night');
   game.partyTime = true;
   document.body.classList.add('party');
-  renderStars();
   syncChildAgain();
   layoutFamily();
+  emit('party', songDetail());
+}
+
+function starryFinale(keyboardOrigin = null) {
+  startSongParty();
+  document.body.classList.add('night');
+  renderStars();
+  layoutFamily();
+  if (keyboardOrigin && document.activeElement === keyboardOrigin) {
+    const firstStar = document.querySelector('#star-row .song-star:not(:disabled)');
+    if (firstStar?.getClientRects().length) firstStar.focus({ preventScroll: true });
+  }
 }
 
 // Top of the ladder: a whole song with no help at all. Two slow shooting stars cross the party band (calm, once).
@@ -125,9 +155,9 @@ function shootingStars() {
 }
 
 function startCelebration() {
-  endCelebration();
+  endCelebration({ keepCandleCues: true });
   game.candlesBlown = 0;
-  later(inviteCandles, 6000);
+  if (SONG_ID === 'birthday') later(inviteCandles, 6000);
   document.body.classList.add('celebrating');
   guestArt(true);
   guestHop(true);
@@ -163,20 +193,23 @@ function startParty() {
   game.partyTime = true;
   document.body.classList.add('party');
   syncChildAgain();
+  emit('party', songDetail());
+  setTable();
+  familyCheer();
   orbitFireflies();
   layoutFamily();
   sparkBurst();
-  later(() => sfx('tada'), Math.max(0, answerAt - performance.now()));
+  const cheerDelay = Math.max(250, answerAt - performance.now() + 150);
+  laterCandleCue(() => sfx('tada'), Math.max(0, answerAt - performance.now()));
+  laterCandleCue(() => sound('C5', true), cheerDelay);
   later(
     () => {
       hopWave();
       guestHop(true);
-      familyCheer();
       singNote();
       later(singNote, 300);
-      sound('C5', true);
     },
-    Math.max(250, answerAt - performance.now() + 150),
+    cheerDelay,
   );
   partySky(5);
   later(() => {
@@ -186,15 +219,17 @@ function startParty() {
   }, 1300);
 }
 
-function endCelebration() {
+function endCelebration({ keepCandleCues = false } = {}) {
+  if (!keepCandleCues) cancelCandleCues();
   partyTimers.splice(0).forEach(clearTimeout);
+  clearPlates();
   hideFamily();
   const pk = document.querySelector('#child-pick');
   if (pk) pk.hidden = true;
   game.partyTime = false;
   document.querySelector('#birthday-guest')?.classList.remove('guest-dear');
   guestArt(false);
-  document.querySelectorAll('.sung-note').forEach((n) => n.remove());
+  document.querySelectorAll('.sung-note, .shooting-star').forEach((n) => n.remove());
   document.body?.classList.remove('celebrating', 'party', 'party-again', 'night');
   document.querySelector('#party-sky')?.remove();
   box?.querySelectorAll?.('.key.hop').forEach((k) => k.classList.remove('hop'));
@@ -206,7 +241,7 @@ function restoreFinale() {
   guestArt(true);
   if (SONG_ID === 'birthday' && game.cakeReady && game.candles.some(Boolean)) {
     game.candlesBlown = game.candles.filter((lit) => !lit).length;
-    showFamily();
+    showFamily(true);
     partySky(14);
     later(inviteCandles, 3000);
   } else if (SONG_ID === 'twinkle' || !game.cakeReady) {
@@ -215,13 +250,16 @@ function restoreFinale() {
     if (SONG_ID === 'twinkle') document.body.classList.add('night');
     renderCandles();
     renderStars();
-    showFamily();
+    showFamily(true);
+    if (SONG_ID === 'birthday') setTable();
     syncChildAgain();
     layoutFamily();
   }
 }
 
 export {
+  cancelCandleCues,
+  laterCandleCue,
   endCelebration,
   hopKey,
   later,
@@ -232,4 +270,5 @@ export {
   starryFinale,
   startCelebration,
   startParty,
+  startSongParty,
 };

@@ -1,0 +1,62 @@
+import { FAMILY, SONGS, KEYS } from '../song.mjs?v=bb9b349';
+
+
+export function image(src, className = '') {
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.className = className;
+  img.draggable = false;
+  return img;
+}
+
+export function picturePerson(who) {
+  const el = document.createElement('span');
+  const index = FAMILY.indexOf(who);
+  el.className = 'ks-person';
+  el.style.backgroundPosition = (index % 4 * 100 / 3) + '% ' + (Math.floor(index / 4) * 100) + '%';
+  return el;
+}
+
+export function pictureSong(song) {
+  return image(SONGS[song]?.picture || SONGS.birthday.picture, 'ks-song');
+}
+
+export function pictureButton(label, src, cls) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = cls;
+  button.setAttribute('aria-label', label);
+  button.append(image(src));
+  return button;
+}
+
+
+export function friendTile(i) {
+  const el = document.createElement('span');
+  el.className = 'ks-friend';
+  el.dataset.note = KEYS[i];
+  el.style.backgroundPosition = (i % 4 * 100 / 3) + '% ' + (Math.floor(i / 4) * 100) + '%';
+  return el;
+}
+
+export function concertScene(item) {
+  const stage = document.createElement('div');
+  stage.className = 'ks-stage';
+  const people = document.createElement('div');
+  people.className = 'ks-duet';
+  people.append(picturePerson(item.who), pictureSong(item.song));
+  const band = document.createElement('div');
+  band.className = 'ks-band';
+  band.append(...KEYS.map((_, i) => friendTile(i)));
+  stage.append(people, band);
+  let timer;
+  function sing(key) {
+    clearTimeout(timer);
+    const el = band.querySelector('[data-note="' + key + '"]');
+    band.querySelector('.singing')?.classList.remove('singing');
+    el.classList.add('singing');
+    timer = setTimeout(() => el.classList.remove('singing'), 250);
+  }
+  return { stage, sing };
+}

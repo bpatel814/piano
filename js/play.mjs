@@ -1,23 +1,24 @@
+import { emit, songDetail } from './events.mjs?v=bb9b349';
 import {
   JAR_FULL,
   PHRASES,
-  SONG_ID,
+
   autoStageAfterSong,
   magicIncentive,
   markStageCompleted,
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=58e6662';
-import { silencePiano, sound } from './audio.mjs?v=58e6662';
-import { flyFlame, renderCandles } from './candles.mjs?v=58e6662';
-import { guestHop, singNote } from './family.mjs?v=58e6662';
-import { showCue } from './keyboard.mjs?v=58e6662';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=58e6662';
-import { save, words } from './main.mjs?v=58e6662';
-import { lightStar, shootingStars, starryFinale, startCelebration } from './party.mjs?v=58e6662';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=58e6662';
-import { box, game, helpLines, settingsPanel, status, todayKey } from './state.mjs?v=58e6662';
+} from '../song.mjs?v=bb9b349';
+import { silencePiano, sound } from './audio.mjs?v=bb9b349';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=bb9b349';
+import { guestHop, singNote } from './family.mjs?v=bb9b349';
+import { showCue } from './keyboard.mjs?v=bb9b349';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=bb9b349';
+import { save, words } from './main.mjs?v=bb9b349';
+import { shootingStars } from './party.mjs?v=bb9b349';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=bb9b349';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=bb9b349';
 
 let wrongStreak = 0;
 
@@ -27,10 +28,10 @@ let inviteTimer;
 
 const tapQueue = [];
 
-function acceptTap(key) {
+function acceptTap(key, keyboardOrigin = null) {
   if (settingsPanel()?.open) return;
-  tapQueue.push(key);
-  while (tapQueue.length) hit(tapQueue.shift());
+  tapQueue.push([key, keyboardOrigin]);
+  while (tapQueue.length) hit(...tapQueue.shift());
 }
 
 const pressTimers = new Map();
@@ -54,8 +55,8 @@ function friendSings(el) {
   setTimeout(() => n.remove(), 1100);
 }
 
-function hit(key) {
-  if (game.playback.length) silencePiano();
+function hit(key, keyboardOrigin) {
+  if (game.songbookPlaying) silencePiano();
   activity();
   const pressed = box.querySelector(`[data-note="${key}"]`);
   if (pressed) {
@@ -103,6 +104,10 @@ function hit(key) {
   }
   let result = game.state.stage === 1 ? press(game.state, key) : practicePress(game.state, key);
   game.state = result.state;
+  const lineEnd = !!result.advanced && phraseEnd;
+  emit('note', { key, correct: key === wanted, advanced: !!result.advanced, phrase: prior.phrase,
+    note: prior.note, lineEnd, ...songDetail(), stage: prior.stage });
+  if (lineEnd) emit('lineend', { phrase: prior.phrase, lines: PHRASES.length, ...songDetail() });
   copyAfterTap(prior, result);
   if (prior.stage > 1) {
     const tnow = performance.now();
@@ -134,19 +139,11 @@ function hit(key) {
   }
   if (result.advanced) {
     words(prior.phrase, prior.note);
-    if (prior.phrase === 2 && prior.note === 5) guestHop(true);
-    if (prior.note === PHRASES[prior.phrase].length - 1 && SONG_ID === 'twinkle') {
-      lightStar(prior.phrase, pressed);
+    scene().note?.(prior);
+    if (lineEnd) {
+      scene().line(prior.phrase, pressed);
       guestHop(true);
       singNote();
-    } else if (prior.note === PHRASES[prior.phrase].length - 1) {
-      game.candles[prior.phrase] = true;
-      game.justLit = prior.phrase;
-      guestHop(true);
-      singNote();
-      if (game.candles.every(Boolean)) game.cakeReady = game.state.stage === 1 || game.state.complete;
-      renderCandles();
-      flyFlame(pressed, prior.phrase);
     }
   }
   if (result.sound)
@@ -185,9 +182,9 @@ function hit(key) {
       if (game.playedToday.date !== todayKey()) game.playedToday = { date: todayKey(), who: [] };
       if (!game.playedToday.who.includes(who)) game.playedToday.who.push(who);
     }
-    const playedByHeart = game.state.stage === 4 && helpLines.size === 0;
+    const playedByHeart = game.wholeSongEvidence && game.state.stage === 4 && helpLines.size === 0;
     if (playedByHeart) game.byHeart = todayKey();
-    if (game.autoMove && game.state.stage >= 1 && game.state.stage <= 4) {
+    if (game.wholeSongEvidence && game.autoMove && game.state.stage >= 1 && game.state.stage <= 4) {
       const song =
         game.state.stage === 1
           ? game.songTapCount >= PHRASES.flat().length
@@ -205,16 +202,6 @@ function hit(key) {
         game.nextStage = moved.stage !== game.state.stage ? moved.stage : null;
       }
     }
-    if (SONG_ID === 'twinkle') starryFinale();
-    else {
-      if (game.candles.every(Boolean)) {
-        game.cakeReady = true;
-        renderCandles();
-      }
-      if (game.cakeReady) startCelebration();
-    }
-    if (playedByHeart) shootingStars();
-    game.completedStages = markStageCompleted(game.completedStages, game.state.stage);
     let recorded;
     if (
       game.captureEligible &&
@@ -223,19 +210,21 @@ function hit(key) {
     )
       recorded = validPerformance(game.sessionNotes);
     if (recorded && !game.tooLong && game.captureEligible) game.performances[game.state.stage] = recorded;
+    emit('songend', { ...songDetail(), stage: prior.stage, byHeart: playedByHeart,
+      notes: recorded && !game.tooLong ? recorded : null });
+    scene().end(keyboardOrigin);
+    if (playedByHeart) shootingStars();
+    game.completedStages = markStageCompleted(game.completedStages, game.state.stage);
     game.sessionNotes = [];
     game.tooLong = false;
     game.captureEligible = true;
     showStickers();
   }
-  if (game.state.complete || completedNow) status.textContent = 'Happy birthday!';
+  if (game.state.complete || completedNow) status.textContent = songCompletionStatus();
   else
     status.textContent = ['', 'Magic play', 'Glow follow', 'Follow the friend', 'By heart', 'By heart'][
       game.state.stage
     ];
-  document
-    .querySelector('#birthday-guest')
-    ?.classList.toggle('guest-dear', !game.state.complete && game.state.phrase === 2 && game.state.note >= 4);
   // Wrong notes do not restart the By Heart pause or interrupt a friend already calling.
   const needsByHeartHelp =
     game.state.extraHelp && !prior.extraHelp && !box.querySelector('.key.call');
@@ -254,3 +243,10 @@ function hit(key) {
 }
 
 export { acceptTap, friendSings };
+
+document.addEventListener('piano:songstart', () => startScene(false));
+document.addEventListener('piano:reset', resetScene);
+document.addEventListener('piano:picker', resetScene);
+queueMicrotask(() => {
+  if (!document.body.classList.contains('choosing')) startScene(true);
+});

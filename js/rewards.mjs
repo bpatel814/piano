@@ -1,7 +1,11 @@
-import { JAR_FULL, validPerformance } from '../song.mjs?v=58e6662';
-import { sfx, silencePiano, sound } from './audio.mjs?v=58e6662';
-import { save } from './main.mjs?v=58e6662';
-import { box, game, status } from './state.mjs?v=58e6662';
+import './keepsake_sticker.mjs?v=bb9b349';
+import { initWall } from './keepsake_wall.mjs?v=bb9b349';
+import { renderConcertBook } from './keepsake_book.mjs?v=bb9b349';
+import { keepConcert } from './keepsake_store.mjs?v=bb9b349';
+import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=bb9b349';
+import { sfx, silencePiano, sound } from './audio.mjs?v=bb9b349';
+import { save } from './main.mjs?v=bb9b349';
+import { box, game, status } from './state.mjs?v=bb9b349';
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');
@@ -61,12 +65,20 @@ function flyToJar(key) {
 }
 
 function playSongbook(stage) {
+  const feedback = document.querySelector('#songbook-status');
+  if (game.muted) {
+    feedback.textContent = 'Sound is muted. Close settings and tap the speaker button to turn it back on.';
+    return;
+  }
+  feedback.textContent = '';
   silencePiano();
   const notes = validPerformance(game.performances[stage]);
   if (!notes) {
     status.textContent = 'No performance saved for this stage yet.';
     return;
   }
+  game.songbookPlaying = true;
+  feedback.textContent = "Playing " + replayTitle(notes) + "...";
   let lastReplayGlowAt = -Infinity;
   notes.forEach((n) =>
     game.playback.push(
@@ -89,12 +101,32 @@ function playSongbook(stage) {
       }, n.ms),
     ),
   );
+  game.playback.push(
+    setTimeout(() => {
+      game.playback = [];
+      feedback.textContent = 'Replay finished.';
+    }, notes.at(-1).ms + 650),
+  );
 }
 
 const stageLabels = ['', 'Magic', 'Follow', 'Friend', 'By heart', 'Together'];
 
+const replayTunes = [
+  ['Happy Birthday', SONGS.birthday.phrases.flat()],
+  ['Twinkle', SONGS.twinkle.phrases.flat()],
+];
+
+function replayTitle(notes) {
+  // Old saves store pitches and timing but not the song ID. Never guess from the current picker.
+  const matches = replayTunes.filter(([, keys]) =>
+    keys.length === notes.length && keys.every((key, i) => key === notes[i].key),
+  );
+  return matches.length === 1 ? matches[0][0] : 'saved notes';
+}
+
 // Display existing earned stages and replay only the note data already saved on this device.
 function showStickers() {
+  renderConcertBook();
   const again = document.querySelector('#child-again');
   const childSticker = document.querySelector('#child-earned-sticker');
   if (again && childSticker) {
@@ -118,11 +150,11 @@ function showStickers() {
   game.completedStages.forEach((stage) => {
     const label = stageLabels[stage];
     if (!label) return;
-    const playable = Boolean(validPerformance(game.performances[stage]));
-    const badge = document.createElement(playable ? 'button' : 'span');
-    if (playable) {
+    const notes = validPerformance(game.performances[stage]);
+    const badge = document.createElement(notes ? 'button' : 'span');
+    if (notes) {
       badge.type = 'button';
-      badge.textContent = `Replay ${label}`;
+      badge.textContent = `Replay ${replayTitle(notes)} (${label})`;
       badge.onclick = () => playSongbook(stage);
     } else {
       badge.textContent = `${label} sticker`;
@@ -132,3 +164,8 @@ function showStickers() {
 }
 
 export { burstJar, flyToJar, renderJar, showStickers };
+
+document.addEventListener('piano:songend', keepConcert);
+
+initWall(() => ({ muted: game.muted, volume: game.volume }));
+document.addEventListener('piano:picker', renderConcertBook);

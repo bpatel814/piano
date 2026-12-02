@@ -1,0 +1,89 @@
+.ks-open, .ks-back, .ks-frame, .ks-play {
+  padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation;
+}
+.ks-open {display: none;}
+body.choosing {
+  --ks-frame-left: max(5px, env(safe-area-inset-left));
+  --ks-frame-size: 64px;
+}
+@media (orientation: landscape) {
+  body.choosing:not(.picker-group-2) #birthday-pictures {
+    padding-left: max(4vw, calc(var(--ks-frame-left) + var(--ks-frame-size) + 5px));
+  }
+}
+body.choosing:not(.selecting) .ks-open {
+  display: block; position: fixed; z-index: 53;
+  left: var(--ks-frame-left); bottom: max(3px, env(safe-area-inset-bottom));
+  width: var(--ks-frame-size); height: var(--ks-frame-size);
+}
+body:has(#settings[open]) .ks-open {display:none;}
+.ks-open img, .ks-back img, .ks-play img {width:100%;height:100%;object-fit:contain;}
+.ks-wall, .ks-card {
+  background: #f6deb7 url('../art/keepsake/wall.webp') center / cover no-repeat;
+  color-scheme: light; color:#583918; box-sizing:border-box;
+}
+dialog.ks-wall {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100%; height:100%; max-width:none; max-height:none; overflow:hidden;
+}
+.ks-back {
+  position:absolute; z-index:2; left:max(12px, env(safe-area-inset-left)); top:max(8px, env(safe-area-inset-top));
+  width:clamp(48px,8.8vmin,72px); height:clamp(48px,8.8vmin,72px);
+}
+.ks-frames {
+  position:absolute; left:4%; right:4%; top:19%; bottom:10%; display:flex;
+  align-items:center; gap:3vw; overflow-x:auto; overflow-y:hidden; padding:0 1%;
+  scroll-snap-type:x mandatory; overscroll-behavior-x:contain; touch-action:pan-x;
+}
+.ks-frame {
+  position:relative; flex:0 0 min(27vw,57vh); aspect-ratio:1; scroll-snap-align:center;
+  background: url('../art/keepsake/wall.webp') center / 220% 200% no-repeat;
+  filter:drop-shadow(0 5px 4px #55371f50);
+}
+.ks-frame::after {content:'';position:absolute;inset:-1%;background:url('../art/keepsake/frame.webp') center / 100% 100%;pointer-events:none;}
+.ks-person {display:block; aspect-ratio:1; background-image:url('../art/keepsake/portraits.webp');background-size:400% 200%; background-repeat:no-repeat;}
+.ks-frame .ks-person {position:absolute;inset:13% 18% 15% 10%;}
+.ks-song {object-fit:contain;}
+.ks-frame .ks-song {position:absolute;right:10%;bottom:12%;width:29%;height:30%;filter:drop-shadow(0 2px 1px #69452655);}
+.ks-empty {max-width:32vmin;height:auto;margin:auto;transform:rotate(-4deg);}
+@media (orientation:portrait) and (max-width:560px) {body.choosing:not(.selecting) .ks-open {display:none;}}
+
+.ks-wall [hidden], .ks-card [hidden] {display:none!important;}
+.ks-stage {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2%;padding:4vh 4vw 6vh;box-sizing:border-box;cursor:pointer;}
+.ks-wall .ks-stage {animation:ks-grow .38s ease-out both;}
+@keyframes ks-grow {from {transform:scale(.32);opacity:.4;} to {transform:scale(1);opacity:1;}}
+.ks-duet {position:relative;width:min(67vw,69vh);height:65%;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center;}
+.ks-duet .ks-person {width:auto;height:96%;max-height:55vw;max-width:90%;transform-origin:50% 95%;animation:ks-cheer 2.1s ease-in-out infinite;}
+@keyframes ks-cheer {0%,100%{transform:rotate(-2deg)} 50%{transform:translateY(-2.5%) rotate(2deg)}}
+.ks-duet .ks-song {width:24%;height:32%;object-position:bottom;align-self:flex-end;margin-left:-9%;}
+.ks-band {width:min(92vw,105vh);display:grid;grid-template-columns:repeat(8,1fr);align-items:end;}
+.ks-friend {display:block;aspect-ratio:1;background:url('../art/keepsake/friends.webp') no-repeat;background-size:400% 200%;transform-origin:bottom;}
+.ks-friend.singing {background-image:url('../art/keepsake/singing.webp');transform:translateY(-7%) scale(1.06);}
+@media(prefers-reduced-motion:reduce){.ks-wall .ks-stage,.ks-duet .ks-person {animation:none;}}
+
+.ks-book-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .8rem; padding:.45rem 0;border-bottom:1px solid currentColor;}
+.ks-book-row input {width:100%;}
+
+body.ks-card {margin:0;min-height:100vh;min-height:100svh;font-family:Georgia,serif;}
+#concert-card {position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;}
+#concert-card h1 {position:absolute;z-index:1;top:max(12px,6svh);margin:0;padding:0 .5em;font-size:clamp(1.35rem,5.5vmin,3.1rem);line-height:1.2;text-wrap:balance;}
+.ks-card .ks-stage {inset:16% 0 10%;padding:0 4vw;cursor:default;}
+.ks-card .ks-stage.ks-playing {cursor:pointer;}
+.ks-card .ks-duet .ks-person {animation:none;}
+.ks-card .ks-playing .ks-person {animation:ks-cheer 2.1s ease-in-out infinite;}
+.ks-play {position:absolute;bottom:8%;right:4%;width:clamp(58px,14vmin,100px);aspect-ratio:1;
+  background: url('../art/pastels/card-circle.png') center / contain no-repeat;filter:drop-shadow(0 4px 3px #61432655);}
+.ks-play img {width:72%;height:72%;vertical-align:middle;}
+.ks-card .ks-missing {width:min(42vmin,240px);}
+.ks-card a {color:#51341e;font:bold 1.1rem system-ui;background:#fff2d8;padding:.8em 1.2em;border-radius:.7em;}
+@media(orientation:portrait){
+ .ks-card .ks-stage {inset:16% 0 23%;}
+ .ks-card .ks-duet {width:80vw;}
+ .ks-card .ks-duet .ks-person {height:auto;width:75%;max-height:none;}
+ .ks-card .ks-band {width:min(82vw,48vh);grid-template-columns:repeat(4,1fr);}
+ .ks-play {right:50%;transform:translateX(50%);bottom:6%;}
+}
+@media(orientation:landscape) {.ks-card .ks-band {width:min(67vw,100vh);}}
+
+.ks-flying-star {position:fixed;z-index:52;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #61432666);}
+

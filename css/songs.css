@@ -1,0 +1,157 @@
+body.choosing #song-choices {
+  --cover: clamp(48px, min(calc((95vw - 272px) / 6), max(76px, 16vh)), 104px);
+  left: calc(50% - 54px);
+  top: max(var(--edge), 1.8vh);
+  gap: clamp(4px, 1vw, 12px);
+}
+#song-choices button { width: var(--cover); height: var(--cover); touch-action: manipulation; }
+#song-choices button[aria-pressed="true"] { transform: scale(1.10); filter: drop-shadow(0 0 7px #ffdf95); }
+body.choosing .valley-backdrop::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: var(--shelf-land, none) center / cover; opacity: .64;
+}
+body[data-shelf-song="twinkle"] { --shelf-land: url('../art/songs/dusk.webp'); }
+body[data-shelf-song="jingle"] { --shelf-land: url('../art/songs/snow.webp'); }
+body[data-shelf-song="bus"] { --shelf-land: url('../art/songs/road.webp'); }
+body[data-shelf-song="lamb"], body[data-shelf-song="spider"] { --shelf-land: url('../art/songs/meadow.webp'); }
+@media (max-width: 660px) {
+  body.choosing #song-choices { --cover: clamp(45px, 8.2vw, 56px); gap: 3px; }
+}
+
+body:has(.song-world) #cake { display: none; }
+body:has(.song-world):not(.choosing,.free-play) #stage::before {
+  content: ''; position: absolute; inset: 0 0 -9vh; background: var(--land) center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 10vh), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 10vh), transparent);
+}
+body[data-song-scene="spider"], body[data-song-scene="lamb"] { --land: url('../art/songs/meadow.webp'); }
+body[data-song-scene="jingle"] { --land: url('../art/songs/snow.webp'); }
+body[data-song-scene="bus"] { --land: url('../art/songs/road.webp'); }
+.song-world { position: fixed; z-index: 25; left: 23vw; top: 2%; width: 54vw; height: calc(var(--band) - 3vh); pointer-events: none; }
+body.free-play .song-world, body.choosing:not(.selecting) .song-world { display: none; }
+.song-world img, .song-prop { position: absolute; object-fit: contain; pointer-events: none; }
+.song-world button {
+  position: absolute; box-sizing: border-box; padding: 0; border: 0; background: transparent;
+  min-width: 44px; min-height: 44px; pointer-events: auto; touch-action: none;
+}
+.song-world button img { inset: 0; width: 100%; height: 100%; }
+body:has(.song-world) #firefly-jar { left: auto; right: 3vw; top: auto; bottom: calc(100% - var(--band) + 4px); }
+body:has(.song-world).party #child-again, body:has(.song-world).party #child-pick {
+  left: auto; right: 11vw; top: auto; bottom: calc(100% - var(--band) + 4px);
+  width: min(8vw, 13vh); height: min(8vw, 13vh); z-index: 40;
+}
+body:has(.song-world).party #child-pick { right: 2vw; }
+body[data-guest-mood="ride"]:not(.celebrating) #birthday-guest { visibility: hidden; }
+.rainfall, .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.song-world .particle { top: -12%; width: 3%; height: 6%; animation: songFall var(--fall) linear var(--delay) infinite; }
+@keyframes songFall { from { top: -12%; } to { top: 106%; transform: translateX(-12px); } }
+@media(prefers-reduced-motion:reduce) {
+  .song-world *, .song-prop { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+[data-song-scene="spider"] .cottage { left: 22%; bottom: 1%; height: 95%; width: 48%; object-position: right bottom; }
+.climber { width: 22%; height: 29%; left: 55%; bottom: calc(1% + var(--height, 0) * 58%); transition: bottom .42s ease-in-out; }
+.song-world .cloud-target, .song-world .sun-target { width: 22%; height: 34%; top: 0; opacity: 0; transition: opacity .65s, transform .65s; }
+.song-world .cloud-target { left: 0; transform: translateX(-20%); }
+.song-world .sun-target { right: 0; transform: translateY(16%); }
+.song-world.cloud-in .cloud-target, .song-world.sunrise .sun-target, .song-world[data-finished] .cloud-target, .song-world[data-finished] .sun-target { opacity: 1; transform: none; }
+.song-world button:disabled { pointer-events: none; }
+.song-world .rainfall { left: 0; right: 18%; }
+.song-world .puddle { left: 44%; bottom: 0; width: 38%; height: 10%; opacity: 0; transform: scaleX(var(--puddle-scale,1)); transition: transform .4s, opacity .4s; }
+.song-world.puddled .puddle { opacity: .9; }
+.song-prop.umbrella { width: 98%; height: 53%; top: -6%; left: 3%; z-index: 3; }
+.song-world .rainbow { width: 46%; height: 67%; left: 3%; bottom: 10%; opacity: 0; transition: opacity 1.2s; }
+.song-world.has-rainbow .rainbow { opacity: 1; }
+
+.sleigh-team { position: absolute; left: calc(-6% + var(--travel, 0) * 22%); bottom: 0; width: 82%; height: 90%; transition: left .9s ease-in-out; }
+.sleigh-team .sleigh-back, .sleigh-team .sleigh-front { width: 56%; height: 67%; left: 0; bottom: 0; }
+.sleigh-team .sleigh-front { clip-path: inset(58% 0 0 0); }
+.sleigh-team .sleigh-rider { left: 12%; bottom: 25%; width: 30%; height: 70%; object-position: center bottom; }
+.sleigh-team .puller { right: 0; bottom: 1%; width: 47%; height: 85%; }
+.bell-harness { position: absolute; left: 6%; right: 10%; top: 1%; height: 28%; display: flex; justify-content: center; touch-action: none; }
+.song-world .bell-target { position: relative; width: 19%; height: 100%; min-height: 44px; }
+.song-world .flurry-target { right: -4%; top: 0; width: 12%; height: 25%; }
+.song-world .bell-harness, .song-world .flurry-target { display: none; }
+.song-world[data-finished] .bell-harness { display: flex; pointer-events: auto; }
+.song-world[data-finished] .flurry-target { display: block; }
+.song-world[data-finished] .sleigh-team { height: 66%; }
+.song-world[data-finished] .sleigh-rider { visibility: hidden; }
+body.celebrating.party[data-song-scene="jingle"] #birthday-guest { left: calc(30vw - var(--guest-h) * .83); }
+body.celebrating.party:is([data-song-scene="bus"],[data-song-scene="spider"]) #birthday-guest {
+  left: max(5px, calc(22vw - var(--guest-h) * .83));
+}
+.song-world .snowfall { inset: -2% -4% 0; }
+.song-world .snowfall .particle { width: 2.8%; height: 5%; animation-duration: calc(var(--fall) * 2); }
+.song-world.flurry .snowfall .particle { width: 4%; height: 8%; animation-duration: var(--fall); }
+
+.tour-bus { position: absolute; left: 0; bottom: 6%; width: 100%; height: 84%; }
+.tour-bus .bodywork { inset: 0 0 10%; width: 100%; height: 90%; object-fit: fill; }
+.bus-seat { position: absolute; left: calc(6% + var(--seat) * 16.4%); top: 18%; width: 13.5%; height: 34%; overflow: hidden; }
+.bus-seat .rider { width: 100%; height: 210%; top: 0; left: 0; object-fit: cover; object-position: center top; transform-origin: center 65%; }
+.tour-bus .window-target { left: calc(3.5% + var(--seat) * 16.4%); top: 5%; width: 16%; height: 48%; z-index: 2; min-width: 0; }
+.tour-bus .wheel-target { top: 66%; width: 22%; height: 39%; transform-origin: center; }
+.tour-bus .wheel-target img { transform: rotate(var(--turn)); transition: transform .35s; }
+.tour-bus .wheel-target.back { left: 8%; }
+.tour-bus .wheel-target.front { right: 8%; }
+.tour-bus .horn-target { right: -8%; top: 4%; width: 18%; height: 38%; }
+.tour-bus .bus-door { left: 71%; top: 48%; width: 8%; height: 31%; object-fit: fill; transform-origin: left; transition: transform .35s; }
+.tour-bus .bus-door.open { transform: perspective(90px) rotateY(82deg); }
+.song-world[data-finished] .tour-bus { top: 0; bottom: auto; height: 65%; }
+.song-world[data-finished] .driver-seat { visibility: hidden; }
+
+body.twinkle:not(.cake-stage,.celebrating) { --band: 48vh; }
+body.twinkle #star-row, body.twinkle.night #star-row {
+  --star-size: clamp(48px, min(15.5vw, calc((var(--band) - 12px) / 2)), 134px);
+  left: max(28vw, calc(var(--edge) + var(--btn) + 12px + var(--guest-h)*.70)); right: auto;
+  top: 4px; width: calc(var(--star-size)*3 + 8px); height: calc(var(--band) - 8px);
+  display: grid; grid-template-columns: repeat(3,var(--star-size)); grid-template-rows: repeat(2,var(--star-size));
+  align-content: safe center; justify-content: center; gap: 2px 4px;
+}
+/* The finale shares the upper stage with the entire family. Keep a hand-sized
+   constellation at the top if a shorter scene container cannot center both rows. */
+body.twinkle.night #star-row {
+  --star-size: clamp(48px, min(16vh, calc((var(--band) - 12px) / 2)), 110px);
+}
+body.twinkle #star-row .song-star, body.twinkle.night #star-row .song-star {
+  width: var(--star-size); height: var(--star-size); min-width: 0; min-height: 0; max-width: none; margin: 0;
+}
+body.twinkle #firefly-jar { left: auto; right: 2vw; top: calc(var(--band) - var(--jar) - 6px); }
+body.twinkle.party #child-again, body.twinkle.party #child-pick { top: auto; bottom: calc(100% - var(--band) + 3px); left: auto; right: 11vw; width: min(8vw,13vh); height: min(8vw,13vh); }
+body.twinkle.party #child-pick { right: 2vw; }
+body.twinkle .bedtime-moon, body.twinkle .dreaming-moon { position: fixed; top: calc(var(--edge) + var(--btn) + 6px); right: 12vw; width: min(8vw,10vh); height: min(8vw,10vh); z-index: 22; transition: opacity .7s; }
+.dreaming-moon, .moon-asleep .bedtime-moon { opacity: 0; }
+.moon-asleep .dreaming-moon { opacity: 1; }
+.bedtime-bed { width: 112%; height: 42%; bottom: -1%; left: -8%; z-index: -1; transform: translateX(-45%); }
+.bedtime-blanket { width: 92%; height: 44%; bottom: -1%; left: 3%; transform: translateY(35%); }
+.bedtime-cap { width: 60%; height: 30%; top: -1%; left: 19%; transform: translateY(-24%); }
+/* Ishan's seated portrait is 66% of the standing guest's height. */
+body:has(#who option[value="Ishan"]:checked) .bedtime-cap { width: 42%; height: 21%; top: 27%; left: 31%; }
+body:has(#who option[value="Ishan"]:checked) .bedtime-blanket { width: 74%; height: 28%; left: 13%; }
+.bedtime-sleepy-z { width: 22%; height: 22%; right: -1%; top: 12%; }
+#birthday-guest .song-prop[class*="bedtime-"] { opacity: 0; transition: opacity .8s, transform .8s; }
+#birthday-guest.cloud-bedtime .bedtime-bed, #birthday-guest.tucked-in .bedtime-blanket, #birthday-guest.wearing-cap .bedtime-cap,
+#birthday-guest.sleep-breath .bedtime-sleepy-z { opacity: 1; transform: none; }
+#birthday-guest.sleep-breath #birthday-guest-art { animation: songBreath 3.6s ease-in-out infinite; transform-origin: center bottom; }
+#birthday-guest.sleep-breath .bedtime-sleepy-z { animation: sleepFloat 3.6s ease-in-out infinite; }
+@keyframes songBreath { 50% { transform: scale(1.012,.978); } }
+@keyframes sleepFloat { 0%,100% { translate: 0 2%; opacity: .4; } 65% { translate: 7% -18%; opacity: .92; } }
+.song-star.lit.asleep:not(.star-reacting) .sleep { opacity: 1; }
+.song-star.lit.asleep:not(.star-reacting) :is(.idle,.sing) { opacity: 0; }
+.bedtime-shooting-star { position: absolute; width: 12%; left: 0; top: 0; pointer-events: none; animation: bedtimeTrail 2.25s ease-out both; }
+@keyframes bedtimeTrail { from { opacity: 0; transform: translate(0,0) scale(.5); } 18% { opacity: 1; } to { opacity: 0; transform: translate(700%,65%) scale(.35); } }
+@media(max-height:500px) {
+  body.twinkle #star-row, body.twinkle.night #star-row { left: max(29vw,170px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #birthday-guest.sleep-breath #birthday-guest-art, #birthday-guest.sleep-breath .bedtime-sleepy-z, .bedtime-shooting-star { animation: none; }
+}
+
+.song-world .little-lamb { left: 84%; top: 84%; width: 35%; height: 56%; translate: -50% -78%; transition: left .7s ease-in-out; }
+.song-world[data-finished] .little-lamb { transition: left .13s ease-out, top .13s ease-out; }
+.song-world .meadow-target { display: none; }
+.song-world[data-finished] .meadow-target { display: block; top: 0; right: 0; width: 37%; height: 65%; }
+.song-world .pet-heart { width: 9%; height: 13%; animation: petHeart 1.1s ease-out forwards; }
+@keyframes petHeart { from { transform: translateY(20%) scale(.7); opacity: .9; } to { transform: translateY(-95%) scale(1.12); opacity: 0; } }
+
+
+.sleigh-team .sleigh-harness { width: 40%; height: 24%; bottom: 25%; left: 42%; object-fit: fill; }

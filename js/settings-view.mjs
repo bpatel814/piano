@@ -43,12 +43,14 @@ export function mountSettings() {
               Follow the friend: the next friend hops first, then its key glows if help is needed.
               By heart: no cue at first. After a pause, the friend hops, then its key glows.
               With Automatic on, two strong songs can move play up a step, and one song needing a lot of help can move it back. A change starts with the next song, not during play.</p>
+              <p>Finish a song to earn its step sticker, even with help. The progress note records By Heart separately, only after a full song without cues.</p>
           </details>
           <div class="panel-row">
             <button id="fullscreen-retry" type="button">Fullscreen</button>
             <button id="choose-birthday" type="button" disabled>Big picker</button>
             <button id="reset-progress" type="button">Reset progress</button>
           </div>
+          <div id="reset-status" role="status"></div>
           <p id="fullscreen-status" role="status"></p>
           <div class="panel-row" id="theme-row">
             Panel
@@ -68,16 +70,23 @@ export function mountSettings() {
             Volume
             <input type="range" id="volume" min="20" max="100" step="5" value="100" />
           </label>
+          <div id="sound-preview-status" role="status"></div>
           <h3>Party for</h3>
           <div id="who-choices"></div>
           <h3>Coming to the party</h3>
           <div id="party-ticks" aria-label="Who comes to the party after the song"></div>
         </section>
       </div>
+      <details id="today-birthdays">
+        <summary>Birthdays</summary>
+        <p>On their birthday, their picture holds three balloons. Dates stay on this device.</p>
+        <div id="today-dates"></div>
+      </details>
       <section id="songbook-section" aria-labelledby="songbook-title">
         <h3 id="songbook-title">Songbook</h3>
         <p id="songbook-empty">Finish a song to earn your first sticker.</p>
         <div id="stickers" class="panel-row"></div>
+        <div id="songbook-status" role="status"></div>
       </section>
     </div>
     <div class="panel-data" hidden>
@@ -87,7 +96,7 @@ export function mountSettings() {
         <option value="triangle">Soft piano</option>
         <option value="bell">Bells</option>
       </select>
-      <select id="stage" disabled>
+      <select id="learning-stage" disabled>
         <option value="1">Magic play</option>
         <option value="2">Glow follow</option>
         <option value="3">Follow the friend</option>
