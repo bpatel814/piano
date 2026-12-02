@@ -1,0 +1,103 @@
+/* A single hillside. Four smaller figures stand farther up the hill, with
+   five close enough to read expressions across the foreground. */
+body.choosing:not(.selecting) #birthday-pictures,
+body.choosing.selecting #birthday-pictures {
+  inset: 42% max(3vw,12px) 3% max(7vw,70px);
+  padding: 0; gap: 0 1%; pointer-events: none;
+  grid-template-columns: repeat(10,minmax(0,1fr)) !important;
+  grid-template-rows: 47% 53%; align-items: end;
+}
+body.choosing #birthday-pictures button[data-who] {
+  display: flex !important; width: 100%; height: 100%; grid-row: 2;
+  grid-column: span 2;
+}
+body.choosing:not(.selecting) #birthday-pictures button[data-who] { pointer-events:auto; }
+body.choosing #birthday-pictures button:is([data-who="Ba"],[data-who="Veer"],[data-who="Ishan"],[data-who="Valley friend"]) { grid-row: 1; }
+body.choosing #birthday-pictures [data-who="Ba"] { grid-column: 2 / span 2; }
+body.choosing #birthday-pictures [data-who="Veer"] { grid-column: 4 / span 2; }
+body.choosing #birthday-pictures [data-who="Ishan"] { grid-column: 6 / span 2; }
+body.choosing #birthday-pictures [data-who="Valley friend"] { grid-column: 8 / span 2; }
+body.choosing #birthday-pictures button[data-who] > img:first-child { height: 96%; }
+body.choosing #birthday-pictures button[data-who="Ishan"] > img:first-child,
+body.choosing #birthday-pictures button[data-who="Valley friend"] > img:first-child { height: 79%; }
+@media (orientation: portrait) {
+  body.choosing:not(.selecting) #birthday-pictures, body.choosing.selecting #birthday-pictures {
+    inset: 37% 3vw 8%; grid-template-columns: repeat(3,minmax(0,1fr)) !important; grid-template-rows: repeat(3,minmax(0,1fr));
+  }
+  body.choosing #birthday-pictures button[data-who] { grid-row:auto; grid-column:auto; min-height:0; }
+}
+
+/* All nine portraits now share a page. Fade in without moving their touch targets. */
+@keyframes groupIn { from {opacity:0;} to {opacity:1;} }
+
+/* Keep the key friends wide while giving the child a close view of the person. */
+@media (orientation:landscape) {
+  body:not(.cake-stage,.celebrating,.free-play,.choosing) {
+    --band: 55vh; --guest-h: calc(var(--band) - min(3vh,24px));
+    --cake-h: calc(var(--guest-h) * .66); --cake-w: calc(var(--cake-h) * 1.5);
+  }
+  body:not(.cake-stage,.celebrating,.free-play,.choosing) #birthday-guest {
+    left: max(4vw,calc(var(--edge) + var(--btn) + 2px)); width: min(30vw,calc(var(--guest-h) * .94));
+  }
+  body:not(.cake-stage,.celebrating,.free-play,.choosing) #cake { left: calc(56vw - var(--cake-w) / 2); }
+  body:not(.cake-stage,.celebrating,.free-play,.choosing) .song-world:not(.jingle-christmas) { left: 39vw; width: 45vw; }
+  body:not(.cake-stage,.celebrating) .song-world .cottage { height: 76%; width: 43%; }
+  body:not(.cake-stage,.celebrating) .song-world .climber { height: 23%; bottom: calc(1% + var(--height,0)*48%); }
+  body.twinkle:not(.cake-stage,.celebrating) #star-row { left: 40%; }
+  /* The driver leads the stop from the foreground, beside the arriving passengers. */
+  body[data-song-scene="bus"]:not(.celebrating) .tour-bus { bottom: 2%; height: 60%; }
+  body[data-song-scene="bus"]:not(.celebrating) .driver-seat {
+    left: auto; right: 110%; top: auto; bottom: 4%; width: min(29vw,calc(var(--guest-h)*.90));
+    height: var(--guest-h); overflow: visible;
+  }
+  body[data-song-scene="bus"]:not(.celebrating) .driver-seat .rider { height: 100%; object-fit: contain; object-position: center bottom; }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas,:has(.sleigh-basket [data-person-id="Mommy"])) { left: 14vw; width: 76vw; }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas,:has(.sleigh-basket [data-person-id="Mommy"])) .sleigh-team { height: 92%; }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas,:has(.sleigh-basket [data-person-id="Mommy"])) .sleigh-rider { left: 6%; bottom: 14%; width: 41%; height: 89%; }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas,:has(.sleigh-basket [data-person-id="Mommy"])) .puller { height: 59%; width: 38%; right: 8%; }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas,:has(.sleigh-basket [data-person-id="Mommy"])) :is(.sleigh-back,.sleigh-front) { height: 53%; width: 54%; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  body:not(.cake-stage,.celebrating,.free-play,.choosing) { --band:52vh; }
+}
+body.celebrating:not(.choosing):not(:has(.jingle-christmas)) #stage::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('../art/stage/garden.webp') center bottom / 100% 115% no-repeat;
+  -webkit-mask-image: none; mask-image: none;
+}
+
+body.celebrating.twinkle:not(.choosing) #stage::before { filter: brightness(.76) saturate(.88); }
+/* Everyone steps down in front of the parked bus. Its wheels and horn keep
+   their own touch areas and each passenger can still be invited to wave. */
+@media (orientation:landscape) {
+  .song-world[data-finished] .tour-bus { height: 43%; }
+  .song-world[data-finished] .tour-bus :is(.bus-seat:not(.driver-seat),.window-target) {
+    left: calc(1% + var(--seat)*24.5%); top: 115%; width: 23%; height: 91%;
+  }
+  .song-world[data-finished] .tour-bus .bus-seat:not(.driver-seat) { overflow: visible; }
+  .song-world[data-finished] .bus-seat:not(.driver-seat) .rider {
+    height: 100%; object-fit: contain; object-position: center bottom;
+  }
+}
+body.celebrating[data-season="xmas"]:not(.choosing):not(:has(.jingle-christmas)) #stage::before {
+  background-image: url('../art/season/lights.webp'),url('../art/stage/garden.webp');
+  background-position: center top,center bottom;
+  background-size: auto 8%,100% 115%;
+  background-repeat: repeat-x,no-repeat;
+}
+/* The riding portrait and runners share a painted basket, including Mama's
+   everyday version. Size the team as one piece so her hands stay inside. */
+@media (orientation:landscape) {
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:has(.sleigh-basket [data-person-id="Mommy"]) { left:0; top:0; width:100%; height:var(--band); }
+  body[data-song-scene="jingle"]:not(.celebrating) :is(.jingle-christmas,.song-world:has(.sleigh-basket [data-person-id="Mommy"])) .sleigh-team {
+    --team-width:min(45vw,calc(var(--band)*1.57));
+    bottom:4%; width:var(--team-width); height:calc(var(--team-width)*.53);
+  }
+  body[data-song-scene="jingle"]:not(.celebrating) .song-world:not(.jingle-christmas):has(.sleigh-basket [data-person-id="Mommy"]) .sleigh-team {
+    left:calc(8% + var(--travel,0)*40%);
+  }
+  body[data-song-scene="jingle"]:not(.celebrating) :is(.jingle-christmas,.song-world:has(.sleigh-basket [data-person-id="Mommy"])) .sleigh-basket .sleigh-rider {
+    left:1%; bottom:15%; width:90%; height:153%;
+  }
+  body[data-song-scene="jingle"]:not(.celebrating) :is(.jingle-christmas,.song-world:has(.sleigh-basket [data-person-id="Mommy"])) .puller { right:4%; width:47%; height:65%; }
+}

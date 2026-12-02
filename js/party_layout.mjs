@@ -10,8 +10,9 @@ export function seatFamily(layer, floor, obstacles, sizes) {
   const overlap = (a,b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const order = actors.map((img,i) => {
     const [w,h] = sizes[img.dataset.who];
+    const front = ['Mommy','Daddy','Rayna','Hiralba'].includes(img.dataset.who);
     const x = actors.length === 1 ? .25 : .065 + .87*i/(actors.length-1);
-    return {img,ratio:w/h,x,y:.55 + Math.pow(Math.abs(x-.5)*2,1.4)*.37};
+    return {img,ratio:w/h,x,y:front ? .945 : .665};
   }).sort((a,b)=>b.ratio-a.ratio);
   const heights = [maxHeight,(maxHeight+minHeight)/2,minHeight,minHeight*.92,minHeight*.82,minHeight*.72];
   // Crowded sets can have room on both sides while the center is occupied by a toy.
@@ -31,7 +32,7 @@ export function seatFamily(layer, floor, obstacles, sizes) {
       for (const x of xs) for (const y of ys) {
         if (x<margin-.01 || y<margin-.01 || x+w>width-margin+.01 || y+height>floor-margin+.01) continue;
         const rect={l:x,r:x+w,t:y,b:y+height};
-        const cost=Math.pow(x-aimX,2)+Math.pow((y-aimY)*1.12,2);
+        const cost=Math.pow(x-aimX,2)+Math.pow((y-aimY)*1.22,2) + Math.pow(Math.max(0,floor*.51 - rect.b)*5,2);
         if (cost < score && !blocked.some(b=>overlap(rect,b))) { best=rect;score=cost; }
       }
       if (!best) break;

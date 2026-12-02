@@ -1,5 +1,5 @@
-import { displayName } from './people.mjs?v=f820c31';
-import { todayKey } from './state.mjs?v=f820c31';
+import { displayName } from './people.mjs?v=593b43d';
+import { todayKey } from './state.mjs?v=593b43d';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;
@@ -105,9 +105,9 @@ function decorateInvite(picker, who, birthday) {
     if (!sprite.naturalWidth || !card.clientWidth) return;
     const ratio = sprite.naturalWidth / sprite.naturalHeight;
     const w = Math.min(sprite.clientWidth, sprite.clientHeight * ratio), h = w / ratio;
-    props.style.left = (card.clientWidth / 2 + w * .28) + 'px';
-    props.style.bottom = h * .48 + 'px';
-    props.style.height = Math.max(42,Math.min(144,h*.64)) + 'px';
+    props.style.left = (card.clientWidth / 2 + (card.offsetLeft + card.clientWidth * .5 > innerWidth * .84 ? -1 : 1) * w * .49) + 'px';
+    props.style.bottom = h * .53 + 'px';
+    props.style.height = Math.max(32,Math.min(91,h*.48)) + 'px';
   };
   resize = new ResizeObserver(place);
   resize.observe(sprite);

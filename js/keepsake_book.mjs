@@ -1,6 +1,6 @@
-import { SONGS } from '../song.mjs?v=f820c31';
-import { cardLink, displayName } from './keepsake_carddata.mjs?v=f820c31';
-import { readConcerts } from './keepsake_store.mjs?v=f820c31';
+import { SONGS } from '../song.mjs?v=593b43d';
+import { cardLink, displayName } from './keepsake_carddata.mjs?v=593b43d';
+import { readConcerts } from './keepsake_store.mjs?v=593b43d';
 
 async function copyConcert(item, row, feedback) {
   const url = cardLink(item);

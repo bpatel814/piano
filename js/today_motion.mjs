@@ -1,4 +1,4 @@
-import { sound } from './audio.mjs?v=f820c31';
+import { sound } from './audio.mjs?v=593b43d';
 
 const calls = {
   Rayna:['G4','A4','C5'], Mommy:['C5','B4','G4'], Daddy:['G4','B4','D5'], Ba:['E5','D5','C5'],
@@ -7,14 +7,12 @@ const calls = {
 };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let waveTimer, releaseTimer, peekTimer, turn = 0;
+let waveTimer, releaseTimer, turn = 0;
 let callTimers = [];
 
 function stopPickerIdle(picker) {
   clearTimeout(waveTimer);
   clearTimeout(releaseTimer);
-  clearTimeout(peekTimer);
-  document.querySelector('.peek-wave')?.classList.remove('peek-wave');
   picker.querySelector('.today-wave')?.classList.remove('today-wave');
 }
 
@@ -28,11 +26,6 @@ function startPickerIdle(picker) {
       card?.classList.add('today-wave');
       releaseTimer = setTimeout(() => {
         card?.classList.remove('today-wave');
-        if (reduced.matches || !document.body.matches('.choosing:not(.selecting)')) return;
-        const faces = document.querySelectorAll('#picker-more .today-peek');
-        const face = faces[(turn - 1) % faces.length];
-        face?.classList.add('peek-wave');
-        peekTimer = setTimeout(() => face?.classList.remove('peek-wave'), 620);
       }, 810);
     }
     waveTimer = setTimeout(wave, 2650);

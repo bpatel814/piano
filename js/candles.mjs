@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=f820c31';
-import { KEYS } from '../song.mjs?v=f820c31';
-import { sfx, sound } from './audio.mjs?v=f820c31';
-import { guestHop, singNote } from './family.mjs?v=f820c31';
-import { save } from './main.mjs?v=f820c31';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=f820c31';
-import { setPersonArt, displayName } from './people.mjs?v=f820c31';
-import { nextPerson } from './picker.mjs?v=f820c31';
-import { game, status } from './state.mjs?v=f820c31';
+import { emit } from './events.mjs?v=593b43d';
+import { KEYS } from '../song.mjs?v=593b43d';
+import { sfx, sound } from './audio.mjs?v=593b43d';
+import { guestHop, singNote } from './family.mjs?v=593b43d';
+import { save } from './main.mjs?v=593b43d';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=593b43d';
+import { setPersonArt, displayName } from './people.mjs?v=593b43d';
+import { nextPerson } from './picker.mjs?v=593b43d';
+import { game, status } from './state.mjs?v=593b43d';
 
 let answerAt = 0;
 
@@ -347,14 +347,6 @@ function initNextWave() {
     const cards=[...document.querySelectorAll('#birthday-pictures [data-who]')];
     const card=cards.find(c=>c.dataset.who===name);
     if (!card) return;
-    if (!card.getClientRects().length) {
-      const back=card.dataset.group==='2';
-      document.body.classList.toggle('picker-group-2',back);
-      const switcher=document.querySelector('#picker-more');
-      const others=cards.filter(c=>c.dataset.group===(back?'1':'2'));
-      switcher.setAttribute('aria-label','More family: '+others.map(c=>displayName(c.dataset.who)).join(', '));
-      switcher.replaceChildren(...others.slice(0,2).map(c=>c.querySelector('img').cloneNode()));
-    }
     card.focus({preventScroll:true});
   });
 }

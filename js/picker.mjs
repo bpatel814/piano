@@ -1,13 +1,13 @@
-import { initChristmasHill } from './xmas_home.mjs?v=f820c31';
-import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=f820c31';
-import { emit, songDetail } from './events.mjs?v=f820c31';
-import { displayName, setPersonArt, personImage } from './people.mjs?v=f820c31';
-import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=f820c31';
-import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=f820c31';
-import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=f820c31';
-import { sfx } from './audio.mjs?v=f820c31';
-import { showFamily } from './family.mjs?v=f820c31';
-import { interruptPiano } from './keyboard.mjs?v=f820c31';
+import { initChristmasHill } from './xmas_home.mjs?v=593b43d';
+import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=593b43d';
+import { emit, songDetail } from './events.mjs?v=593b43d';
+import { displayName, setPersonArt, personImage } from './people.mjs?v=593b43d';
+import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=593b43d';
+import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=593b43d';
+import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=593b43d';
+import { sfx } from './audio.mjs?v=593b43d';
+import { showFamily } from './family.mjs?v=593b43d';
+import { interruptPiano } from './keyboard.mjs?v=593b43d';
 import {
   copy,
   copyActive,
@@ -16,12 +16,12 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=f820c31';
-import { reset, save, words } from './main.mjs?v=f820c31';
-import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=f820c31';
-import { endCelebration } from './party.mjs?v=f820c31';
-import { renderJar } from './rewards.mjs?v=f820c31';
-import { game, todayKey } from './state.mjs?v=f820c31';
+} from './ladder.mjs?v=593b43d';
+import { reset, save, words } from './main.mjs?v=593b43d';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=593b43d';
+import { endCelebration } from './party.mjs?v=593b43d';
+import { renderJar } from './rewards.mjs?v=593b43d';
+import { game, todayKey } from './state.mjs?v=593b43d';
 
 const picker = document.querySelector('#birthday-pictures');
 
@@ -39,15 +39,13 @@ function clearHatMoment() {
   document.querySelectorAll('.today-hat-visitor').forEach(node => node.remove());
 }
 
-function refreshPickerHats(preferredPerson) {
+function refreshPickerHats() {
   const day = todayKey();
   if (game.playedToday.date !== day) game.playedToday = {date:day, who:[]};
   knownDay = day;
   knownHats = new Set(game.playedToday.who);
   clearHatMoment();
   const moment = takeHatMoment(day, MAIN_FAMILY.filter(who => knownHats.has(who)).length >= 5);
-  const resumeSecondPage = moment.dance && document.body.classList.contains('picker-group-2');
-  if (resumeSecondPage) pickerGroup(1);
   for (const card of picker.children) {
     const who = card.dataset.who, hat = knownHats.has(who);
     card.classList.toggle('played', hat);
@@ -55,37 +53,16 @@ function refreshPickerHats(preferredPerson) {
     const img = card.firstElementChild;
     setPersonArt(img, who, pose);
     if (moment.dance || !hat || moment.who !== who) continue;
-    // A next-person invitation may explicitly lead to the other page.
-    const visitor = !card.clientWidth;
-    const target = visitor ? new Image() : img;
-    setPersonArt(target, who);
-    if (visitor) {
-      target.className = 'today-hat-visitor';
-      target.alt = '';
-      document.body.append(target);
-    }
+    setPersonArt(img, who);
     hatTimers.push(setTimeout(() => {
-      setPersonArt(target, who, pose);
-      const landing = visitor ? target : card;
-      landing.classList.add('hat-arrives');
-      hatTimers.push(setTimeout(() => landing.classList.remove('hat-arrives'), 650));
+      setPersonArt(img, who, pose);
+      card.classList.add('hat-arrives');
+      hatTimers.push(setTimeout(() => card.classList.remove('hat-arrives'), 650));
     }, 130));
-    if (visitor) hatTimers.push(setTimeout(() => target.remove(), 1550));
   }
   if (moment.dance) {
     for (const card of picker.querySelectorAll('[data-group="1"].played')) card.classList.add('family-hop');
-    hatTimers.push(setTimeout(() => {
-      clearHatMoment();
-      if (resumeSecondPage && document.body.matches('.choosing:not(.selecting)')) {
-        const restoreFocus = picker.contains(document.activeElement);
-        pickerGroup(2);
-        if (restoreFocus) {
-          const next = Array.from(picker.children).find(card => card.dataset.who === preferredPerson && card.clientWidth)
-            || picker.querySelector('.today-invited[data-group="2"]') || picker.querySelector('[data-group="2"]');
-          next?.focus({preventScroll:true});
-        }
-      }
-    }, 3020));
+    hatTimers.push(setTimeout(clearHatMoment, 3020));
   }
 }
 
@@ -100,30 +77,9 @@ function nextPerson() {
   );
 }
 
-function pickerGroup(g) {
-  document.body.classList.toggle('picker-group-2', g === 2);
-  const b = document.querySelector('#picker-more');
-  startPickerIdle(picker);
-  b.setAttribute(
-    'aria-label',
-    g === 2 ? 'Back to ' + MAIN_FAMILY.map(displayName).join(', ') : 'More family: Veer, Ishan and Pip',
-  );
-  const peeking = g === 2 ? ['Mommy', 'Ba', 'Rayna'] : SIDE_FAMILY;
-  b.replaceChildren(...peeking.map(who => {
-    const frame = document.createElement('span');
-    frame.className = 'today-peek';
-    const img = new Image();
-    img.alt = '';
-    img.draggable = false;
-    setPersonArt(img, who);
-    frame.append(img);
-    return frame;
-  }));
-}
-
 let pickerCloseTimer;
 const phonePortrait = window.matchMedia('(orientation: portrait) and (max-width: 560px)');
-const pickerControls = '#birthday-pictures, #song-choices, #picker-more';
+const pickerControls = '#birthday-pictures, #song-choices';
 let pickerHadFocus = false;
 let pickerWasHidden = false;
 let restoreKeyAfterRotation = false;
@@ -143,12 +99,12 @@ function openPicker(reason = 'choose', preferredPerson) {
   syncShelf();
   const who = preferredPerson || document.querySelector('#who').value;
   document.body.classList.add('choosing');
-  showInvitation(preferredPerson);
+  showInvitation();
   interruptPiano();
   endCelebration();
   document.body?.classList.add('choosing');
   closeStageSettings(false);
-  refreshPickerHats(who);
+  refreshPickerHats();
   const visible = Array.from(picker.children).filter(card => card.clientWidth);
   const focused = visible.find(card => card.dataset.who === who) || visible.find(card => card.classList.contains('today-invited'));
   (focused || visible[0])?.focus({ preventScroll: true });
@@ -157,9 +113,9 @@ function openPicker(reason = 'choose', preferredPerson) {
   wobbleSongChoice();
 }
 
-function showInvitation(preferredPerson) {
+function showInvitation() {
   const { who, birthday } = dailyInvite(FAMILY, MAIN_FAMILY, game.playedToday);
-  pickerGroup(SIDE_FAMILY.includes(preferredPerson || who) ? 2 : 1);
+  startPickerIdle(picker);
   decorateInvite(picker, who, birthday);
 }
 
@@ -288,9 +244,10 @@ function initPicker() {
     b.append(personImage(who));
     b.dataset.who = who;
     b.setAttribute('aria-label', displayName(who));
-    b.onclick = () => {
+    b.onclick = event => {
       if (!document.body.classList.contains('choosing') || document.body.classList.contains('selecting')) return;
       // Lock the selection before fullscreen, save and audio side effects.
+      const keyboardPick = event.detail === 0;
       const closeAt = performance.now() + 650;
       const departure = b.firstElementChild.getBoundingClientRect();
       document.body.classList.add('selecting');
@@ -321,7 +278,7 @@ function initPicker() {
         // Move focus only if it would disappear with the closing picker.
         const active = document.activeElement;
         const returnFocus = active?.closest(pickerControls) ||
-          (active === document.body && pickerHadFocus && (phonePortrait.matches || pickerWasHidden));
+          (active === document.body && (keyboardPick || (pickerHadFocus && (phonePortrait.matches || pickerWasHidden))));
         document.body?.classList.remove('choosing');
         document.body?.classList.remove('selecting');
         cancelWalk();
@@ -370,12 +327,6 @@ function initPicker() {
   });
 
   picker.addEventListener('pointerdown', () => schedulePickerHint(20000));
-
-  document.querySelector('#picker-more').onclick = () => {
-    sfx('hello');
-    if (picker.querySelector('.family-hop')) clearHatMoment();
-    pickerGroup(document.body.classList.contains('picker-group-2') ? 1 : 2);
-  };
 
   knownDay = game.playedToday.date;
   knownHats = new Set(game.playedToday.who);
