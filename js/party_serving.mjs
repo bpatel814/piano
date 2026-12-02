@@ -1,6 +1,6 @@
-import { sound } from './audio.mjs?v=464d2ba';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=464d2ba';
-import { stillMotion } from './party_dance.mjs?v=464d2ba';
+import { sound } from './audio.mjs?v=f820c31';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=f820c31';
+import { stillMotion } from './party_dance.mjs?v=f820c31';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];

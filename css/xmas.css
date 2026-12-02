@@ -1,0 +1,75 @@
+body[data-season="xmas"].choosing .valley-backdrop::after {
+  background: url('../art/xmas/winter-hill.webp') center / cover;
+  opacity: 1;
+}
+#christmas-hill { display: none; }
+body[data-season="xmas"].choosing:not(.selecting) #christmas-hill {
+  display: block; position: fixed; inset: 0; z-index: 52; pointer-events: none;
+}
+#christmas-hill button, #tree-room button {
+  position: absolute; padding: 0; border: 0; background: transparent;
+  touch-action: manipulation; pointer-events: auto;
+}
+#christmas-hill button:focus-visible, #tree-room button:focus-visible {
+  outline: 3px solid #563b7c; outline-offset: 2px; border-radius: 16px;
+}
+#christmas-hill img, #tree-room img {
+  width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+}
+.hill-tree { left: 22%; top: 15%; width: clamp(65px,14vw,175px); height: 32%; }
+.hill-box { left: calc(29% - max(72px,7.7vw)); top: 36%; width: max(64px,6vw); height: max(64px,9vh); }
+.hill-santa { right: var(--santa-right,16%); top: 20%; width: max(64px,7vw); height: max(64px,8vh); }
+.practice-tree { display: block; position: relative; width: 100%; height: 100%; }
+.tree-ornament, .tree-bell, .tree-star, .tree-lights { position: absolute; }
+.practice-tree .tree-ornament, .practice-tree img.tree-bell {
+  width: 13% !important; height: 12% !important; transform: translate(-50%,-50%); overflow: hidden;
+}
+.tree-ornament { display: inline-block; }
+.tree-ornament img.ornament-face {
+  position: absolute; left: 26%; top: 44%; width: 48% !important; height: 43% !important;
+  object-fit: cover !important; object-position: center 4%; border-radius: 50%;
+}
+.practice-tree img.tree-star { width: 22% !important; height: 15% !important; left: 39%; top: -6%; }
+.practice-tree img.tree-lights { width: 53% !important; height: 20% !important; left: 24%; top: 52%; }
+#tree-room {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; box-sizing: border-box; overflow: hidden;
+  background: #d8aa82 url('../art/xmas/tree-room.webp') center / 100% 100%;
+}
+#tree-room .tree-close {
+  left: max(12px,env(safe-area-inset-left)); top: max(12px,env(safe-area-inset-top));
+  width: 66px; height: 66px; background: transparent url('../art/valley/ui_home.webp') center / contain no-repeat; z-index: 5;
+}
+#tree-room .tree-branches { width: min(48vw,61vh); height: min(79vh,66vw); bottom: 9%; left: 27%; transform: translateX(-50%); }
+#tree-room .tree-helper { position: absolute; right: 25%; bottom: 9%; width: 23%; height: 46%; }
+#tree-room .tree-next { right: 27%; bottom: 10%; width: max(70px,12vmin); height: max(70px,12vmin); z-index: 4; touch-action: none; }
+#tree-room .tree-next .tree-ornament { position: relative; width: 100%; height: 100%; }
+.tree-tray { position: absolute; left: 60%; top: 33%; width: 32%; height: 16%; }
+#tree-room .tree-tray > img { position: absolute; left: 17%; bottom: -11%; width: 70%; height: 65%; }
+#tree-room .eve-cookie, #tree-room .eve-milk { width: max(64px,6vw); height: max(64px,10vh); bottom: 0; }
+.eve-cookie { left: -4%; } .eve-milk { right: -2%; }
+#tree-room .eve-cookie.served { left: 37%; }
+#tree-room .eve-milk.served { right: 29%; }
+#tree-room .eve-star { width: max(64px,8vw); height: max(64px,8vw); bottom: 7%; left: 10%; }
+#tree-room .tree-stocking { position: absolute; width: max(64px,7%); height: 16%; right: 6%; top: 23%; }
+#tree-room .stocking-toy { position: absolute; inset: -16% 24% auto; width: 52%; height: 52%; z-index: -1; }
+#tree-room img.tree-crumbs { position: absolute; width: 13%; height: 9%; right: 17%; bottom: 50%; }
+#tree-room .morning-gift { width: max(64px,10vw); height: max(64px,13vh); left: 39%; bottom: 7%; }
+#tree-room:is([data-phase="day"],[data-phase="after"]) .tree-helper { left: 47%; width: 11%; height: 25%; bottom: 10%; object-position:bottom; }
+#tree-room:is([data-phase="day"],[data-phase="after"]) .tree-helper[data-person-id="Rayna"] { height:18%; }
+.christmas-family { position: absolute; left: 57%; right: 1%; bottom: 10%; height: 35%; display: flex; align-items: end; }
+#tree-room .christmas-family button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; }
+#tree-room .christmas-family img { object-position: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .hill-box { animation: treeGiftNod 2.8s ease-in-out 2; }
+  .show-branch { animation: treeGiftNod 1s ease-out; }
+  @keyframes treeGiftNod { 75% {rotate:0deg} 85% {rotate:-4deg} 94% {rotate:3deg} }
+}
+@media (max-height: 500px) {
+  .hill-tree { top: 20%; height: 28%; }
+  .hill-box { top: auto; bottom: 52%; }
+}
+@media (orientation: portrait) {
+  #tree-room .tree-branches { left: 29%; width: 58vw; height: 67vw; bottom: 10%; }
+  #tree-room .tree-helper { right: 2%; }
+}
