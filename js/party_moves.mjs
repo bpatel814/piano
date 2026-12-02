@@ -1,37 +1,31 @@
-import { setPersonArt } from './people.mjs?v=593b43d';
-import { sound } from './audio.mjs?v=593b43d';
-import { stillMotion } from './party_dance.mjs?v=593b43d';
+import { sound } from './audio.mjs?v=e48b473';
+import { prefersStill, react } from './family_reactions.mjs?v=e48b473';
 
-// Each movement uses the original painted, single-piece puppet.
-const moves = {
-  Daddy: ['G4','scale(1.12,.85)','translateY(-26%) rotate(-5deg)','translateY(-7%)','scale(1.07,.96)'],
-  Mommy: ['C5','rotate(-8deg)','rotateY(88deg) translateY(-6%)','rotateY(218deg)','rotateY(350deg)'],
-  Ba: ['A4','rotate(-9deg)','rotate(7deg) scaleX(.94)','rotate(-5deg) scaleX(1.06)','rotate(4deg)'],
-  Hiralba: ['E5','rotate(-6deg)','translateY(-9%) rotate(4deg)','rotate(-3deg)','translateY(-4%)'],
-  Grandpa: ['B4','skewX(5deg) rotate(-3deg)','skewX(-6deg) rotate(3deg)','skewX(5deg)','skewX(-3deg)'],
-  Veer: ['D5','translate(-5%,-6%) rotate(-5deg)','translate(6%,-2%) rotate(5deg)','translate(-5%,-7%)','translate(5%,-2%)'],
-  Ishan: ['E5','scale(1.08,.87)','translateY(-11%) scale(.96,1.06)','scale(1.07,.92)','translateY(-6%)'],
-  'Valley friend': ['G5','translate(5%,-10%) rotate(40deg)','translate(0,-24%) rotate(150deg)','translate(-5%,-12%) rotate(262deg)','rotate(348deg)'],
-  Rayna: ['F5','rotate(-8deg) scale(1.05,.95)','rotateY(95deg) translateY(-8%)','rotateY(235deg) rotate(8deg)','rotateY(350deg)']
-};
+const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5','Valley friend':'G5',Rayna:'F5'};
 
 export function initPartyTouches() {
+  let beat = 0, lastBeat = -Infinity;
+  document.addEventListener('piano:party', () => { beat=0; lastBeat=-Infinity; });
+  document.addEventListener('piano:partykey', ({detail}) => {
+    if (detail.song === 'twinkle' || document.querySelector('.gift-party')) return;
+    const now = performance.now();
+    if (now-lastBeat < 180) return;
+    lastBeat = now;
+    const guests = Array.from(document.querySelectorAll('#birthday-guest-art,#family-scene .fam'))
+      .filter(img => !img.closest('[data-moving],[data-fed="eating"]') && img.getClientRects().length);
+    if (!guests.length) return;
+    const next = guests[beat++ % guests.length];
+    react(next,[prefersStill() ? 'proud' : beat%2 ? 'dance-left' : 'dance-right'],650);
+  });
   document.addEventListener('pointerdown', e => {
-    if (!document.body.classList.contains('celebrating') || document.querySelector('#settings').open) return;
+    if (e.button !== 0 || !document.body.matches('.celebrating') || document.body.dataset.guestMood === 'sleepy' || document.querySelector('#settings').open) return;
     const actor = e.target.closest('#birthday-guest,#family-scene .fam');
-    if (!actor || actor.dataset.moving) return;
-    const who = actor.dataset.who || document.querySelector('#who').value;
-    const image = actor.matches('img') ? actor : actor.querySelector('#birthday-guest-art');
-    const [note,...motion]=moves[who];
-    const reduced=stillMotion();
-    actor.dataset.moving='yes';
-    sound(note,false,true);
-    if (reduced) setPersonArt(image,who,'wave');
-    else image.animate(['none',...motion,'none'].map(transform=>({transform})),
-      {duration:920,easing:'ease-in-out'});
-    setTimeout(()=>{
-      delete actor.dataset.moving;
-      if (reduced && image.isConnected && image.dataset.personId===who && document.body.matches('.celebrating')) setPersonArt(image,who,'cheer');
-    },930);
+    if (!actor || actor.dataset.moving || actor.dataset.fed === 'eating') return;
+    const img = actor.matches('img') ? actor : actor.querySelector('#birthday-guest-art');
+    const who = img.dataset.personId;
+    actor.dataset.moving = 'yes';
+    sound(notes[who],false,true);
+    react(img,prefersStill()?['proud']:['dance-left','dance-right','dance-finish'],240,440);
+    setTimeout(() => { delete actor.dataset.moving; },930);
   });
 }

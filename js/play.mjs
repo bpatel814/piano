@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=593b43d';
-import { observeTap } from './learn_progress.mjs?v=593b43d';
+import { emit, songDetail } from './events.mjs?v=e48b473';
+import { observeTap } from './learn_progress.mjs?v=e48b473';
 import {
   JAR_FULL,
   PHRASES,
@@ -10,16 +10,16 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=593b43d';
-import { silencePiano, sound } from './audio.mjs?v=593b43d';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=593b43d';
-import { guestHop, singNote } from './family.mjs?v=593b43d';
-import { showCue } from './keyboard.mjs?v=593b43d';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=593b43d';
-import { save, words } from './main.mjs?v=593b43d';
-import { shootingStars } from './party.mjs?v=593b43d';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=593b43d';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=593b43d';
+} from '../song.mjs?v=e48b473';
+import { silencePiano, sound } from './audio.mjs?v=e48b473';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=e48b473';
+import { guestHop, singNote } from './family.mjs?v=e48b473';
+import { showCue } from './keyboard.mjs?v=e48b473';
+import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=e48b473';
+import { save, words } from './main.mjs?v=e48b473';
+import { shootingStars } from './party.mjs?v=e48b473';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=e48b473';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=e48b473';
 
 let wrongStreak = 0;
 
@@ -76,6 +76,7 @@ function hit(key, keyboardOrigin) {
   }
   if (game.free || game.state.complete || game.practiceFinished) {
     sound(key);
+    if (!game.free && document.body.matches('.celebrating')) emit('partykey', {key, ...songDetail()});
     return;
   }
   let prior = game.state,

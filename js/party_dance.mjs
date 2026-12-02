@@ -1,5 +1,5 @@
-// Animate the existing two puppet poses, anchored at their feet.
-export const stillMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=e48b473';
+export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.
 // Sample the living seat once per frame so another key can move it mid-orbit.
@@ -37,51 +37,65 @@ function orbitMovingRider(jarBox, rider, stageGuest) {
   }
   requestAnimationFrame(frame);
 }
-export function initDance(setPose) {
+export function initDance() {
   const guest = document.querySelector('#birthday-guest');
   const art = document.querySelector('#birthday-guest-art');
   const jar = document.querySelector('#firefly-jar');
-  let energy = 0, step = 0, lastTap = 0, timers = [], motion;
+  let energy = 0, step = 0, lastTap = 0, lastFrame = -Infinity, restTimer;
 
   function rest() {
-    timers.forEach(clearTimeout);
-    timers = [];
-    motion?.cancel();
+    clearTimeout(restTimer);
+    stopReactions();
     energy = step = lastTap = 0;
+    lastFrame = -Infinity;
     guest.dataset.dance = 'breathing';
-    if (!document.body.matches('.celebrating')) setPose(document.body.dataset.guestMood === 'cheer');
   }
-  for (const event of ['songstart','picker','reset','free']) document.addEventListener('piano:' + event, rest);
-  document.addEventListener('piano:songend', () => {
-    timers.forEach(clearTimeout);
-    motion?.cancel();
-  });
+  for (const event of ['songstart','picker','pick','reset','free','songend','season'])
+    document.addEventListener('piano:' + event, rest);
+  document.addEventListener('piano:pick', ({detail}) => warmDance(detail.who));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',rest);
+  if (!document.body.matches('.choosing')) warmDance(art.dataset.personId);
   document.addEventListener('piano:note', ({detail: d}) => {
     const mood = document.body.dataset.guestMood;
-    if (mood === 'ride' || mood === 'sleepy') { rest(); return; }
-    timers.forEach(clearTimeout);
+    // The Christmas sleigh and the lullaby animate their own seated and sleeping people.
+    if (mood === 'sleepy' || d.song === 'jingle' || document.body.matches('.choosing:not(.selecting),.free-play,.celebrating')) return;
+    const target = d.song === 'bus' ? document.querySelector('.driver-seat .rider') : art;
+    if (!d.advanced || !target) return;
     const now = performance.now();
     energy = Math.min(10, Math.max(0, energy - Math.max(0, now - lastTap - 600) / 620) + (d.stage === 1 && d.correct ? 1.35 : 1));
     lastTap = now;
-    step++;
     const level = energy >= 7.5 ? 3 : energy >= 3.5 ? 2 : 1;
     guest.dataset.dance = ['breathing','bounce','step','dance'][level];
-    const dear = d.song === 'birthday' && d.phrase === 2 && d.note >= 4;
-    const side = step % 2 ? 1 : -1;
-    setPose(mood === 'cheer' || (stillMotion() ? !!(step % 2) : dear || d.lineEnd || (level === 3 && step % 2)));
-    motion?.cancel();
-    if (!stillMotion()) {
-      const hop = dear ? 24 : d.lineEnd ? 17 : level * 3;
-      const lean = side * (level === 1 ? 1.8 : level * 2.4);
-      motion = art.animate([
-        {transform:'translateY(-1%) scale(1.025,.97)'},
-        {transform:'translate(' + (level > 1 ? side * 5 : 0) + '%,-' + hop + '%) rotate(' + lean + 'deg)', offset:.4},
-        {transform:'none'}
-      ], {duration:dear || d.lineEnd ? 530 : 320, easing:'ease-out'});
+    clearTimeout(restTimer);
+    restTimer = setTimeout(rest,3600);
+    if (stillMotion()) {
+      if (d.lineEnd) react(target,['proud'],950);
+      return;
     }
-    timers = [setTimeout(() => { guest.dataset.dance = level > 1 ? 'step' : 'bounce'; },1800),
-      setTimeout(()=>{guest.dataset.dance = 'bounce';setPose(mood === 'cheer');},3300),setTimeout(rest,5400)];
+    // A glissando can deliver eight notes in a frame. Keep the figure readable while every note still sounds.
+    if (now-lastFrame < 115 && !d.lineEnd) return;
+    lastFrame = now;
+    const left = ++step % 2 === 1;
+    const pose = d.lineEnd || (level===3 && step%4===0) ? 'dance-finish' : left ? 'dance-left' : 'dance-right';
+    react(target,[pose],level===1 ? 550 : 820);
   });
+  document.addEventListener('piano:lineowned', ({detail}) => {
+    if (detail.song === 'twinkle' || detail.song === 'jingle' || document.body.matches('.choosing,.free-play,.celebrating')) return;
+    const target = detail.song === 'bus' ? document.querySelector('.driver-seat .rider') : art;
+    if (!target) return;
+    detail.handled = true;
+    react(target,stillMotion()?['proud']:['clap','proud'],300,1050);
+  });
+  const picker = document.querySelector('#birthday-pictures');
+  new MutationObserver(records => {
+    if (!document.body.matches('.choosing:not(.selecting)') || stillMotion()) return;
+    for (const {target} of records) {
+      if (!target.matches('button.today-wave:not(.played):not(.family-hop)') || !target.clientWidth) continue;
+      const image = target.firstElementChild;
+      if (image?.dataset.personPose === 'wave') react(image,['dance-left','dance-right'],310,380);
+    }
+  }).observe(picker,{subtree:true,attributes:true,attributeFilter:['class']});
   let wasFull = false;
   new MutationObserver(() => {
     const full = jar.classList.contains('jar-full');
@@ -108,7 +122,7 @@ export function initDance(setPose) {
     wasFull=full;
   }).observe(jar,{attributes:true,attributeFilter:['class']});
   new MutationObserver(() => {
-    if (!document.body.matches('.celebrating')) rest();
+    if (!document.body.matches('.celebrating')) stopReaction(art);
   }).observe(document.body,{attributes:true,attributeFilter:['data-guest-mood']});
   rest();
 }

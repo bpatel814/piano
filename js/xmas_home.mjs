@@ -1,7 +1,7 @@
-import {currentSeason} from './season.mjs?v=593b43d';
-import {displayName,personImage} from './people.mjs?v=593b43d';
-import {sound} from './audio.mjs?v=593b43d';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=593b43d';
+import {currentSeason} from './season.mjs?v=e48b473';
+import {displayName,personImage} from './people.mjs?v=e48b473';
+import {sound} from './audio.mjs?v=e48b473';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=e48b473';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';

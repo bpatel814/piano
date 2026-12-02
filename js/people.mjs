@@ -1,4 +1,4 @@
-import { familyPoses } from './family_pose_catalog.mjs?v=593b43d';
+import { familyPoses } from './family_pose_catalog.mjs?v=e48b473';
 
 // Save IDs and card IDs keep their original spelling. Only labels use the family names Rayna says.
 const names = { Mommy:'Mama', Grandpa:'Dada', Hiralba:'Hiral Ba', 'Valley friend':'Pip' };
@@ -15,7 +15,9 @@ export function personArt(who, pose = 'wave', season = globalThis.document?.body
   const slug = slugFor(who);
   const poses = familyPoses[slug] || [];
   const cheer = ['cheer','winter-cheer','gift','clap'].includes(pose);
-  const requested = season === 'xmas' && ['wave','cheer'].includes(pose) ? 'winter-' + pose : pose;
+  let requested = pose;
+  if (season === 'xmas' && ['wave','cheer'].includes(pose)) requested = 'winter-' + pose;
+  if (season !== 'xmas' && pose === 'clap') requested = 'everyday-clap';
   const winterFallback = season === 'xmas' && (cheer ? 'winter-cheer' : 'winter-wave');
   const available = [requested, winterFallback, cheer ? 'cheer' : 'wave', 'idle'].find(p => poses.includes(p));
   if (available) return './art/family/' + slug + '/' + available + '.webp';

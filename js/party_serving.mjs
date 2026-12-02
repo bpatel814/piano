@@ -1,6 +1,7 @@
-import { sound } from './audio.mjs?v=593b43d';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=593b43d';
-import { stillMotion } from './party_dance.mjs?v=593b43d';
+import { sound } from './audio.mjs?v=e48b473';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=e48b473';
+import { stillMotion } from './party_dance.mjs?v=e48b473';
+import { react } from './family_reactions.mjs?v=e48b473';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
@@ -51,14 +52,14 @@ async function feed(table,button,im,person) {
   move(im,{x:r.left+r.width*.52,y:r.top+r.height*.56});
   await pause(small?60:330);
   if (!table.isConnected) return;
-  for(const scale of [.74,.48,.22]) {
-    im.style.scale=String(scale);
-    im.style.transformOrigin='0 0';
-    im.dataset.bites=String(Number(im.dataset.bites||0)+1);
-    await pause(180);
-    if (!table.isConnected) return;
-  }
+  const portrait = person.matches('img') ? person : person.querySelector('#birthday-guest-art');
+  const canLaugh = document.body.dataset.season === 'xmas' || ['Grandpa','Rayna'].includes(portrait.dataset.personId);
+  const happy = canLaugh ? 'laugh' : 'proud';
+  // The bite drawing already has the slice in the guest's hand.
   im.remove();
+  react(portrait,small?['bite']:['bite',happy],710,800);
+  await pause(540);
+  if (!table.isConnected) return;
   person.dataset.fed='yes';
   const heart=new Image();
   heart.src=sprite('heart');
