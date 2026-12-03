@@ -1,0 +1,44 @@
+.garden-door { display:none; }
+body.choosing:not(.selecting) .garden-door:not([hidden]) {
+  display:block; position:fixed; z-index:52; padding:0; border:0; background:transparent;
+  left:22%; width:clamp(66px,12vw,146px); height:clamp(65px,17vh,142px);
+  top:max(23%,calc(var(--ipad-top, 5px) + 117px)); touch-action:manipulation;
+}
+.garden-door img { width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #463b2366); }
+.garden-door[data-waiting] img { animation:garden-invitation 1.8s ease-in-out 3; transform-origin:bottom; }
+@keyframes garden-invitation { 50% {rotate:6deg;scale:1.06;} }
+#practice-garden, .garden-tree-view {
+  position:fixed; inset:0; margin:0; padding:0; border:0; width:100%; height:100%;
+  max-width:none; max-height:none; overflow:hidden; box-sizing:border-box;
+  background:#eed69c url('../art/garden/garden-room.webp') center / 100% 100% no-repeat;
+}
+#practice-garden button, .garden-tree-view button { touch-action:manipulation; cursor:pointer; }
+.garden-home, .garden-flower, .garden-seed, .garden-soil { padding:0; border:0; background:transparent; }
+.garden-home { position:absolute; left:max(12px,env(safe-area-inset-left)); top:var(--ipad-home-top,max(12px,env(safe-area-inset-top))); width:clamp(52px,8vmin,70px); aspect-ratio:1; z-index:5; }
+.garden-home img, .garden-flower img, .garden-seed img, .garden-frame .practice-tree img, .garden-tree-view .practice-tree img { width:100%;height:100%;object-fit:contain;pointer-events:none; }
+.garden-bed { position:absolute; left:5%;right:5%;top:52%;bottom:10%; }
+.garden-soil { position:absolute;inset:0;width:100%;height:100%; }
+.garden-flower { position:absolute;width:clamp(44px,11vw,129px); height:clamp(49px,20vh,157px); transform:translate(-50%,-90%); }
+.garden-flower:active img { transform:rotate(4deg); transform-origin:bottom; }
+.garden-shelf { position:absolute;left:13%;right:6%;top:var(--ipad-top,3%);bottom:51%;pointer-events:none; }
+.garden-shelf button { pointer-events:auto; }
+.garden-helper { position:absolute;left:12%;bottom:0;width:25%;height:80%;object-fit:contain;object-position:bottom; }
+.garden-shelf .garden-frame { position:absolute;right:1%;top:6%;height:70%;width:auto;aspect-ratio:1; }
+.garden-frame .practice-tree { position:absolute;inset:10%; width:80%;height:80%; }
+.garden-tree-view { background:#d4b588 url('../art/xmas/tree-room.webp') center / 100% 100%; }
+.garden-tree-view > .practice-tree { width:min(80vw,68vh);height:75%;margin:12vh auto 0; }
+.garden-seed { position:absolute;left:43%;bottom:0;width:clamp(64px,12vw,135px);height:46%;filter:drop-shadow(0 3px 3px #69441e66); }
+#practice-garden .garden-seed { touch-action:none; z-index:3; }
+.garden-hand { position:absolute;left:48%;top:48%;width:clamp(44px,8vmin,74px);height:auto;pointer-events:none;animation:garden-invitation 1.8s ease-in-out 3; }
+.garden-first-song { position:absolute; left:43%;bottom:5%;width:clamp(66px,11vw,130px);aspect-ratio:1;background:transparent;border:0;padding:0; }
+.garden-first-song img { width:100%;height:100%;object-fit:contain; }
+.garden-pages { position:absolute;right:3%;bottom:1%;display:flex;gap:6px; }
+.garden-pages button { border:2px solid #a1723e;border-radius:50%;background:#ffedc9;color:#503518;font:bold 32px/1 Georgia;width:48px;height:48px; }
+.garden-pages span { align-self:center; padding:5px 10px; border-radius:8px; background:#ffedc9; color:#503518; font:bold 18px/1.2 Georgia; }
+body:not([data-season="xmas"]) #tree-concert[data-song="jingle"] .encore-stage {
+  background-image:url('../art/songs/meadow.webp');
+}
+@media (max-height:500px) {
+  body.choosing:not(.selecting) .garden-door:not([hidden]) { top:max(22%,calc(var(--ipad-top,0px) + 75px)); }
+}
+@media(prefers-reduced-motion:reduce) { .garden-door[data-waiting] img, .garden-hand { animation:none; } }

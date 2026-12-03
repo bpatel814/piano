@@ -1,6 +1,6 @@
-import { SONGS } from '../song.mjs?v=ff56413';
-import { cardLink, displayName } from './keepsake_carddata.mjs?v=ff56413';
-import { readConcerts } from './keepsake_store.mjs?v=ff56413';
+import { SONGS } from '../song.mjs?v=1b8e85a';
+import { cardLink, displayName } from './keepsake_carddata.mjs?v=1b8e85a';
+import { readConcerts } from './keepsake_store.mjs?v=1b8e85a';
 
 async function copyConcert(item, row, feedback) {
   const url = cardLink(item);
@@ -44,7 +44,7 @@ export function renderConcertBook() {
     const row = document.createElement('div');
     row.className = 'ks-book-row';
     const label = document.createElement('span');
-    label.textContent = (SONGS[item.song]?.title || 'Concert') + ' for ' + displayName(item.who)
+    label.textContent = (SONGS[item.song]?.title || 'Concert') + (item.family ? ' with the family' : ' for ' + displayName(item.who))
       + ' · ' + new Date(item.date).toLocaleDateString();
     const button = document.createElement('button');
     button.type = 'button';

@@ -1,11 +1,11 @@
-import { displayName } from './people.mjs?v=ff56413';
-import { hasSeenHelp, isHerTurn, markShown, missedHere, turnWait } from './learn_progress.mjs?v=ff56413';
-import { emit, songDetail } from './events.mjs?v=ff56413';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=ff56413';
-import { sound } from './audio.mjs?v=ff56413';
-import { save } from './main.mjs?v=ff56413';
-import { friendSings } from './play.mjs?v=ff56413';
-import { box, game, helpLines, todayKey } from './state.mjs?v=ff56413';
+import { displayName } from './people.mjs?v=1b8e85a';
+import { hasSeenHelp, isHerTurn, markShown, missedHere, turnWait } from './learn_progress.mjs?v=1b8e85a';
+import { emit, songDetail } from './events.mjs?v=1b8e85a';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=1b8e85a';
+import { sound } from './audio.mjs?v=1b8e85a';
+import { save } from './main.mjs?v=1b8e85a';
+import { friendSings } from './play.mjs?v=1b8e85a';
+import { box, game, helpLines, todayKey } from './state.mjs?v=1b8e85a';
 
 let hintTimer;
 

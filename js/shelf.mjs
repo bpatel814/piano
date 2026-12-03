@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=ff56413';
-import { sound } from './audio.mjs?v=ff56413';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=1b8e85a';
+import { sound } from './audio.mjs?v=1b8e85a';
 
 let pendingSong;
 let previewTimers = [];
@@ -85,6 +85,7 @@ function initShelf() {
     preview(pendingSong);
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
+  document.addEventListener('piano:concertopen', stopPreview);
   document.querySelector('#stages').addEventListener('pointerdown', stopPreview);
 }
 

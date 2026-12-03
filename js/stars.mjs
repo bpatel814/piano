@@ -1,6 +1,6 @@
-import { PHRASES, SONG_ID } from '../song.mjs?v=ff56413';
-import { silencePiano, sound, starChime } from './audio.mjs?v=ff56413';
-import { game } from './state.mjs?v=ff56413';
+import { PHRASES, SONG_ID } from '../song.mjs?v=1b8e85a';
+import { silencePiano, sound, starChime } from './audio.mjs?v=1b8e85a';
+import { game } from './state.mjs?v=1b8e85a';
 
 const STAR_ART = [
   'star1_sleepy',

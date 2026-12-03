@@ -1,8 +1,10 @@
-import { SONGS } from '../song.mjs?v=ff56413';
-import { readConcerts } from './keepsake_store.mjs?v=ff56413';
-import { displayName } from './people.mjs?v=ff56413';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=ff56413';
-import { replay } from './keepsake_voice.mjs?v=ff56413';
+import { SONGS } from '../song.mjs?v=1b8e85a';
+import { pastTrees } from './garden_store.mjs?v=1b8e85a';
+import { treeFrame } from './garden.mjs?v=1b8e85a';
+import { readConcerts } from './keepsake_store.mjs?v=1b8e85a';
+import { displayName } from './people.mjs?v=1b8e85a';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=1b8e85a';
+import { replay } from './keepsake_voice.mjs?v=1b8e85a';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');
@@ -31,8 +33,10 @@ export function initWall(settings) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'ks-frame';
-      button.setAttribute('aria-label', (SONGS[item.song]?.title || 'Concert') + ' for ' + displayName(item.who));
+      button.setAttribute('aria-label', (SONGS[item.song]?.title || 'Concert') +
+        (item.family ? ' with the family' : ' for ' + displayName(item.who)));
       button.append(picturePerson(item.who), pictureSong(item.song));
+      if (item.family) button.append(image('./art/keepsake/stand.webp','ks-family-stand'));
       button.onclick = () => {
         const { stage, sing } = concertScene(item);
         const from = button.getBoundingClientRect();
@@ -45,7 +49,8 @@ export function initWall(settings) {
       };
       row.append(button);
     }
-    if (!concerts.length) {
+    row.append(...pastTrees().map(treeFrame));
+    if (!row.childElementCount) {
       const empty = image('./art/keepsake/open.webp', 'ks-empty');
       row.append(empty);
     }

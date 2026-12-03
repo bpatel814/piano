@@ -1,8 +1,10 @@
-import {initTreeConcert} from './tree_concert.mjs?v=ff56413';
-import {currentSeason} from './season.mjs?v=ff56413';
-import {displayName,personImage} from './people.mjs?v=ff56413';
-import {sound} from './audio.mjs?v=ff56413';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=ff56413';
+import {branches,ornamentArt} from './tree_picture.mjs?v=1b8e85a';
+import {rememberTreePicture} from './garden_store.mjs?v=1b8e85a';
+import {initTreeConcert} from './tree_concert.mjs?v=1b8e85a';
+import {currentSeason} from './season.mjs?v=1b8e85a';
+import {displayName,personImage} from './people.mjs?v=1b8e85a';
+import {sound} from './audio.mjs?v=1b8e85a';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=1b8e85a';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';
@@ -17,10 +19,6 @@ function button(label,action,src,cls) {
   b.onclick=action;
   return b;
 }
-function positioned(img,x,y) {
-  img.style.left=(x*100)+'%'; img.style.top=(y*100)+'%';
-  return img;
-}
 function reply(note='E5') {sound(note,false,true);}
 
 export function initChristmasHill() {
@@ -28,7 +26,7 @@ export function initChristmasHill() {
   const room=document.createElement('dialog'); room.id='tree-room';
   room.setAttribute('aria-label','Decorate your Christmas tree');
   document.body.append(hill,room);
-  const concertInvitation=initTreeConcert();
+  const concert=initTreeConcert();
   let helper='Mommy', reacting=false, reactTimer;
   function react(who) {
     helper=who||'Mommy'; reacting=true; clearTimeout(reactTimer);
@@ -39,29 +37,6 @@ export function initChristmasHill() {
     reactTimer=setTimeout(()=>{reacting=false; const el=room.querySelector('.tree-helper'); if(el) el.replaceWith(helperArt());},1050);
   }
   function helperArt(){return personImage(helper,reacting?'clap':'wave','tree-helper');}
-  function ornamentArt(o) {
-    const node=document.createElement('span'); node.className='tree-ornament';
-    node.append(picture(seasonArt('ornament-'+o.color)));
-    const face=personImage(o.who,'wave','ornament-face');node.append(face);
-    return node;
-  }
-  function branches(data,large=false) {
-    const tree=document.createElement('span');tree.className='practice-tree';
-    // The child's ornaments remain visible even when the Christmas Eve lights come on.
-    tree.append(picture(seasonArt('tree-bare')));
-    if(data.star) {
-      const lights=picture(seasonArt('lights'));lights.className='tree-lights';
-      tree.append(lights);
-      const star=picture(seasonArt('star'));star.className='tree-star';tree.append(star);
-    }
-    for(const o of data.ornaments.filter(o=>o.at)) tree.append(positioned(ornamentArt(o),...o.at));
-    for(const i of learnedBells(data)){
-      const bell=picture('./art/songs/bell.webp');bell.className='tree-bell';
-      tree.append(positioned(bell,[.42,.57,.32,.51,.67][i],[.29,.36,.44,.48,.52][i]));
-    }
-    if(large) tree.classList.add('large');
-    return tree;
-  }
   function putOrnament(e) {
     const r=e.currentTarget.getBoundingClientRect();
     const x=e.detail === 0 ? .48 : (e.clientX-r.left)/r.width;
@@ -132,7 +107,7 @@ export function initChristmasHill() {
       react(near?.who||helper);reply('E5');
     };
     room.replaceChildren(close,tree,helperArt());
-    concertInvitation(room);
+    concert.invitation(room);
     if(pending){
       const b=button(pending.open?'Pick up the ornament':'Open ornament box',pending.open?()=>{
         tree.focus({preventScroll:true});
@@ -175,6 +150,7 @@ export function initChristmasHill() {
     hill.replaceChildren();
     if(!season){if(room.open)room.close();return;}
     const data=readTree();
+    rememberTreePicture(data,learnedBells(data));
     const tree=button('Visit your Christmas tree',()=>openRoom(),null,'hill-tree');
     tree.append(branches(data));hill.append(tree);
     if(data.ornaments.some(o=>!o.at))hill.append(button('Open your ornament box',()=>openRoom(true),seasonArt('gift-closed'),'hill-box'));
@@ -191,7 +167,16 @@ export function initChristmasHill() {
   }
   room.addEventListener('close',()=>{room.replaceChildren();render();});
   document.addEventListener('piano:season',render);
-  document.addEventListener('piano:picker',render);
+  document.addEventListener('piano:picker',e=>{
+    render();
+    if(e.detail.reason!=='open' || currentSeason().phase!=='day' || !concert.hasInvitation())return;
+    const day=currentSeason().day, key='birthday-piano-x-christmas-welcome';
+    try {
+      if(sessionStorage.getItem(key)===day)return;
+      sessionStorage.setItem(key,day);
+    } catch {}
+    openRoom();
+  });
   document.addEventListener('piano:songend',e=>{addSongGift(e.detail);render();});
   document.addEventListener('piano:lineowned',e=>{if(e.detail.song==='jingle'){rememberBell(e.detail.phrase);render();}});
   render();

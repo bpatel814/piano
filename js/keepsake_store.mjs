@@ -1,5 +1,5 @@
-import { FAMILY, SONGS, validPerformance } from '../song.mjs?v=ff56413';
-import { concertSongIds } from './keepsake_carddata.mjs?v=ff56413';
+import { FAMILY, SONGS, validPerformance } from '../song.mjs?v=1b8e85a';
+import { concertSongIds } from './keepsake_carddata.mjs?v=1b8e85a';
 
 const storeKey = 'birthday-piano-x-keepsake';
 
@@ -7,7 +7,8 @@ function concert(value) {
   if (!value || !FAMILY.includes(value.who) || !(Object.hasOwn(SONGS, value.song) || concertSongIds.includes(value.song))
       || !Number.isSafeInteger(value.date) || value.date <= 0 || value.date > 8640000000000000) return null;
   const notes = validPerformance(value.notes);
-  return notes && { who: value.who, song: value.song, date: value.date, notes };
+  return notes && { who: value.who, song: value.song, date: value.date, notes,
+    ...(value.family === true ? {family:true} : {}) };
 }
 
 export function readConcerts() {

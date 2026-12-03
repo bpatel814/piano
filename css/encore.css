@@ -1,6 +1,3 @@
-#tree-room .tree-concert-invite { top:8%; left:52%; width:clamp(72px,10vw,122px); height:clamp(70px,14vh,115px); border-radius:28%; background:#fff3cf; border:3px solid #ad7549; box-shadow:0 3px 0 #825135; }
-#tree-room .tree-concert-invite img:first-child { width:78%; margin-left:-12%; object-position:bottom; }
-#tree-room .tree-concert-invite img:last-child { position:absolute; right:3%; top:1%; width:37%; height:44%; }
 #encore-parent { display:block; margin:.6rem 0; }
 #encore-parent[hidden] { display:none; }
 #tree-concert { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; box-sizing:border-box; background:#f5e8cf; touch-action:manipulation; }
@@ -39,3 +36,50 @@
 
 .encore-key[data-pitch="F5"] img.idle {position:absolute; left:-31%;bottom:0; width:155%;height:67%;clip-path:inset(0 14% 0 22%);}
 .encore-again img { transform:scale(1.55); }
+
+.concert-stand { display:block; position:relative; aspect-ratio:1; }
+.concert-stand img { position:absolute; object-fit:contain; pointer-events:none; }
+.concert-stand img:first-child { inset:0; width:100%; height:100%; }
+.concert-stand img:last-child { left:53%; top:12%; width:37%; height:32%; }
+.hill-concert { display:none; }
+body.choosing:not(.selecting) .hill-concert:not([hidden]) {
+  display:block; position:fixed; z-index:53; left:50%; bottom:55%; transform:translateX(-50%);
+  width:min(14vw,21vh); aspect-ratio:1; background:transparent; border:0; padding:0; touch-action:manipulation;
+}
+.hill-concert .concert-stand { width:100%; filter:drop-shadow(0 2px 2px #56381555); }
+.hill-concert, .tree-concert-invite, #tree-concert button { -webkit-tap-highlight-color:transparent; }
+#tree-room .tree-concert-invite {
+  top:11%; left:48%; width:min(19vw,24vh); height:min(19vw,24vh); border:0; background:transparent; box-shadow:none;
+}
+#tree-room .tree-concert-invite .concert-stand { width:100%; height:100%; }
+#tree-room .concert-stand img:last-child { left:53%; top:12%; width:37%; height:32%; }
+#tree-room[data-phase='day'] .tree-concert-invite { top:16%; left:56%; width:min(22vw,32vh); height:min(22vw,32vh); }
+.ks-frame .ks-family-stand { position:absolute; bottom:14%;left:8%;width:29%; height:34%; object-fit:contain; }
+#tree-concert[data-song='birthday'] .encore-stage { background-image:url('../art/stage/garden.webp'); }
+#tree-concert[data-song='twinkle'] .encore-stage { background-image:url('../art/bedtime/room.webp'); }
+#tree-concert:is([data-song='spider'],[data-song='lamb']) .encore-stage { background-image:url('../art/songs/meadow.webp'); }
+#tree-concert[data-song='bus'] .encore-stage { background-image:url('../art/songs/road.webp'); }
+#tree-concert:not([data-song='jingle']) .encore-family { left:4%; right:4%; }
+#tree-concert[data-turn='Rayna'] .encore-place[data-who='Rayna'],
+#tree-concert[data-solo='true'] .encore-place[data-who='Rayna'] { flex-grow:1.4; height:96%; }
+#tree-concert[data-turn='Rayna'] .encore-place:not([data-who='Rayna']) .encore-person { scale:-1 1; rotate:-3deg; transform-origin:50% 98%; }
+#tree-concert[data-solo='true']:not([data-turn='finished'],[data-turn='handoff']) .encore-place:not([data-who='Rayna']) { height:71%; }
+#tree-concert[data-turn='Rayna'] .encore-place.taking-turn::after { display:none; }
+.encore-wanted-friend {
+  position:absolute; top:-27%; right:0; width:clamp(50px,6vw,82px); height:clamp(50px,6vw,82px);
+  display:grid; place-items:center; border-radius:50% 50% 50% 18%; background:#fff4d9;
+  border:3px solid #9f704d; box-shadow:0 3px 0 #684a4538; z-index:2; pointer-events:none;
+}
+.encore-wanted-friend img { width:80%;height:80%;object-fit:contain; }
+#tree-concert:not([data-turn='Rayna']) .encore-wanted-friend { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .hill-concert .concert-stand { transform-origin:center bottom; animation:encoreInvite 1.9s ease-in-out 2; }
+  @keyframes encoreInvite { 35% {rotate:-4deg;} 70% {rotate:3deg;} }
+}
+@media(max-height:500px) {
+  body.choosing:not(.selecting) .hill-concert:not([hidden]) { bottom:55%; width:18vh; }
+  .encore-wanted-friend { top:-25%; width:44px; height:44px; }
+}
+@media(orientation:portrait) and (max-width:560px) {
+  body.choosing:not(.selecting) .hill-concert:not([hidden]) { display:none; }
+}
