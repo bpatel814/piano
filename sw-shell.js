@@ -386,6 +386,7 @@ const SHELL = [
   "./css/bedtime.css",
   "./css/encore.css",
   "./css/gift.css",
+  "./css/ipad.css",
   "./css/keepsake.css",
   "./css/learn.css",
   "./css/party.css",

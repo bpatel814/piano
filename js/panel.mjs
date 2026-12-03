@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=4408dc5';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=4408dc5';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=4408dc5';
-import { leaveOrPicker, reset, save } from './main.mjs?v=4408dc5';
-import { cancelCandleCues } from './party.mjs?v=4408dc5';
-import { openPicker } from './picker.mjs?v=4408dc5';
-import { renderJar, showStickers } from './rewards.mjs?v=4408dc5';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=4408dc5';
-import { game, todayKey } from './state.mjs?v=4408dc5';
+import { emit } from './events.mjs?v=8c90843';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=8c90843';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=8c90843';
+import { leaveOrPicker, reset, save } from './main.mjs?v=8c90843';
+import { cancelCandleCues } from './party.mjs?v=8c90843';
+import { openPicker } from './picker.mjs?v=8c90843';
+import { renderJar, showStickers } from './rewards.mjs?v=8c90843';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=8c90843';
+import { game, todayKey } from './state.mjs?v=8c90843';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -19,11 +19,13 @@ function cancelTonePreview() {
 
 function setBackgroundPaused(settings) {
   if (settings.open) {
-    const panel = settings.parentElement;
-    for (const sibling of panel.parentElement.children) {
-      if (sibling === panel || sibling.inert) continue;
-      sibling.inert = true;
-      pausedControls.add(sibling);
+    // Rooms and hill invitations can also be mounted directly on the body.
+    for (let panel = settings.parentElement; panel !== document.body; panel = panel.parentElement) {
+      for (const sibling of panel.parentElement.children) {
+        if (sibling === panel || sibling.inert) continue;
+        sibling.inert = true;
+        pausedControls.add(sibling);
+      }
     }
     return;
   }
@@ -453,6 +455,10 @@ function initStages() {
 }
 
 function initFullscreen() {
+  // iPad Safari can present a desktop Mac user agent, including on the Home Screen.
+  const ipad = /iPad/i.test(navigator.userAgent) ||
+    (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const displayMode = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)');
   document.querySelector('#fullscreen-retry').onclick = requestImmersive;
 
   fullscreenButton.onclick = () => {
@@ -467,6 +473,12 @@ function initFullscreen() {
   };
 
   function syncFullscreenStatus() {
+    const mode = fullscreenOn() ? 'fullscreen' : displayMode.matches || navigator.standalone ? 'installed' : '';
+    const root = document.documentElement;
+    const previousMode = root.dataset.ipadChrome;
+    if (ipad && mode) root.dataset.ipadChrome = mode;
+    else delete root.dataset.ipadChrome;
+    if (previousMode !== root.dataset.ipadChrome) document.dispatchEvent(new Event('piano:ipadlayout'));
     syncFullscreenButton();
     document.querySelector('#fullscreen-status').textContent = fullscreenOn()
       ? 'Fullscreen is on.'
@@ -478,6 +490,8 @@ function initFullscreen() {
   }
 
   syncFullscreenStatus();
+  displayMode.addEventListener('change', syncFullscreenStatus);
+  window.addEventListener('pageshow', syncFullscreenStatus);
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((t) =>
     document.addEventListener(t, syncFullscreenStatus),
   );

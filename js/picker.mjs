@@ -1,13 +1,13 @@
-import { initChristmasHill } from './xmas_home.mjs?v=4408dc5';
-import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=4408dc5';
-import { emit, songDetail } from './events.mjs?v=4408dc5';
-import { displayName, setPersonArt, personImage } from './people.mjs?v=4408dc5';
-import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=4408dc5';
-import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=4408dc5';
-import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=4408dc5';
-import { sfx } from './audio.mjs?v=4408dc5';
-import { showFamily } from './family.mjs?v=4408dc5';
-import { interruptPiano } from './keyboard.mjs?v=4408dc5';
+import { initChristmasHill } from './xmas_home.mjs?v=8c90843';
+import { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice } from './shelf.mjs?v=8c90843';
+import { emit, songDetail } from './events.mjs?v=8c90843';
+import { displayName, setPersonArt, personImage } from './people.mjs?v=8c90843';
+import { FAMILY, PHRASES, SONG_ID } from '../song.mjs?v=8c90843';
+import { buildBirthdays, dailyInvite, decorateInvite, rememberPlay, resetTodayPlays, takeHatMoment } from './today_invite.mjs?v=8c90843';
+import { answerPerson, cancelWalk, startPickerIdle, stopPickerIdle, walkToStage } from './today_motion.mjs?v=8c90843';
+import { sfx } from './audio.mjs?v=8c90843';
+import { showFamily } from './family.mjs?v=8c90843';
+import { interruptPiano } from './keyboard.mjs?v=8c90843';
 import {
   copy,
   copyActive,
@@ -16,12 +16,12 @@ import {
   scheduleIdleCue,
   startPiece,
   updateParentNote,
-} from './ladder.mjs?v=4408dc5';
-import { reset, save, words } from './main.mjs?v=4408dc5';
-import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=4408dc5';
-import { endCelebration } from './party.mjs?v=4408dc5';
-import { renderJar } from './rewards.mjs?v=4408dc5';
-import { game, todayKey } from './state.mjs?v=4408dc5';
+} from './ladder.mjs?v=8c90843';
+import { reset, save, words } from './main.mjs?v=8c90843';
+import { closeStageSettings, requestImmersive, syncPanel } from './panel.mjs?v=8c90843';
+import { endCelebration } from './party.mjs?v=8c90843';
+import { renderJar } from './rewards.mjs?v=8c90843';
+import { game, todayKey } from './state.mjs?v=8c90843';
 
 const picker = document.querySelector('#birthday-pictures');
 
@@ -256,7 +256,9 @@ function initPicker() {
       clearPickerHints();
       stopPickerIdle(picker);
       clearHatMoment();
-      requestImmersive();
+      // The installed iPad app already fills the screen. Requesting element
+      // fullscreen here would add the system exit button on every song choice.
+      if (document.documentElement.dataset.ipadChrome !== 'installed') requestImmersive();
       if (!game.muted) {
         try {
           game.audio ??= new AudioContext();

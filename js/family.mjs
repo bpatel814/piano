@@ -1,10 +1,10 @@
-import { initPartyTouches } from './party_moves.mjs?v=4408dc5';
-import { initDance } from './party_dance.mjs?v=4408dc5';
-import { seatFamily } from './party_layout.mjs?v=4408dc5';
-import { FAMILY } from '../song.mjs?v=4408dc5';
-import { game } from './state.mjs?v=4408dc5';
+import { initPartyTouches } from './party_moves.mjs?v=8c90843';
+import { initDance } from './party_dance.mjs?v=8c90843';
+import { seatFamily } from './party_layout.mjs?v=8c90843';
+import { FAMILY } from '../song.mjs?v=8c90843';
+import { game } from './state.mjs?v=8c90843';
 
-import { personArt, setPersonArt } from './people.mjs?v=4408dc5';
+import { personArt, setPersonArt } from './people.mjs?v=8c90843';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;
@@ -84,6 +84,11 @@ function drawnRect(e) {
 
 function familyObstacles(kbTop) {
   const out = [];
+  if (document.documentElement.dataset.ipadChrome) {
+    // Leave headroom for the tallest guest's upward cheer below the status strip.
+    const top = document.querySelector('.topbar').getBoundingClientRect().top;
+    out.push({ l: 0, r: innerWidth, t: 0, b: top + 20 });
+  }
   document
     .querySelectorAll(
       'button,[data-party-obstacle],.topbar a,#cake .cake-art,#candles .reward-flame,#birthday-guest-art,#firefly-jar,body.twinkle #star-row .song-star',
@@ -248,6 +253,7 @@ function initFamily() {
 
   new MutationObserver(() => requestAnimationFrame(layoutFamily)).observe(document.querySelector('#stage-scene'), { childList: true, subtree: true });
   window.addEventListener('resize', () => layoutFamily());
+  document.addEventListener('piano:ipadlayout', layoutFamily);
 
   if (typeof ResizeObserver !== 'undefined' && document.querySelector('.keyboard-window'))
     new ResizeObserver(() => layoutFamily()).observe(document.querySelector('.keyboard-window'));

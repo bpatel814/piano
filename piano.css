@@ -989,6 +989,7 @@ html.boot-failed main {
   -webkit-user-select: text;
   user-select: text;
 }
+body:has(#settings[open]) main { z-index: 70; }
 #settings[data-theme="dark"][open] {
   --p-bg: #2b2733;
   --p-fg: #f3eefa;

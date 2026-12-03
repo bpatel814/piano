@@ -1,9 +1,9 @@
-import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=4408dc5';
-import { audioReady } from './audio.mjs?v=4408dc5';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=4408dc5';
-import { game, todayKey } from './state.mjs?v=4408dc5';
-import { beatSound } from './beat_sound.mjs?v=4408dc5';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=4408dc5';
+import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=8c90843';
+import { audioReady } from './audio.mjs?v=8c90843';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=8c90843';
+import { game, todayKey } from './state.mjs?v=8c90843';
+import { beatSound } from './beat_sound.mjs?v=8c90843';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=8c90843';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), markers=document.querySelector('#line-markers');
@@ -27,7 +27,7 @@ export function initBeat() {
       const edge=markers.getBoundingClientRect(), right=document.querySelector('#child-free').getBoundingClientRect().left;
       const fits=edge.right+button.offsetWidth+5<right;
       button.style.left=(fits?edge.right+3:edge.left)+'px';
-      button.style.top=fits?'var(--edge)':(edge.bottom+3)+'px';
+      button.style.top=fits?'var(--ipad-top, var(--edge))':(edge.bottom+3)+'px';
     }
   }
   function hush() {
@@ -103,6 +103,7 @@ export function initBeat() {
   for(const event of ['picker','songstart','songend','free'])document.addEventListener('piano:'+event,stop);
   document.addEventListener('piano:tuneback',e=>{if(e.detail.state==='start')stop();});
   document.addEventListener('piano:lineowned',controls);
+  document.addEventListener('piano:ipadlayout',controls);
   document.addEventListener('piano:reset',()=>{deleteBeatHistory();stop();panelText();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   window.addEventListener('blur',stop);window.addEventListener('resize',controls);

@@ -1,10 +1,10 @@
-import { initBeat } from './beat.mjs?v=4408dc5';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=4408dc5';
-import { game } from './state.mjs?v=4408dc5';
-import { replay } from './keepsake_voice.mjs?v=4408dc5';
-import { personArt, setPersonArt } from './people.mjs?v=4408dc5';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=4408dc5';
-import { dailyLine, enableLearning, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=4408dc5';
+import { initBeat } from './beat.mjs?v=8c90843';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=8c90843';
+import { game } from './state.mjs?v=8c90843';
+import { replay } from './keepsake_voice.mjs?v=8c90843';
+import { personArt, setPersonArt } from './people.mjs?v=8c90843';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=8c90843';
+import { dailyLine, enableLearning, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=8c90843';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',

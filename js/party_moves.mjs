@@ -1,5 +1,5 @@
-import { sound } from './audio.mjs?v=4408dc5';
-import { prefersStill, react } from './family_reactions.mjs?v=4408dc5';
+import { sound } from './audio.mjs?v=8c90843';
+import { prefersStill, react } from './family_reactions.mjs?v=8c90843';
 
 const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5','Valley friend':'G5',Rayna:'F5'};
 
