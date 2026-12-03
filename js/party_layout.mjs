@@ -4,7 +4,9 @@ export function seatFamily(layer, floor, obstacles, sizes) {
   const actors = Array.from(layer.children);
   const width = innerWidth;
   const isPhone = innerHeight <= 500;
-  const maxHeight = isPhone ? Math.min(110,innerHeight*.30) : Math.min(204,width*.166);
+  const birthday = document.body.dataset.songScene === 'birthday';
+  const maxHeight = isPhone ? Math.min(110,innerHeight*.30) :
+    birthday ? Math.min(264,width*.214,floor*.4) : Math.min(204,width*.166);
   const minHeight = Math.min(maxHeight,isPhone ? 90 : width*.1465);
   const margin = 5;
   const overlap = (a,b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -14,7 +16,8 @@ export function seatFamily(layer, floor, obstacles, sizes) {
     const x = actors.length === 1 ? .25 : .065 + .87*i/(actors.length-1);
     return {img,ratio:w/h,x,y:front ? .945 : .665};
   }).sort((a,b)=>b.ratio-a.ratio);
-  const heights = [maxHeight,(maxHeight+minHeight)/2,minHeight,minHeight*.92,minHeight*.82,minHeight*.72];
+  const heights = [maxHeight,...(birthday && !isPhone ? [maxHeight*.95,maxHeight*.90] : []),
+    (maxHeight+minHeight)/2,minHeight,minHeight*.92,minHeight*.82,minHeight*.72];
   // Crowded sets can have room on both sides while the center is occupied by a toy.
   // Seat from either aisle before reducing the size of everyone on stage.
   const from = x => [...order].sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));

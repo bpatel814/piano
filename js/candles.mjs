@@ -1,12 +1,13 @@
-import { emit } from './events.mjs?v=861ffae';
-import { KEYS } from '../song.mjs?v=861ffae';
-import { sfx, sound } from './audio.mjs?v=861ffae';
-import { guestHop, singNote } from './family.mjs?v=861ffae';
-import { save } from './main.mjs?v=861ffae';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=861ffae';
-import { setPersonArt, displayName } from './people.mjs?v=861ffae';
-import { nextPerson } from './picker.mjs?v=861ffae';
-import { game, status } from './state.mjs?v=861ffae';
+import { emit } from './events.mjs?v=ff56413';
+import { KEYS } from '../song.mjs?v=ff56413';
+import { sfx, sound } from './audio.mjs?v=ff56413';
+import { guestHop, singNote } from './family.mjs?v=ff56413';
+import { save } from './main.mjs?v=ff56413';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=ff56413';
+import { setPersonArt, displayName } from './people.mjs?v=ff56413';
+import { nextPerson } from './picker.mjs?v=ff56413';
+import { game, status } from './state.mjs?v=ff56413';
+import { hasSeenHelp, learningOn, ownedLines } from './learn_progress.mjs?v=ff56413';
 
 let answerAt = 0;
 
@@ -328,10 +329,27 @@ function renderCandles() {
     }
     row.append(b);
   });
+  syncCandleLearning();
   const next = game.candles.findIndex(Boolean),
     paw = document.querySelector('#candle-paw');
   paw.hidden = !game.cakeReady || next < 0;
   layoutCandles();
+}
+
+function syncCandleLearning(turn) {
+  if (document.body.dataset.songScene !== 'birthday') return;
+  const enabled = learningOn(), owned = enabled ? ownedLines('birthday') : [];
+  const waiting = turn ? turn.waiting : game.nextCue?.turn && !hasSeenHelp(game.state);
+  const active = turn ? turn.phrase : game.state.phrase;
+  for (const button of document.querySelectorAll('#candles button')) {
+    const i = Number(button.dataset.i), won = owned.includes(i);
+    button.classList.toggle('mine', won);
+    button.classList.toggle('my-turn', enabled && !!waiting && active === i && !game.state.complete && !game.free);
+    const record = enabled && window.pianoLearning?.lineProgress?.('birthday',i);
+    button.style.setProperty('--found', (record?.total ? Math.min(1,record.best/record.total) : 0)*100 + '%');
+    if (won) button.setAttribute('aria-description','Line '+(i+1)+' played independently');
+    else button.removeAttribute('aria-description');
+  }
 }
 
 // The Today picker handles 'next-person' itself. The foundation picker emits 'choose'
@@ -352,6 +370,12 @@ function initNextWave() {
 }
 function initCandles() {
   initNextWave();
+  for (const event of ['lineprogress','lineowned','lineturn']) {
+    document.addEventListener('piano:' + event, ({detail}) => {
+      if (detail.song === 'birthday') syncCandleLearning(event === 'lineturn' ? detail : null);
+    });
+  }
+  document.querySelector('#line-learning-on')?.addEventListener('change', () => queueMicrotask(() => syncCandleLearning()));
   new ResizeObserver(layoutCandles).observe(document.querySelector('#cake'));
   addEventListener('resize', () => requestAnimationFrame(layoutCandles));
 

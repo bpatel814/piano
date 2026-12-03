@@ -1,9 +1,9 @@
-import { KEYS, SONGS } from '../song.mjs?v=861ffae';
-import { musicBox } from './keepsake_voice.mjs?v=861ffae';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=861ffae';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=861ffae';
-import { closeStageSettings } from './panel.mjs?v=861ffae';
-import { game } from './state.mjs?v=861ffae';
+import { KEYS, SONGS } from '../song.mjs?v=ff56413';
+import { musicBox } from './keepsake_voice.mjs?v=ff56413';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=ff56413';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=ff56413';
+import { closeStageSettings } from './panel.mjs?v=ff56413';
+import { game } from './state.mjs?v=ff56413';
 
 const tune=SONGS.jingle;
 const cast=['Mommy','Daddy','Grandpa','Hiralba','Ba'];

@@ -112,6 +112,76 @@ body.celebrating :is(#child-pick,#child-again) { min-width:64px; min-height:64px
 #family-scene[data-restored] .fam { animation:none; }
 body:has(#family-scene[data-restored]) .keyboard-window { transition:none; }
 
+/* Her four lines live on this cake. The garden opens onto the same lawn as the family finale. */
+body[data-song-scene="birthday"]:not(.choosing,.free-play,.celebrating) #stage::before {
+  content:''; position:absolute; inset:0;
+  background:url('../art/stage/garden.webp') center 49% / 100% 125% no-repeat;
+  mask-image:none; -webkit-mask-image:none;
+}
+body[data-song-scene="birthday"] #firefly-jar { visibility:hidden; }
+body[data-song-scene="birthday"] .flying-firefly:not(.candle-firefly),
+body[data-song-scene="birthday"] :is(.party-jar-fly,.orbit-firefly,.party-firefly) { display:none; }
+body[data-song-scene="birthday"]:has(#garden-visitors) #line-markers { display:none; }
+/* The birthday cake replaces the marker row the band uses to position its button. */
+body[data-song-scene="birthday"]:has(#garden-visitors) #beat-along {
+  left:max(var(--ipad-corner-width,0px),calc(var(--edge) + var(--btn) + 10px)) !important;
+  top:var(--ipad-top,var(--edge)) !important;
+}
+body[data-song-scene="birthday"]:not(.celebrating,.free-play) #cake {
+  top:calc(var(--band) - var(--cake-h) - min(5.5vh,45px));
+}
+body[data-song-scene="birthday"]:not(.celebrating,.free-play) #cake::before {
+  content:''; position:absolute; width:119%; height:46%; left:-9.5%; bottom:-19%;
+  background:url('../art/party/picnic-table.webp') center / 100% 100% no-repeat;
+}
+#garden-visitors { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.garden-visitor { position:absolute; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 3px 1px #5c443e3f); }
+.garden-visitor:nth-child(1) { left:81%; width:15%; height:48%; bottom:14%; }
+.garden-visitor:nth-child(2) { left:71%; width:13%; height:37%; bottom:33%; }
+.garden-visitor:nth-child(3) { left:90%; width:10%; height:34%; bottom:38%; }
+.celebrating #garden-visitors, .free-play #garden-visitors { visibility:hidden; }
+body.birthday-today #birthday-guest::before, body.birthday-today #birthday-guest::after {
+  content:''; position:absolute; width:25%; height:44%; bottom:47%; left:-8%;
+  background:url('../art/today/balloon.webp') center / contain no-repeat;
+  rotate:-10deg; transform-origin:bottom;
+}
+body.birthday-today #birthday-guest::after { left:-12%; bottom:43%; rotate:-24deg; filter:hue-rotate(185deg); }
+body[data-song-scene="birthday"] #candles .candle>img:first-child {
+  filter:hue-rotate(132deg) saturate(.52);
+}
+body[data-song-scene="birthday"] #candles .candle::after {
+  content:''; position:absolute; inset:0;
+  background:url('../art/valley/candle-unlit.webp') center/contain no-repeat;
+  clip-path:inset(calc(100% - var(--found,0%)) 0 0);
+}
+body[data-song-scene="birthday"] #candles .mine .candle>img:first-child { filter:drop-shadow(0 0 4px #fff2a0); }
+body[data-song-scene="birthday"] #candles .mine .candle::after {
+  inset:17% -2% auto; height:73%; clip-path:none;
+  background-image:url('../art/season/star.webp');
+  filter:drop-shadow(0 1px 2px #983d13);
+}
+body[data-song-scene="birthday"] #candles button:not(.mine) .reward-flame { filter:hue-rotate(-22deg) saturate(.76); }
+body[data-song-scene="birthday"]:not(.celebrating,.cake-ready,.party) #candles .mine[data-lit="false"] .candle::before {
+  content:''; position:absolute; left:-10%; top:-59%; width:120%; height:82%;
+  background:url('../art/valley/flame-glow.webp') center / contain no-repeat;
+}
+body[data-song-scene="birthday"] #candles .my-turn .candle { filter:drop-shadow(0 0 4px white) drop-shadow(0 0 8px #f7c14d); }
+body[data-song-scene="birthday"]:has(.my-turn) #birthday-guest-art { rotate:2deg; }
+body[data-serving="balloon"] :is(#cake .cake-art,#candles) { visibility:hidden; }
+#party-balloon {
+  position:fixed; z-index:44; width:clamp(70px,10vw,125px); height:clamp(96px,21vh,172px);
+  bottom:calc(100% - var(--band) + 7px); left:57%; translate:-50% 0;
+  background:none; padding:0; border:0; cursor:pointer; touch-action:none;
+}
+#party-balloon img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+body:has(#settings[open]) #party-balloon { visibility:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .garden-visitor { animation:guestArrives .78s ease-out both; }
+  @keyframes guestArrives { from { opacity:0; translate:20% -3%; } }
+  #party-balloon:not([data-flying]) img { animation:partyBalloonBob 3.5s ease-in-out infinite; }
+  @keyframes partyBalloonBob { 50% {transform:translateY(-3%) rotate(4deg);} }
+}
+
 @media (orientation:landscape) and (max-width:700px) {
   body.celebrating.twinkle.night:not([data-song-scene]) #star-row { left:15%; right:23%; }
 }

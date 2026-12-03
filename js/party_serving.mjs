@@ -1,7 +1,8 @@
-import { sound } from './audio.mjs?v=861ffae';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=861ffae';
-import { stillMotion } from './party_dance.mjs?v=861ffae';
-import { react } from './family_reactions.mjs?v=861ffae';
+import { sound } from './audio.mjs?v=ff56413';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=ff56413';
+import { stillMotion } from './party_dance.mjs?v=ff56413';
+import { react } from './family_reactions.mjs?v=ff56413';
+import { offerBalloon } from './party_balloon.mjs?v=ff56413';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
@@ -9,6 +10,7 @@ const center = r => ({x:r.left+r.width/2,y:r.top+r.height/2});
 const pause = ms => new Promise(done=>setTimeout(done,ms));
 
 export function clearPlates() {
+  document.querySelector('#party-balloon')?.remove();
   document.querySelector('#party-plates')?.remove();
   document.querySelectorAll('.serving-float,.serving-heart').forEach(el=>el.remove());
   delete document.querySelector('#birthday-guest').dataset.fed;
@@ -73,7 +75,11 @@ async function feed(table,button,im,person) {
   if (actors().every(el=>el.dataset.fed==='yes') && !table.dataset.shared) {
     table.dataset.shared='yes';
     // The child may start a new party during the cheer. Clear only this table.
-    setTimeout(()=>table.remove(),2400);
+    setTimeout(()=>{
+      if (!table.isConnected) return;
+      table.remove();
+      offerBalloon();
+    },2400);
     await pause(680);
     if (table.isConnected) { familyCheer();guestHop(true); }
   }

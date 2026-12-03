@@ -1,5 +1,5 @@
-import { displayName } from './people.mjs?v=861ffae';
-import { todayKey } from './state.mjs?v=861ffae';
+import { displayName } from './people.mjs?v=ff56413';
+import { todayKey } from './state.mjs?v=ff56413';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;
@@ -48,12 +48,18 @@ function takeHatMoment(day, everyone) {
   return {who, dance};
 }
 
+function birthdayDate(data, who) {
+  return data.birthdays?.[who] ?? (who === 'Rayna' ? [4, 4] : null);
+}
+
+export function birthdayToday(who, data = read(), now = new Date()) {
+  const date = birthdayDate(data, who);
+  return Array.isArray(date) && date[0] === now.getMonth() + 1 && date[1] === now.getDate();
+}
+
 function dailyInvite(names, mainFamily, played) {
   const day = todayKey(), data = read(), previous = data.invitation;
-  const now = new Date(), birthdays = names.filter(who => {
-    const date = data.birthdays?.[who];
-    return Array.isArray(date) && date[0] === now.getMonth()+1 && date[1] === now.getDate();
-  });
+  const now = new Date(), birthdays = names.filter(who => birthdayToday(who, data, now));
   if (birthdays.length) {
     const who = birthdays.includes(previous?.who) ? previous.who : birthdays[0];
     if (previous?.day !== day || previous.who !== who || previous.birthday !== true) {
@@ -129,7 +135,7 @@ function buildBirthdays(names, onChange) {
     day.setAttribute('aria-label', label + ' birthday day');
     month.add(new Option('Month', ''));
     months.forEach((name, index) => month.add(new Option(name, String(index+1))));
-    const stored = read().birthdays?.[who];
+    const stored = birthdayDate(read(), who);
     if (Array.isArray(stored) && Number.isInteger(stored[0]) && monthLengths[stored[0]-1])
       month.value = String(stored[0]);
     function fillDays(selected) {
@@ -147,6 +153,7 @@ function buildBirthdays(names, onChange) {
       const data = read();
       data.birthdays = {...data.birthdays};
       if (month.value) data.birthdays[who] = [Number(month.value), Number(day.value)];
+      else if (who === 'Rayna') data.birthdays[who] = [];
       else delete data.birthdays[who];
       write(data);
       onChange();
