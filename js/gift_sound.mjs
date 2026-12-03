@@ -17,6 +17,8 @@ export function giftSound(ctx, destination, kind) {
   }
   if (kind === 'laugh') {
     [[175,0],[165,.21],[147,.44]].forEach(([pitch,t]) => tone(pitch,t,.235,.082,[[1,.7],[2,1],[3,.65],[5,.18]]));
+  } else if (kind === 'finale') {
+    [[523.25,.2],[659.25,.38],[783.99,.56],[1046.5,.78]].forEach(([pitch,t]) => tone(pitch,t,.7,.045,[[1,1],[2,.2],[3,.06]]));
   } else if (kind === 'unwrap') {
     tone(392,0,.24,.065,[[1,1],[2,.28],[3,.12]]);
     tone(587.33,.12,.44,.065,[[1,1],[2,.24],[3,.08]]);

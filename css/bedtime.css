@@ -1,4 +1,9 @@
 #bedtime-room { display:none; }
+body.twinkle:not(.choosing,.free-play):has(#bedtime-room) .valley-backdrop {
+  background: linear-gradient(#986356 40%,#89564e 60%,#68414b);
+  filter:brightness(var(--bed-light,1));
+}
+body.twinkle:not(.choosing,.free-play):has(#bedtime-room) .valley-backdrop img { visibility:hidden; }
 body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #stage::before {
   content:''; position:absolute; inset:0;
   background:url('../art/bedtime/room.webp') center / 100% 100% no-repeat;

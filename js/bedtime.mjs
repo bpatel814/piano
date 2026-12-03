@@ -1,6 +1,6 @@
-import { FAMILY } from '../song.mjs?v=1b8e85a';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=1b8e85a';
-import { game } from './state.mjs?v=1b8e85a';
+import { FAMILY } from '../song.mjs?v=faf7f7a';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=faf7f7a';
+import { game } from './state.mjs?v=faf7f7a';
 
 const toys = [
   ['Bear','plush_bear_idle'], ['Unicorn Kitty','plush_unicorn_kitty_idle'], ['Chellar','stories_black-cat'],

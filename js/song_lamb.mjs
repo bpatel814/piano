@@ -1,6 +1,6 @@
-import { sound } from './audio.mjs?v=1b8e85a';
-import { game } from './state.mjs?v=1b8e85a';
-import { hotspot, image, pulse, world } from './song_world.mjs?v=1b8e85a';
+import { sound } from './audio.mjs?v=faf7f7a';
+import { game } from './state.mjs?v=faf7f7a';
+import { hotspot, image, pulse, world } from './song_world.mjs?v=faf7f7a';
 
 export const lamb = world('dance', el => {
   const meadow = hotspot(el,'meadow','Play with the lamb',()=>{},null);

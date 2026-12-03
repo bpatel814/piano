@@ -1,9 +1,9 @@
-import { starChime } from './audio.mjs?v=1b8e85a';
-import { PHRASES } from '../song.mjs?v=1b8e85a';
-import { clearGiftRecord, giftParty } from './gift_party.mjs?v=1b8e85a';
-import { personImage, setPersonArt } from './people.mjs?v=1b8e85a';
-import { game } from './state.mjs?v=1b8e85a';
-import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=1b8e85a';
+import { starChime } from './audio.mjs?v=faf7f7a';
+import { PHRASES } from '../song.mjs?v=faf7f7a';
+import { clearGiftRecord, giftParty } from './gift_party.mjs?v=faf7f7a';
+import { personImage, setPersonArt } from './people.mjs?v=faf7f7a';
+import { game } from './state.mjs?v=faf7f7a';
+import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=faf7f7a';
 
 const pitches = [523.25, 587.33, 659.25, 783.99, 880];
 export const jingle = world('ride', el => {
@@ -21,6 +21,7 @@ export const jingle = world('ride', el => {
   const harness = document.createElement('div'); harness.className = 'bell-harness'; el.append(harness);
   function ring(button) {
     if (!button || !el.dataset.finished) return;
+    el.classList.add('bells-awake');
     starChime(pitches[Number(button.dataset.bell)]);
     pulse(button.firstChild, [{rotate:'0deg'},{rotate:'18deg'},{rotate:'-11deg'},{rotate:'0deg'}], 460);
   }
@@ -58,8 +59,13 @@ export const jingle = world('ride', el => {
   let tree, leaveParty, earned = false, poseTimer;
   const length = PHRASES.reduce((n,line)=>n+line.length,0);
   if (!game.state.complete) clearGiftRecord();
-  function drawRide(state) {
+  function drawRide(state, prior) {
     el.style.setProperty('--travel', state.complete ? 1 : state.phrase/5);
+    if (prior && !state.complete) {
+      const side = (prior.note % 2 ? 1 : -1);
+      pulse(rider,[{translate:'0 0',rotate:'0deg'},
+        {translate:'0 -6%',rotate:(side*4)+'deg',offset:.38},{translate:'0 0',rotate:'0deg'}],360);
+    }
     if (!tree) return;
     const played = state.complete ? length : PHRASES.slice(0,state.phrase).reduce((n,line)=>n+line.length,0)+state.note;
     document.body.style.setProperty('--road-position', (100*played/length)+'%');
@@ -70,7 +76,6 @@ export const jingle = world('ride', el => {
     if (tree.dataset.pose !== treePose) {
       tree.src='./art/season/tree-'+treePose+'.webp'; tree.dataset.pose=treePose;
     }
-    if (played && !state.complete) pulse(rider,[{translate:'0 0'},{translate:'0 -2.5%'},{translate:'0 0'}],210);
   }
   function arrive() {
     if (tree && !leaveParty) leaveParty=giftParty(el,who,earned);

@@ -44,6 +44,8 @@ body[data-season="xmas"][data-song-scene="jingle"]:has(#settings[open]) .jingle-
 .gift-party .gift-hand { position:absolute; z-index:2; left:68%; top:70%; width:clamp(19px,3.3vw,39px); height:clamp(19px,3.3vw,39px); animation:giftPoint 4s infinite; }
 .gift-party .gift-sack .gift-hand {top:59%;}
 .gift-party img.gift-drag { position:fixed; width:clamp(46px,7vw,84px); height:clamp(46px,7vw,84px); translate:-50% -50%; z-index:4; }
+.gift-party .gift-family { transition:filter .6s ease; }
+.gift-party[data-finale="true"] .gift-family { filter:drop-shadow(0 0 12px #ffd98acc); }
 @keyframes giftPoint { 0%,42%,100% {opacity:0;} 56%,82% {opacity:1;} 72% {transform:translate(-10%,-10%);} }
 @media (orientation:landscape) and (max-height:500px) and (min-width:700px) {
   .gift-party .gift-family { left:18%; right:1%; top:auto; bottom:28%; height:48%; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:1fr; gap:0; }

@@ -1,9 +1,9 @@
-import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=1b8e85a';
-import { audioReady } from './audio.mjs?v=1b8e85a';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=1b8e85a';
-import { game, todayKey } from './state.mjs?v=1b8e85a';
-import { beatSound } from './beat_sound.mjs?v=1b8e85a';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=1b8e85a';
+import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=faf7f7a';
+import { audioReady } from './audio.mjs?v=faf7f7a';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=faf7f7a';
+import { game, todayKey } from './state.mjs?v=faf7f7a';
+import { beatSound } from './beat_sound.mjs?v=faf7f7a';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=faf7f7a';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), markers=document.querySelector('#line-markers');
@@ -15,7 +15,7 @@ export function initBeat() {
   const picture=new Image();picture.src='./art/valley/music-note.png';picture.alt='';button.append(picture);
   // The stage passes taps through; mount this interactive control alongside the main surface.
   document.body.append(button);
-  let clock, tick, next, idleAt, tempo, track, level, chord, along=false, bus, motion;
+  let clock, tick, next, idleAt, tempo, track, level, chord, along=false, bus, motion, beatFraction=0;
   const lights=new Map();
   const available=()=>learningOn() && !document.hidden && !panel.open && !game.free && !game.state.complete &&
     !document.body.matches('.choosing,.celebrating,.free-play');
@@ -83,11 +83,24 @@ export function initBeat() {
     if(!learningOn() || document.hidden || panel.open || game.free || document.body.matches('.choosing,.celebrating'))return;
     const at=detail.struckAt ?? performance.now(), units=SONGS[detail.song].beats[detail.phrase][detail.note];
     if(!detail.correct || !detail.advanced) {track.reset();level=0;if(!along)hush();return;}
+    const previousLevel=level;
     const result=track.tap(at,units,along);tempo=result.tempo;level=result.level;
     chord=chordFor(detail.key,detail.song);
     if(typeof result.steady==='boolean')recordSpacing(detail.song,todayKey(),result.steady);
     idleAt=at+Math.max(4200,Math.max(4,units+2)*tempo);
-    if(!clock && !game.state.complete)begin(at);
+    // Let her note cue the first audible bass beat at the tempo she established.
+    // The explicit count-in already has its own downbeat.
+    if(!game.state.complete && (!clock || (!along && !previousLevel && level))) {
+      clearTimeout(clock);
+      beatFraction=0;
+      begin(at);
+    } else if(!game.state.complete && !along && level && result.steady && beatFraction===0) {
+      // If this beat has already sounded, align the following one instead of doubling it.
+      clearTimeout(clock);
+      next=next-at>tempo/2 ? at+tempo : at;
+      clock=setTimeout(step,Math.max(0,next-performance.now()));
+    }
+    beatFraction=(beatFraction+units)%1;
     if(!level && !along)hush();
     longNote(detail,units);
   }

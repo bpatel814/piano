@@ -1,5 +1,21 @@
 /* Animate the painting while its large touch target stays still. */
+body.choosing[data-hill-rest="true"] .valley-backdrop {
+  filter:brightness(.86) saturate(.9);
+}
+body.choosing[data-hill-rest="true"] .valley-backdrop::before {
+  content:''; position:absolute; z-index:2; inset:0; pointer-events:none;
+  background:
+    url('../art/songs/moon.webp') 60% 21% / auto 9% no-repeat,
+    linear-gradient(to bottom,#6b4a945e, #ffbe7b38 58%,transparent);
+}
+body.choosing[data-hill-rest="true"][data-season-phase="eve"] .valley-backdrop::before { background:none; }
+body.choosing:has(#christmas-hill:is([data-invitation="box"],[data-invitation="eve"])) #birthday-pictures button > img:first-child {
+  animation:none;
+}
 @media (prefers-reduced-motion: no-preference) {
+  body.choosing:not(.selecting)[data-hill-rest="true"] #birthday-pictures button > img:first-child {
+    animation:todayGoodbye 1.2s ease-in-out both;
+  }
   body.choosing #birthday-pictures button > img:first-child {
     transform-origin: 50% 96%;
     animation: todayBreathe var(--breath-period) ease-in-out var(--breath-delay) infinite alternate;

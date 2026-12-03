@@ -1,9 +1,9 @@
-import { FAMILY } from '../song.mjs?v=1b8e85a';
-import { game } from './state.mjs?v=1b8e85a';
-import { audioReady } from './audio.mjs?v=1b8e85a';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=1b8e85a';
-import { giftSound } from './gift_sound.mjs?v=1b8e85a';
-import { pulse } from './song_world.mjs?v=1b8e85a';
+import { FAMILY } from '../song.mjs?v=faf7f7a';
+import { game } from './state.mjs?v=faf7f7a';
+import { audioReady } from './audio.mjs?v=faf7f7a';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=faf7f7a';
+import { giftSound } from './gift_sound.mjs?v=faf7f7a';
+import { pulse } from './song_world.mjs?v=faf7f7a';
 
 const recordKey = 'birthday-piano-x-jingle-gifts';
 const seasonArt = name => './art/season/'+name+'.webp';
@@ -103,7 +103,7 @@ export function giftParty(world, who, clapping) {
       const waiting=wrapped.has(name);
       button.dataset.gift=done?'open':waiting?'wrapped':'waiting';
       button.setAttribute('aria-label', (waiting?'Open the present for ':done?'Celebrate with ':'Give a present to ')+displayName(name));
-      const seated = !oneRow.matches && order.indexOf(name)<5;
+      const seated = !oneRow.matches && order.indexOf(name)<5 && !(last && lastOpen);
       setPersonArt(person,name,seated?'sit':done?'cheer':waiting?'gift':'wave');
       button.dataset.seated=String(seated);
       parcel.hidden=!waiting&&!done; parcel.src=done?treasures[name]:seasonArt('gift-closed');
@@ -128,9 +128,19 @@ export function giftParty(world, who, clapping) {
     } else { bounce(person); return; }
     remember(); update();
   }
+  // When Rayna opens her own last present, the whole family thanks her in a gentle wave.
+  let finaleTimers=[];
+  function finale() {
+    finaleTimers.forEach(clearTimeout); finaleTimers=[];
+    sound('finale'); scene.dataset.finale='true';
+    order.forEach((name,i)=>finaleTimers.push(setTimeout(()=>{
+      const {person}=guests.get(name); setPersonArt(person,name,'clap'); bounce(person);
+    },180*i)));
+    finaleTimers.push(setTimeout(()=>{delete scene.dataset.finale; update();},180*order.length+1500));
+  }
   function take() {
     if (allOpen()) {
-      if (!lastOpen) {lastOpen=true; sound('unwrap'); remember();}
+      if (!lastOpen) {lastOpen=true; sound('unwrap'); remember(); update(); finale(); return;}
       bounce(topGift);
     } else { carrying=true; bounce(topGift); }
     update();
@@ -172,6 +182,7 @@ export function giftParty(world, who, clapping) {
   return () => {
     clearTimeout(laughTimer);
     clearTimeout(clapTimer);
+    finaleTimers.forEach(clearTimeout);
     oneRow.removeEventListener('change',update);
     guestSettings.removeEventListener('click',refreshGuests);
     scene.remove();

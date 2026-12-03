@@ -1,10 +1,10 @@
-import { KEYS, SONGS } from '../song.mjs?v=1b8e85a';
-import { musicBox } from './keepsake_voice.mjs?v=1b8e85a';
-import { keepConcert } from './keepsake_store.mjs?v=1b8e85a';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=1b8e85a';
-import { displayName, personArt, personImage } from './people.mjs?v=1b8e85a';
-import { closeStageSettings } from './panel.mjs?v=1b8e85a';
-import { game } from './state.mjs?v=1b8e85a';
+import { KEYS, SONGS } from '../song.mjs?v=faf7f7a';
+import { musicBox } from './keepsake_voice.mjs?v=faf7f7a';
+import { keepConcert } from './keepsake_store.mjs?v=faf7f7a';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=faf7f7a';
+import { displayName, personArt, personImage } from './people.mjs?v=faf7f7a';
+import { closeStageSettings } from './panel.mjs?v=faf7f7a';
+import { game } from './state.mjs?v=faf7f7a';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Valley friend'];

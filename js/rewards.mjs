@@ -1,16 +1,27 @@
-import './keepsake_sticker.mjs?v=1b8e85a';
-import { initWall } from './keepsake_wall.mjs?v=1b8e85a';
-import { renderConcertBook } from './keepsake_book.mjs?v=1b8e85a';
-import { keepConcert } from './keepsake_store.mjs?v=1b8e85a';
-import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=1b8e85a';
-import { sfx, silencePiano, sound } from './audio.mjs?v=1b8e85a';
-import { save } from './main.mjs?v=1b8e85a';
-import { box, game, status } from './state.mjs?v=1b8e85a';
+import './keepsake_sticker.mjs?v=faf7f7a';
+import { initWall } from './keepsake_wall.mjs?v=faf7f7a';
+import { renderConcertBook } from './keepsake_book.mjs?v=faf7f7a';
+import { keepConcert } from './keepsake_store.mjs?v=faf7f7a';
+import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=faf7f7a';
+import { sfx, silencePiano, sound } from './audio.mjs?v=faf7f7a';
+import { save } from './main.mjs?v=faf7f7a';
+import { box, game, status } from './state.mjs?v=faf7f7a';
+
+// Keep the old reward and its saved count available for a future return.
+const showFireflyJar = false;
 
 function burstJar() {
   const jar = document.querySelector('#firefly-jar');
   if (!jar || game.jarResetTimer || document.body.dataset.guestMood==='sleepy') return;
   jar.classList.add('jar-full');
+  game.jarResetTimer = setTimeout(() => {
+    game.jarResetTimer = 0;
+    jar.classList.remove('jar-full');
+    game.incentive = { ...game.incentive, fireflies: 0 };
+    renderJar();
+    save();
+  }, 1200);
+  if (!showFireflyJar) return;
   sfx('jarfull');
   const r = jar.getBoundingClientRect();
   for (let k = 0; k < 7; k++) {
@@ -25,19 +36,14 @@ function burstJar() {
     document.body.append(f);
     setTimeout(() => f.remove(), 650);
   }
-  game.jarResetTimer = setTimeout(() => {
-    game.jarResetTimer = 0;
-    jar.classList.remove('jar-full');
-    game.incentive = { ...game.incentive, fireflies: 0 };
-    renderJar();
-    save();
-  }, 1200);
 }
 
 function renderJar() {
   const jar = document.querySelector('#firefly-jar'),
     lights = document.querySelector('#jar-lights');
   lights.replaceChildren();
+  jar.hidden = !showFireflyJar;
+  if (!showFireflyJar) return;
   for (let i = 0; i < Math.min(JAR_FULL, game.incentive.fireflies); i++) {
     const light = document.createElement('span');
     light.className = 'jar-light';
@@ -45,11 +51,10 @@ function renderJar() {
     light.style.top = `${60 - Math.floor(i / 5) * 8}%`;
     lights.append(light);
   }
-  jar.hidden = false;
 }
 
 function flyToJar(key) {
-  if (document.body.dataset.guestMood==='sleepy') return;
+  if (!showFireflyJar || document.body.dataset.guestMood==='sleepy') return;
   const source = key?.getBoundingClientRect?.(),
     target = document.querySelector('#firefly-jar')?.getBoundingClientRect?.();
   if (!source || !target || !document.body?.append) return;

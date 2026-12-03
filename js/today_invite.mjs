@@ -1,5 +1,5 @@
-import { displayName } from './people.mjs?v=1b8e85a';
-import { todayKey } from './state.mjs?v=1b8e85a';
+import { displayName } from './people.mjs?v=faf7f7a';
+import { todayKey } from './state.mjs?v=faf7f7a';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;
@@ -18,8 +18,16 @@ function write(data) {
   try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
 }
 
+export function songsToday(day=todayKey(), data=read()) {
+  const count=data.daySongs?.day===day ? data.daySongs.count : 0;
+  const listeners=Object.values(data.lastPlayed || {}).filter(last=>last===day).length;
+  return Math.min(3,Math.max(Number.isSafeInteger(count) ? count : 0,listeners));
+}
+
 function rememberPlay(who, newHat) {
   const data = read();
+  const day=todayKey();
+  data.daySongs={day,count:Math.min(3,songsToday(day,data)+1)};
   data.lastPlayed = {...data.lastPlayed, [who]:todayKey()};
   if (newHat) data.pendingHat = {who, day:todayKey()};
   write(data);
@@ -32,6 +40,7 @@ function resetTodayPlays() {
     data.lastPlayed = Object.fromEntries(Object.entries(history).filter(([, last]) => last !== day));
   }
   delete data.pendingHat;
+  delete data.daySongs;
   delete data.danceDay;
   write(data);
 }

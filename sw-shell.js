@@ -381,6 +381,7 @@ const SHELL = [
   "./art/valley/ui_home.webp",
   "./art/valley/ui_sound_off.webp",
   "./art/valley/ui_sound_on.webp",
+  "./art/xmas/christmas-eve.webp",
   "./art/xmas/crumbs.webp",
   "./art/xmas/fox.webp",
   "./art/xmas/milk.webp",

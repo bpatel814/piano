@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=1b8e85a';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=1b8e85a';
-import { save } from './main.mjs?v=1b8e85a';
-import { box, game, status } from './state.mjs?v=1b8e85a';
+import { tuneBack } from './events.mjs?v=faf7f7a';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=faf7f7a';
+import { save } from './main.mjs?v=faf7f7a';
+import { box, game, status } from './state.mjs?v=faf7f7a';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 

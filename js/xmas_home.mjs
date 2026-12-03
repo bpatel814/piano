@@ -1,10 +1,10 @@
-import {branches,ornamentArt} from './tree_picture.mjs?v=1b8e85a';
-import {rememberTreePicture} from './garden_store.mjs?v=1b8e85a';
-import {initTreeConcert} from './tree_concert.mjs?v=1b8e85a';
-import {currentSeason} from './season.mjs?v=1b8e85a';
-import {displayName,personImage} from './people.mjs?v=1b8e85a';
-import {sound} from './audio.mjs?v=1b8e85a';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=1b8e85a';
+import {branches,ornamentArt} from './tree_picture.mjs?v=faf7f7a';
+import {rememberTreePicture} from './garden_store.mjs?v=faf7f7a';
+import {initTreeConcert} from './tree_concert.mjs?v=faf7f7a';
+import {currentSeason} from './season.mjs?v=faf7f7a';
+import {displayName,personImage} from './people.mjs?v=faf7f7a';
+import {sound} from './audio.mjs?v=faf7f7a';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=faf7f7a';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';
@@ -106,7 +106,15 @@ export function initChristmasHill() {
         Math.hypot(x-a.at[0],y-a.at[1])-Math.hypot(x-b.at[0],y-b.at[1]))[0];
       react(near?.who||helper);reply('E5');
     };
-    room.replaceChildren(close,tree,helperArt());
+    const made=data.ornaments.filter(o=>o.at).at(-1);
+    const maker=made?.who || 'Mommy';
+    const photo=document.createElement('div');
+    photo.className='tree-family-photo'; photo.setAttribute('role','img');
+    photo.setAttribute('aria-label',made ? 'Rayna and '+displayName(maker)+' with the ornament on the tree' : 'A family picture of Rayna and Mama');
+    photo.append(personImage('Rayna','wave','photo-person'));
+    if(maker!=='Rayna') photo.append(personImage(maker,'wave','photo-person'));
+    if(made) photo.append(picture(seasonArt('ornament-'+made.color)));
+    room.replaceChildren(close,tree,photo,helperArt());
     concert.invitation(room);
     if(pending){
       const b=button(pending.open?'Pick up the ornament':'Open ornament box',pending.open?()=>{
@@ -148,13 +156,15 @@ export function initChristmasHill() {
   function render() {
     const {season,day,phase}=currentSeason();
     hill.replaceChildren();
-    if(!season){if(room.open)room.close();return;}
+    if(!season){delete hill.dataset.invitation;if(room.open)room.close();return;}
     const data=readTree();
     rememberTreePicture(data,learnedBells(data));
+    hill.dataset.invitation = data.ornaments.some(o=>!o.at) ? 'box' :
+      phase==='eve' && !(data.cookie && data.milk && data.star) ? 'eve' : '';
     const tree=button('Visit your Christmas tree',()=>openRoom(),null,'hill-tree');
     tree.append(branches(data));hill.append(tree);
     if(data.ornaments.some(o=>!o.at))hill.append(button('Open your ornament box',()=>openRoom(true),seasonArt('gift-closed'),'hill-box'));
-    else if(phase==='eve'||phase==='day') hill.append(button(phase==='eve'?'Set out cookies for Santa':'Visit your Christmas stocking',()=>openRoom(),seasonArt(phase==='eve'?'cookie':'stocking'),'hill-box'));
+    else if(hill.dataset.invitation==='eve'||phase==='day') hill.append(button(phase==='eve'?'Set out cookies for Santa':'Visit your Christmas stocking',()=>openRoom(),seasonArt(phase==='eve'?'cookie':'stocking'),'hill-box'));
     if(data.santaDay!==day){
       const santa=button('Say hello to Santa',()=>{
         changeTree(d=>{d.santaDay=day;});santa.replaceChildren(picture(seasonArt('santa-laugh')));reply('G4');

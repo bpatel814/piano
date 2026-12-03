@@ -1,4 +1,4 @@
-import { sound } from './audio.mjs?v=1b8e85a';
+import { sound } from './audio.mjs?v=faf7f7a';
 
 const calls = {
   Rayna:['G4','A4','C5'], Mommy:['C5','B4','G4'], Daddy:['G4','B4','D5'], Ba:['E5','D5','C5'],
@@ -20,7 +20,8 @@ function startPickerIdle(picker) {
   stopPickerIdle(picker);
   const wave = () => {
     if (!document.body.matches('.choosing:not(.selecting)')) return;
-    if (!reduced.matches && !document.hidden && !document.querySelector('#settings').open) {
+    const parcel=document.querySelector('#christmas-hill[data-invitation="box"], #christmas-hill[data-invitation="eve"]');
+    if (!parcel && document.body.dataset.hillRest!=='true' && !reduced.matches && !document.hidden && !document.querySelector('#settings').open) {
       const visible = [...picker.children].filter(card => card.clientWidth);
       const card = visible[turn++ % visible.length];
       card?.classList.add('today-wave');
