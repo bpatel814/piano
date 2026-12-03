@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=8c90843';
-import { observeTap } from './learn_progress.mjs?v=8c90843';
+import { emit, songDetail } from './events.mjs?v=861ffae';
+import { hasSeenHelp, isHerTurn, observeTap } from './learn_progress.mjs?v=861ffae';
 import {
   JAR_FULL,
   SONG_ID,
@@ -11,17 +11,17 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=8c90843';
-import { silencePiano, sound } from './audio.mjs?v=8c90843';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=8c90843';
-import { guestHop, singNote } from './family.mjs?v=8c90843';
-import { showCue } from './keyboard.mjs?v=8c90843';
-import { consumeEchoKey } from './together.mjs?v=8c90843';
-import { activity, copyAfterTap, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=8c90843';
-import { save, words } from './main.mjs?v=8c90843';
-import { shootingStars } from './party.mjs?v=8c90843';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=8c90843';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=8c90843';
+} from '../song.mjs?v=861ffae';
+import { silencePiano, sound } from './audio.mjs?v=861ffae';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=861ffae';
+import { guestHop, singNote } from './family.mjs?v=861ffae';
+import { showCue } from './keyboard.mjs?v=861ffae';
+import { consumeEchoKey } from './together.mjs?v=861ffae';
+import { activity, copyAfterTap, helpAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=861ffae';
+import { save, words } from './main.mjs?v=861ffae';
+import { shootingStars } from './party.mjs?v=861ffae';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=861ffae';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=861ffae';
 
 let wrongStreak = 0;
 
@@ -108,7 +108,12 @@ function hit(key, keyboardOrigin) {
       document.querySelector('#stages').classList.add('has-news');
     }
   }
-  let result = game.state.stage === 1 ? press(game.state, key) : practicePress(game.state, key);
+  if (key!==wanted) helpAfterMiss(prior);
+  // Magic still carries the melody. During her own turn only, give one miss
+  // back to her so she can find this same note before the glow comes on.
+  const exploring=prior.stage===1 && !correct && isHerTurn(prior) && !hasSeenHelp(prior);
+  let result = exploring ? {state:prior,sound:key,advanced:false} :
+    prior.stage === 1 ? press(prior, key) : practicePress(prior, key);
   game.state = result.state;
   if (result.sound)
     sound(
@@ -236,7 +241,7 @@ function hit(key, keyboardOrigin) {
     game.state.extraHelp && !prior.extraHelp && !box.querySelector('.key.call');
   if (prior.stage !== 4 || result.advanced || needsByHeartHelp) hints();
   refreshNextCue();
-  if (nudgePending && !game.state.complete && !game.cakeReady) {
+  if (nudgePending && !game.state.complete && !game.cakeReady && !isHerTurn(game.state)) {
     showPaw();
     const target = box.querySelector(`[data-note="${PHRASES[game.state.phrase]?.[game.state.note]}"]`);
     if (target) {

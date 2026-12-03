@@ -1,10 +1,11 @@
-import { displayName } from './people.mjs?v=8c90843';
-import { hasSeenHelp, isHerTurn, markShown } from './learn_progress.mjs?v=8c90843';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=8c90843';
-import { sound } from './audio.mjs?v=8c90843';
-import { save } from './main.mjs?v=8c90843';
-import { friendSings } from './play.mjs?v=8c90843';
-import { box, game, helpLines, todayKey } from './state.mjs?v=8c90843';
+import { displayName } from './people.mjs?v=861ffae';
+import { hasSeenHelp, isHerTurn, markShown, missedHere, turnWait } from './learn_progress.mjs?v=861ffae';
+import { emit, songDetail } from './events.mjs?v=861ffae';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=861ffae';
+import { sound } from './audio.mjs?v=861ffae';
+import { save } from './main.mjs?v=861ffae';
+import { friendSings } from './play.mjs?v=861ffae';
+import { box, game, helpLines, todayKey } from './state.mjs?v=861ffae';
 
 let hintTimer;
 
@@ -232,6 +233,10 @@ function clearGlowRamp() {
   game.nextCue?.key.classList.remove('glow-warm', 'glow-strong');
 }
 
+function announceTurn(waiting) {
+  emit('lineturn',{...songDetail(),phrase:game.state.phrase,note:game.state.note,waiting});
+}
+
 function refreshNextCue() {
   const { stage, phrase, note } = game.state;
   const expected =
@@ -255,7 +260,7 @@ function refreshNextCue() {
   clearGlowRamp();
   game.nextCue?.key.classList.remove('cue-active', 'quiet-cue', 'soft-cue');
   game.nextCue = key ? { key, stage, phrase, note, turn } : null;
-  if (!key) return;
+  if (!key) { announceTurn(false); return; }
   key.classList.add('cue-active');
   if (turn) {
     const cue=game.nextCue;
@@ -265,14 +270,19 @@ function refreshNextCue() {
       key.classList.remove('quiet-cue');
       key.classList.add('soft-cue');
       markShown(game.state);
+      announceTurn(false);
       if (stage >= 3) helpLines.add(phrase);
     };
     key.classList.remove('call','hint','peek');
     key.classList.add('quiet-cue');
     if (hasSeenHelp(game.state)) reveal();
-    else turnTimer=setTimeout(reveal,note>0 && PHRASES[phrase][note]===PHRASES[phrase][note-1] ? 2300 : 1500);
+    else {
+      announceTurn(true);
+      turnTimer=setTimeout(reveal,turnWait(game.state));
+    }
     return;
   }
+  announceTurn(false);
   if (stage >= 3) key.classList.add('quiet-cue');
   if (stage !== 2) return;
   markShown(game.state);
@@ -290,6 +300,14 @@ function refreshNextCue() {
       scheduleIdleCue(3000);
     }
   }, 3000);
+}
+
+// One exploratory miss leaves room for a correction. A second miss invites help.
+function helpAfterMiss(state) {
+  if (!isHerTurn(state) || !missedHere(state) || hasSeenHelp(state)) return;
+  markShown(state);
+  if (game.nextCue) game.nextCue.turn=false;
+  refreshNextCue();
 }
 
 // Grown-up settings interrupt child guidance, not the song or the replay controls.
@@ -407,6 +425,7 @@ export {
   handCue,
   hintTimer,
   hints,
+  helpAfterMiss,
   idleTimer,
   initAutoMove,
   initIdle,

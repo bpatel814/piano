@@ -1093,6 +1093,36 @@ body:has(#settings[open]) main { z-index: 70; }
     transform: translateX(8px);
   }
 }
+#coach {
+  background: var(--p-card);
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  border-radius: 14px;
+}
+#coach-summary { font-size: clamp(17px, 2.3vh, 21px); font-weight: 650; line-height: 1.35; margin: .35em 0; }
+#coach-tip { margin: .4em 0; }
+#coach-week { display: flex; flex-wrap: wrap; column-gap: .6em; margin-block: .65em; }
+#coach-week span { display: inline-flex; align-items: center; gap: .2em; font-size: .84em; }
+#coach-week i { width: .65em; height: .65em; border: 1px solid currentColor; border-radius: 50%; }
+#coach-week [data-played] i { background: var(--p-accent); }
+#coach-week [data-gold] i { background: #f1be43; border-color: #865e0d; }
+#coach #line-progress { margin: .4em 0 0; }
+#coach #line-progress summary { cursor: pointer; padding-block: .4em; }
+@media (min-width: 850px) and (min-height: 500px) {
+  #settings-view:not([hidden]) {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px 12px;
+    align-items:start;
+  }
+  #settings-view > :is(#coach,.panel-grid,#songbook-section,details[open]) { grid-column:1/-1; }
+  #settings-view #coach { padding-block:8px; margin-bottom:4px; }
+  #settings-view #coach-week { margin-block:.4em; }
+  #settings-view > details { margin:0; }
+  #settings-view > details > summary { padding-block:8px; }
+  #settings-view #songbook-section { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; }
+  #songbook-section > :not(.ks-book) { grid-column:1; }
+  #songbook-section .ks-book { grid-column:2; grid-row:1/span 4; }
+  #songbook-section p { margin-block:.3em; }
+}
 #parent-note {
   margin: 0 0 6px;
   padding: 6px 10px;

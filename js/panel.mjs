@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=8c90843';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=8c90843';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=8c90843';
-import { leaveOrPicker, reset, save } from './main.mjs?v=8c90843';
-import { cancelCandleCues } from './party.mjs?v=8c90843';
-import { openPicker } from './picker.mjs?v=8c90843';
-import { renderJar, showStickers } from './rewards.mjs?v=8c90843';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=8c90843';
-import { game, todayKey } from './state.mjs?v=8c90843';
+import { emit } from './events.mjs?v=861ffae';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=861ffae';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=861ffae';
+import { leaveOrPicker, reset, save } from './main.mjs?v=861ffae';
+import { cancelCandleCues } from './party.mjs?v=861ffae';
+import { openPicker } from './picker.mjs?v=861ffae';
+import { renderJar, showStickers } from './rewards.mjs?v=861ffae';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=861ffae';
+import { game, todayKey } from './state.mjs?v=861ffae';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -166,7 +166,8 @@ function unlockPanel() {
   });
   syncPanel();
   updateParentNote();
-  document.querySelector('#parent-note').focus({ preventScroll: true });
+  document.querySelector('#settings').scrollTop = 0;
+  document.querySelector('#coach-summary').focus({ preventScroll: true });
 }
 
 const RESET_CONFIRM_MS = 4000;

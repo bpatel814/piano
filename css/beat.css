@@ -1,4 +1,5 @@
 #beat-along { position:fixed; z-index:48; pointer-events:auto; top:var(--edge); width:48px; height:48px; padding:4px; border:0; border-radius:50%; background:#fff6d9; box-shadow:0 2px 6px #30224545; touch-action:manipulation; }
+#beat-along { left:max(var(--ipad-corner-width,0px),calc(var(--edge) + var(--btn) + 8px)); top:var(--ipad-top,var(--edge)); }
 #beat-along img { width:100%; height:100%; object-fit:contain; }
 #beat-along[aria-pressed="true"] { outline:3px solid #b77c35; background:#fff1ae; }
 #beat-along[hidden],body:is(.free-play,.celebrating,.choosing) #beat-along { display:none; }

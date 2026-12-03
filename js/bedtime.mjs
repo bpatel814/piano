@@ -1,6 +1,6 @@
-import { FAMILY } from '../song.mjs?v=8c90843';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=8c90843';
-import { game } from './state.mjs?v=8c90843';
+import { FAMILY } from '../song.mjs?v=861ffae';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=861ffae';
+import { game } from './state.mjs?v=861ffae';
 
 const toys = [
   ['Bear','plush_bear_idle'], ['Unicorn Kitty','plush_unicorn_kitty_idle'], ['Chellar','stories_black-cat'],
@@ -53,7 +53,7 @@ export function makeBedroom() {
     event.detail.handled=true;
     room.dataset.heard='true';
     clearTimeout(noticeTimer);
-    noticeTimer=setTimeout(()=>delete room.dataset.heard,800);
+    noticeTimer=setTimeout(()=>delete room.dataset.heard,event.type==='piano:lineowned'?2200:800);
   }
   for (const type of ['lineowned','recovered'])
     document.addEventListener('piano:'+type,quietNotice,{signal:listeners.signal});

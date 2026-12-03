@@ -1,4 +1,4 @@
-import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=8c90843';
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=861ffae';
 export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.
@@ -85,7 +85,7 @@ export function initDance() {
     const target = detail.song === 'bus' ? document.querySelector('.driver-seat .rider') : art;
     if (!target) return;
     detail.handled = true;
-    react(target,stillMotion()?['proud']:['clap','proud'],300,1050);
+    react(target,stillMotion()?['proud']:['clap','proud'],300,2200);
   });
   const picker = document.querySelector('#birthday-pictures');
   new MutationObserver(records => {

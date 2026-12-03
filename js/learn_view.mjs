@@ -1,10 +1,11 @@
-import { initBeat } from './beat.mjs?v=8c90843';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=8c90843';
-import { game } from './state.mjs?v=8c90843';
-import { replay } from './keepsake_voice.mjs?v=8c90843';
-import { personArt, setPersonArt } from './people.mjs?v=8c90843';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=8c90843';
-import { dailyLine, enableLearning, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=8c90843';
+import { renderCoach } from './coach.mjs?v=861ffae';
+import { initBeat } from './beat.mjs?v=861ffae';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=861ffae';
+import { game } from './state.mjs?v=861ffae';
+import { replay } from './keepsake_voice.mjs?v=861ffae';
+import { personArt, setPersonArt } from './people.mjs?v=861ffae';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=861ffae';
+import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=861ffae';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -14,32 +15,86 @@ const el = id => document.getElementById(id);
 function badge(song) {
   const img = new Image(); img.alt=''; img.src=marker[song]; return img;
 }
+function token(song,p) {
+  const shell=document.createElement('span');
+  shell.className='line-token';
+  shell.classList.toggle('owned',p.owned);
+  shell.style.setProperty('--empty',Math.round(100*(1-p.best/p.total))+'%');
+  const base=badge(song),fill=badge(song);
+  fill.className='line-fill';shell.append(base,fill);
+  return shell;
+}
 function marks() {
-  const row=el('line-markers'), gold=ownedLines(SONG_ID);
-  row.hidden=!learningOn() || (!gold.length && game.state.stage===1);
-  const target=dailyLine(SONG_ID);
-  const signature=[SONG_ID,gold.join(),target].join('/');
+  const row=el('line-markers');
+  row.hidden=!learningOn();
+  const lines=SONGS[SONG_ID].phrases.map((_,i)=>lineProgress(SONG_ID,i));
+  const signature=[SONG_ID,game.state.phrase,lines.map(p=>p.best).join()].join('/');
   if (row.dataset.lines!==signature) {
     row.dataset.lines=signature;
-    row.replaceChildren(...SONGS[SONG_ID].phrases.map((_,i)=>{
-      const img=badge(SONG_ID);
-      img.classList.toggle('owned',gold.includes(i));
-      img.classList.toggle('current',i===target);
-      return img;
+    row.replaceChildren(...lines.map((p,i)=>{
+      const shell=token(SONG_ID,p);
+      shell.classList.toggle('current',i===game.state.phrase);
+      return shell;
     }));
   }
   for (const b of document.querySelectorAll('#song-choices [data-song]')) {
-    const song=b.dataset.song, wins=ownedLines(song);
-    const count=learningOn()?wins.length:0;
-    if (Number(b.dataset.gold || 0)===count) continue;
-    b.dataset.gold=count;
+    const song=b.dataset.song;
+    const entries=SONGS[song].phrases.map((_,i)=>lineProgress(song,i));
+    const wins=entries.filter(p=>p.owned).length;
+    const best=entries.reduce((a,p)=>p.best/p.total>a.best/a.total?p:a,entries[0]);
+    const stamp=[learningOn(),wins,best.best,best.total].join('/');
+    if (b.dataset.progress===stamp) continue;
+    b.dataset.progress=stamp; b.dataset.gold=wins;
     b.querySelector('.line-cover')?.remove();
-    if (count) {
+    if (learningOn() && best.best) {
       const strip=document.createElement('span');
       strip.className='line-cover';
-      strip.append(...wins.map(()=>badge(song))); b.append(strip);
+      strip.setAttribute('aria-hidden','true');
+      strip.append(token(song,best));
+      if (wins) {
+        const count=document.createElement('b'); count.textContent=wins; strip.append(count);
+      }
+      b.append(strip);
     }
   }
+}
+function initTurnPicture() {
+  const stage=el('stage'),bubble=document.createElement('div'), picture=new Image();
+  bubble.id='turn-bubble'; bubble.hidden=true; bubble.setAttribute('aria-hidden','true'); picture.alt='';
+  picture.src='./art/learn/your-turn.webp';
+  bubble.append(picture);stage.append(bubble);
+  let awardTimer, award=false;
+  function place() {
+    const person=document.querySelector('.sleigh-rider,.driver-seat .rider,.bedtime-host img') || el('birthday-guest-art');
+    const r=person.getBoundingClientRect(), box=stage.getBoundingClientRect();
+    const size=bubble.getBoundingClientRect();
+    const x=r.left+r.width*.83, y=r.top+r.height*.14-size.height*.64;
+    bubble.style.left=Math.max(8,Math.min(innerWidth-size.width-8,x))+'px';
+    bubble.style.top=Math.max(Math.min(64,innerHeight*.12),Math.min(box.bottom-size.height-4,y))+'px';
+  }
+  function show() {
+    const active=learningOn() && !game.free && !document.hidden &&
+      !el('settings').open && !document.body.matches('.choosing,.free-play,[data-together="echo"]');
+    const waiting=active && !game.state.complete && game.nextCue?.turn && !hasSeenHelp(game.state);
+    stage.toggleAttribute('data-line-waiting',Boolean(waiting));
+    bubble.hidden=!active || (!award && !waiting);
+    if (bubble.hidden) return;
+    bubble.dataset.kind=award?'won':'invite';
+    const src=award?marker[SONG_ID]:'./art/learn/your-turn.webp';
+    if (picture.getAttribute('src')!==src) picture.src=src;
+    place();
+  }
+  function stop() { clearTimeout(awardTimer);award=false;show(); }
+  document.addEventListener('piano:lineowned',e=>{
+    if (!e.detail.first || !learningOn()) return;
+    clearTimeout(awardTimer);award=true;show();
+    awardTimer=setTimeout(()=>{award=false;show();},2600);
+  });
+  for (const event of ['picker','free','songstart','reset']) document.addEventListener('piano:'+event,stop);
+  document.addEventListener('piano:lineturn',show);
+  el('settings').addEventListener('toggle',show);window.addEventListener('resize',show);
+  document.addEventListener('visibilitychange',show);
+  show();
 }
 const label=day=>new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 function weekStats(days, ago) {
@@ -57,6 +112,7 @@ function panel() {
   const song=el('line-progress-song').value, record=recordFor(song), lines=SONGS[song].phrases.length;
   const n=ownedLines(song).length;
   el('line-overview').textContent='· '+SONGS[song].title+' · '+n+' of '+lines+' gold';
+  renderCoach(song);
   const next=!learningOn()?'the usual cues are on':n===lines?'she can try a whole concert':
     record.ready?'today she gets first turn on line '+(dailyLine(song)+1):'she can follow the glow first';
   el('line-summary').textContent=SONGS[song].title+' has '+n+' of '+lines+' lines in gold, and '+next+'.';
@@ -65,7 +121,10 @@ function panel() {
   el('line-days').textContent=days.length?'Played '+days.map(label).join(', ')+'.':'No play days yet.';
   el('line-dates').replaceChildren(...SONGS[song].phrases.map((_,i)=>{
     const item=document.createElement('li'), won=record.gold[i];
-    item.textContent=won?.length?'Played independently since '+label(won[0])+' ('+won.length+' '+(won.length===1?'day':'days')+').':'Still learning.';
+    const progress=window.pianoLearning?.lineProgress?.(song,i);
+    item.textContent=won?.length?'Played independently since '+label(won.slice().sort()[0])+' ('+won.length+' '+(won.length===1?'day':'days')+').':
+      progress?.best?'Found '+progress.best+' of '+progress.total+' notes before the glow in one try.':'Still learning.';
+    if(progress?.recoveries) item.textContent+=' Found her way back '+progress.recoveries+(progress.recoveries===1?' time.':' times.');
     return item;
   }));
   for (const [id,field] of [['line-then','first'],['line-now','latest']]) {
@@ -105,9 +164,9 @@ export function initLineView() {
     marks(); panel();
   };
   function refresh() { marks(); if(el('settings').open) panel(); }
-  for(const event of ['lineowned','lineend','songend','songstart','picker','reset','free'])
+  for(const event of ['lineprogress','lineowned','lineend','songend','songstart','picker','reset','free'])
     document.addEventListener('piano:'+event,refresh);
-  document.addEventListener('piano:songstart',()=>{select.value=SONG_ID;});
+  document.addEventListener('piano:songstart',()=>{select.value=SONG_ID; if(el('settings').open) panel();});
   // A song scene may supply its own rider animation. React once using the onstage portrait otherwise.
   function notice(event,pose) {
     queueMicrotask(()=>{
@@ -124,5 +183,5 @@ export function initLineView() {
   }
   document.addEventListener('piano:lineowned',e=>notice(e,'cheer'));
   document.addEventListener('piano:recovered',e=>notice(e,'clap'));
-  refresh(); panel(); initBeat();
+  refresh(); panel(); initTurnPicture(); initBeat();
 }

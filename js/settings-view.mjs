@@ -25,10 +25,30 @@ export function mountSettings() {
       </div>
     </div>
     <div id="settings-view" hidden>
-      <p id="parent-note" tabindex="-1">Progress will appear here.</p>
+      <section id="coach" aria-labelledby="coach-title">
+        <h3 id="coach-title">How she’s doing</h3>
+        <p id="coach-summary" tabindex="-1"></p>
+        <p id="coach-tip"></p>
+        <div id="coach-week" aria-label="Practice over the last seven days"></div>
+      <details id="line-progress">
+        <summary>Lines, dates and recordings <span id="line-overview"></span></summary>
+        <label><input id="line-learning-on" type="checkbox"> Let Rayna try a line before the glow</label>
+        <label>Song <select id="line-progress-song"></select></label>
+        <p id="line-summary"></p>
+        <p id="line-history"></p>
+        <details><summary>Lines and days played</summary>
+          <ol id="line-dates"></ol><p id="line-days"></p>
+        </details>
+        <p>Listen to the keys she touched, including her timing and any extra notes.</p>
+        <button id="line-then" type="button">Then</button>
+        <button id="line-now" type="button">Now</button>
+        <span id="line-listening" role="status"></span>
+      </details>
+      </section>
       <div class="panel-grid">
         <section aria-label="Step">
           <h3>Step</h3>
+          <p id="parent-note" tabindex="-1">Progress will appear here.</p>
           <label id="auto-move-row">
             <input type="checkbox" id="auto-move" disabled checked />
             Automatic (recommended)
@@ -91,20 +111,6 @@ export function mountSettings() {
         <summary>Birthdays</summary>
         <p>On their birthday, their picture holds three balloons. Dates stay on this device.</p>
         <div id="today-dates"></div>
-      </details>
-      <details id="line-progress">
-        <summary>Playing by herself <span id="line-overview"></span></summary>
-        <label><input id="line-learning-on" type="checkbox"> Let Rayna try a line before the glow</label>
-        <label>Song <select id="line-progress-song"></select></label>
-        <p id="line-summary"></p>
-        <p id="line-history"></p>
-        <details><summary>Lines and days played</summary>
-          <ol id="line-dates"></ol><p id="line-days"></p>
-        </details>
-        <p>Listen to the keys she touched, including her timing and any extra notes.</p>
-        <button id="line-then" type="button">Then</button>
-        <button id="line-now" type="button">Now</button>
-        <span id="line-listening" role="status"></span>
       </details>
       <section id="songbook-section" aria-labelledby="songbook-title">
         <h3 id="songbook-title">Songbook</h3>

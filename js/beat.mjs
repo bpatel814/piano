@@ -1,9 +1,9 @@
-import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=8c90843';
-import { audioReady } from './audio.mjs?v=8c90843';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=8c90843';
-import { game, todayKey } from './state.mjs?v=8c90843';
-import { beatSound } from './beat_sound.mjs?v=8c90843';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=8c90843';
+import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=861ffae';
+import { audioReady } from './audio.mjs?v=861ffae';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=861ffae';
+import { game, todayKey } from './state.mjs?v=861ffae';
+import { beatSound } from './beat_sound.mjs?v=861ffae';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=861ffae';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), markers=document.querySelector('#line-markers');
@@ -21,13 +21,13 @@ export function initBeat() {
     !document.body.matches('.choosing,.celebrating,.free-play');
   function panelText(){paragraph.textContent=timingSummary(select.value);}
   function controls() {
-    button.hidden=!available() || ownedLines(SONG_ID).length!==SONGS[SONG_ID].phrases.length;
+    button.hidden=!available() || !ownedLines(SONG_ID).length;
     button.setAttribute('aria-pressed',String(along));
-    if(!button.hidden){
-      const edge=markers.getBoundingClientRect(), right=document.querySelector('#child-free').getBoundingClientRect().left;
-      const fits=edge.right+button.offsetWidth+5<right;
-      button.style.left=(fits?edge.right+3:edge.left)+'px';
-      button.style.top=fits?'var(--ipad-top, var(--edge))':(edge.bottom+3)+'px';
+    if (!button.hidden) {
+      const row=markers.getBoundingClientRect();
+      const right=document.querySelector('#child-free').getBoundingClientRect().left;
+      // Scene-native birthday candles can replace this row entirely.
+      button.style.left=row.width && row.right+button.offsetWidth+10<right ? (row.right+6)+'px' : '';
     }
   }
   function hush() {
@@ -86,7 +86,7 @@ export function initBeat() {
     const result=track.tap(at,units,along);tempo=result.tempo;level=result.level;
     chord=chordFor(detail.key,detail.song);
     if(typeof result.steady==='boolean')recordSpacing(detail.song,todayKey(),result.steady);
-    idleAt=at+Math.max(4,units+2)*tempo;
+    idleAt=at+Math.max(4200,Math.max(4,units+2)*tempo);
     if(!clock && !game.state.complete)begin(at);
     if(!level && !along)hush();
     longNote(detail,units);

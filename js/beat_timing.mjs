@@ -1,4 +1,4 @@
-const bounded = value => Math.min(900, Math.max(210, value));
+const bounded = value => Math.min(3000, Math.max(210, value));
 const median = values => [...values].sort((a,b)=>a-b)[Math.floor(values.length / 2)];
 
 // Divide by the written length of the previous note. A two-beat rest between
@@ -27,7 +27,7 @@ export function rhythmTracker(initialTempo) {
       if (!followTempo && samples.length>=2) {
         const middle=median(samples);
         const close=samples.filter(t=>Math.abs(t-middle)<=middle*.25);
-        if (middle>=195 && middle<=950 && close.length>=Math.ceil(samples.length*.6))
+        if (middle>=195 && middle<=3100 && close.length>=Math.ceil(samples.length*.6))
           tempo=bounded(median(close));
       }
       return {tempo,level:strength>=6?2:strength>=3?1:0,steady:settled?steady:undefined};

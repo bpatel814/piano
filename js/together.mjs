@@ -1,9 +1,9 @@
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=8c90843';
-import { audioReady, sound, sfx } from './audio.mjs?v=8c90843';
-import { beatSound } from './beat_sound.mjs?v=8c90843';
-import { personArt, displayName } from './people.mjs?v=8c90843';
-import { game } from './state.mjs?v=8c90843';
-import { observeForTip, clearTips, showTeachingTip } from './together_tip.mjs?v=8c90843';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=861ffae';
+import { audioReady, sound, sfx } from './audio.mjs?v=861ffae';
+import { beatSound } from './beat_sound.mjs?v=861ffae';
+import { personArt, displayName } from './people.mjs?v=861ffae';
+import { game } from './state.mjs?v=861ffae';
+import { observeForTip, clearTips, showTeachingTip } from './together_tip.mjs?v=861ffae';
 
 const preference = 'birthday-piano-x-together-mode';
 const modes = ['solo','duet','echo'];
@@ -165,7 +165,7 @@ export function initTogether() {
     '<p>For a duet, tap a low drum on the left as Rayna plays the tune. Two touches in time bring in the band.</p>'+
     '<p>To trade turns, play two to twelve keys and tap the hand. Let Rayna copy your line and give your guest a high five.</p>'+
     '<h4>Try this today</h4><p id="together-tip"></p><h4>On a real piano</h4><p id="together-paper"></p><a href="./strip.html" target="_blank" rel="noopener">Open the printable friend strip</a>';
-  el('line-progress').before(panel);
+  el('songbook-section').before(panel);
   const rail=document.createElement('aside');
   rail.id='together-rail'; rail.hidden=true; rail.setAttribute('aria-label','Play together');
   rail.innerHTML='<div id="together-roots"><img id="together-dad" alt="Daddy plays the low drums"><img hidden id="together-spark" src="./art/valley/music-note.png" alt="The band joined"></div>'+
