@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=4a09ef9';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=4a09ef9';
-import { save } from './main.mjs?v=4a09ef9';
-import { box, game, status } from './state.mjs?v=4a09ef9';
+import { tuneBack } from './events.mjs?v=4408dc5';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=4408dc5';
+import { save } from './main.mjs?v=4408dc5';
+import { box, game, status } from './state.mjs?v=4408dc5';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 
@@ -191,6 +191,14 @@ function sustainVoice(voice) {
     gain.linearRampToValueAtTime(0, end);
     voice.oscs[i].stop(end);
   });
+}
+
+// The jam sustains under her finger. Let the sound die away from its current
+// level on lift, keeping the short emergency stop for mute and interruptions.
+function releaseJamVoice(voice) {
+  if (voice?.sustained && game.voices.includes(voice)) {
+    voice.gain.gain.setTargetAtTime(0, game.audio.currentTime, .29);
+  }
 }
 
 const STAR_BELL = {
@@ -439,4 +447,4 @@ function initMute() {
   };
 }
 
-export { soundWithTone, selectedTone, audioReady, sustainVoice, applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };
+export { soundWithTone, selectedTone, audioReady, sustainVoice, releaseJamVoice, applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };

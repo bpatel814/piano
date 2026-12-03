@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=4a09ef9';
-import { KEYS } from '../song.mjs?v=4a09ef9';
-import { sfx, sound } from './audio.mjs?v=4a09ef9';
-import { guestHop, singNote } from './family.mjs?v=4a09ef9';
-import { save } from './main.mjs?v=4a09ef9';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=4a09ef9';
-import { setPersonArt, displayName } from './people.mjs?v=4a09ef9';
-import { nextPerson } from './picker.mjs?v=4a09ef9';
-import { game, status } from './state.mjs?v=4a09ef9';
+import { emit } from './events.mjs?v=4408dc5';
+import { KEYS } from '../song.mjs?v=4408dc5';
+import { sfx, sound } from './audio.mjs?v=4408dc5';
+import { guestHop, singNote } from './family.mjs?v=4408dc5';
+import { save } from './main.mjs?v=4408dc5';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=4408dc5';
+import { setPersonArt, displayName } from './people.mjs?v=4408dc5';
+import { nextPerson } from './picker.mjs?v=4408dc5';
+import { game, status } from './state.mjs?v=4408dc5';
 
 let answerAt = 0;
 

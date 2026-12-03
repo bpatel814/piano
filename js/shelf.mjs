@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=4a09ef9';
-import { sound } from './audio.mjs?v=4a09ef9';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=4408dc5';
+import { sound } from './audio.mjs?v=4408dc5';
 
 let pendingSong;
 let previewTimers = [];

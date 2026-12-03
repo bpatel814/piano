@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=4a09ef9';
-import { emit } from './events.mjs?v=4a09ef9';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=4a09ef9';
-import { selectedTone, sustainVoice, selectTone, silencePiano } from './audio.mjs?v=4a09ef9';
-import { syncChildAgain } from './candles.mjs?v=4a09ef9';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=4408dc5';
+import { emit } from './events.mjs?v=4408dc5';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=4408dc5';
+import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=4408dc5';
+import { syncChildAgain } from './candles.mjs?v=4408dc5';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=4a09ef9';
-import { acceptTap } from './play.mjs?v=4a09ef9';
-import { settleStarLights } from './stars.mjs?v=4a09ef9';
-import { box, game, status } from './state.mjs?v=4a09ef9';
+} from './ladder.mjs?v=4408dc5';
+import { acceptTap } from './play.mjs?v=4408dc5';
+import { settleStarLights } from './stars.mjs?v=4408dc5';
+import { box, game, status } from './state.mjs?v=4408dc5';
 
 const friendArt = [
   'characters_pip_idle',
@@ -96,18 +96,20 @@ function liftKey(id) {
   releaseJamKey(hold.recording);
   clearTimeout(hold.timer);
   if (![...holds.values()].some(other => other.key === hold.key)) hold.key.classList.remove('band-held');
-  if (hold.voice?.sustained && game.voices.includes(hold.voice)) hold.voice.node.stop();
+  releaseJamVoice(hold.voice);
 }
 
 function touchKey(id, key, button) {
   liftKey(id);
   const recording = recordJamKey(key);
-  const previous = game.voices.filter(v => !v.pad).at(-1);
+  const previous = recording && game.voices.filter(v => !v.pad).at(-1);
   acceptTap(key);
-  const latest = game.voices.filter(v => !v.pad).at(-1);
+  // Song notes and their chord always use the instrument's original decay.
+  // Only a free-play jam gives a long press extra sustain.
+  const latest = recording && game.voices.filter(v => !v.pad).at(-1);
   const voice = latest !== previous ? latest : null;
   button.classList.add('band-held');
-  const hold = { key: button, voice, recording, timer: setTimeout(() => sustainVoice(voice), 180) };
+  const hold = { key: button, voice, recording, timer: voice && setTimeout(() => sustainVoice(voice), 180) };
   holds.set(id, hold);
 }
 

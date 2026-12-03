@@ -1,6 +1,6 @@
-import { selectedTone, audioReady, soundWithTone, sustainVoice } from './audio.mjs?v=4a09ef9';
-import { game } from './state.mjs?v=4a09ef9';
-import { PARTS, STEP, playPart } from './band_score.mjs?v=4a09ef9';
+import { selectedTone, audioReady, soundWithTone, sustainVoice, releaseJamVoice } from './audio.mjs?v=4408dc5';
+import { game } from './state.mjs?v=4408dc5';
+import { PARTS, STEP, playPart } from './band_score.mjs?v=4408dc5';
 
 const sprites = {rabbit:'stories_rabbit', bee:'stories_bee', fox:'fox-new'};
 const enabled = new Set(), buses = new Map(), buttons = new Map();
@@ -58,7 +58,7 @@ function echoKey(e) {
     replayVoices.add(voice);
     if(e.duration>=180){
       later(180,()=>sustainVoice(voice));
-      later(e.duration,()=>{if(voice.sustained && game.voices.includes(voice))voice.node.stop();});
+      later(e.duration,()=>releaseJamVoice(voice));
     }
   }
   movingKeys.set(key,e);
@@ -89,7 +89,9 @@ function startReplay() {
   again.parentNode.classList.add('band-listening');
   again.setAttribute('aria-pressed','true');
   for(const e of chunk) later(e.at-chunk[0].at,()=>e.note?echoKey(e):echoPart(e));
-  later(Math.min(windowMs,end-chunk[0].at+400),cancelReplay);
+  // Let the last note finish its own envelope at the end of a performance.
+  // A child interrupting the replay can still stop it immediately.
+  later(end-chunk[0].at+400,()=>{replayVoices.clear();cancelReplay();});
 }
 function resetTake(){
   cancelReplay();take=[];
