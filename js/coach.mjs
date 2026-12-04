@@ -1,8 +1,8 @@
-import { SONGS } from '../song.mjs?v=c1312d1';
-import { game } from './state.mjs?v=c1312d1';
-import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=c1312d1';
-import { teachingTip } from './together_tip.mjs?v=c1312d1';
-import { localDay } from './season.mjs?v=c1312d1';
+import { SONGS } from '../song.mjs?v=2c16def';
+import { game } from './state.mjs?v=2c16def';
+import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=2c16def';
+import { teachingTip } from './together_tip.mjs?v=2c16def';
+import { localDay } from './season.mjs?v=2c16def';
 
 export function renderCoach(song) {
   const record=recordFor(song), lines=SONGS[song].phrases, owned=ownedLines(song);
@@ -25,10 +25,10 @@ export function renderCoach(song) {
     change=', including '+(winners.length===1?'line ':'lines ')+winners.join(' and ')+' '+age;
   }
   let message;
-  if(!learningOn()) message=title+' has '+owned.length+' of '+lines.length+' gold lines saved, and her turns before the glow are switched off.';
+  if(!learningOn()) message=title+' has '+owned.length+' of '+lines.length+' gold lines saved. Line learning is off, so the glow comes at once.';
   else if(owned.length) message='She’s played '+owned.length+' of '+lines.length+' lines of '+title+' by herself'+change+'.';
   else if(progress?.best) message='In '+title+' she found '+progress.best+' of '+progress.total+' notes on line '+(target+1)+' before the glow.';
-  else if(game.state.stage===1) message='She’s playing '+title+' in Magic play, where finding the glowing keys gives her a turn to try a line herself.';
+  else if(game.state.stage===1) message='She’s playing '+title+' in Magic play, where any key plays the song.';
   else message='She’s practicing line '+(target+1)+' of '+title+' and is working toward her first gold line.';
   document.getElementById('coach-summary').textContent=message;
   document.getElementById('coach-tip').textContent='Try today · '+teachingTip(song).tip;

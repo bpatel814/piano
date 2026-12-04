@@ -1,13 +1,13 @@
-import { emit } from './events.mjs?v=c1312d1';
-import { KEYS } from '../song.mjs?v=c1312d1';
-import { sfx, sound } from './audio.mjs?v=c1312d1';
-import { guestHop, singNote } from './family.mjs?v=c1312d1';
-import { save } from './main.mjs?v=c1312d1';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=c1312d1';
-import { setPersonArt, displayName } from './people.mjs?v=c1312d1';
-import { nextPerson } from './picker.mjs?v=c1312d1';
-import { game, status } from './state.mjs?v=c1312d1';
-import { hasSeenHelp, learningOn, ownedLines } from './learn_progress.mjs?v=c1312d1';
+import { emit } from './events.mjs?v=2c16def';
+import { KEYS } from '../song.mjs?v=2c16def';
+import { sfx, sound } from './audio.mjs?v=2c16def';
+import { guestHop, singNote } from './family.mjs?v=2c16def';
+import { save } from './main.mjs?v=2c16def';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=2c16def';
+import { setPersonArt, displayName } from './people.mjs?v=2c16def';
+import { nextPerson } from './picker.mjs?v=2c16def';
+import { game, status } from './state.mjs?v=2c16def';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=2c16def';
 
 let answerAt = 0;
 
@@ -336,15 +336,12 @@ function renderCandles() {
   layoutCandles();
 }
 
-function syncCandleLearning(turn) {
+function syncCandleLearning() {
   if (document.body.dataset.songScene !== 'birthday') return;
   const enabled = learningOn(), owned = enabled ? ownedLines('birthday') : [];
-  const waiting = turn ? turn.waiting : game.nextCue?.turn && !hasSeenHelp(game.state);
-  const active = turn ? turn.phrase : game.state.phrase;
   for (const button of document.querySelectorAll('#candles button')) {
     const i = Number(button.dataset.i), won = owned.includes(i);
     button.classList.toggle('mine', won);
-    button.classList.toggle('my-turn', enabled && !!waiting && active === i && !game.state.complete && !game.free);
     const record = enabled && window.pianoLearning?.lineProgress?.('birthday',i);
     button.style.setProperty('--found', (record?.total ? Math.min(1,record.best/record.total) : 0)*100 + '%');
     if (won) button.setAttribute('aria-description','Line '+(i+1)+' played independently');
@@ -370,9 +367,9 @@ function initNextWave() {
 }
 function initCandles() {
   initNextWave();
-  for (const event of ['lineprogress','lineowned','lineturn']) {
+  for (const event of ['lineprogress','lineowned']) {
     document.addEventListener('piano:' + event, ({detail}) => {
-      if (detail.song === 'birthday') syncCandleLearning(event === 'lineturn' ? detail : null);
+      if (detail.song === 'birthday') syncCandleLearning();
     });
   }
   document.querySelector('#line-learning-on')?.addEventListener('change', () => queueMicrotask(() => syncCandleLearning()));

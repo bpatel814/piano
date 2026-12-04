@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=c1312d1';
-import { emit } from './events.mjs?v=c1312d1';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=c1312d1';
-import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=c1312d1';
-import { syncChildAgain } from './candles.mjs?v=c1312d1';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=2c16def';
+import { emit } from './events.mjs?v=2c16def';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=2c16def';
+import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=2c16def';
+import { syncChildAgain } from './candles.mjs?v=2c16def';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=c1312d1';
-import { acceptTap } from './play.mjs?v=c1312d1';
-import { settleStarLights } from './stars.mjs?v=c1312d1';
-import { box, game, status } from './state.mjs?v=c1312d1';
+} from './ladder.mjs?v=2c16def';
+import { acceptTap } from './play.mjs?v=2c16def';
+import { settleStarLights } from './stars.mjs?v=2c16def';
+import { box, game, status } from './state.mjs?v=2c16def';
 
 const friendArt = [
   'characters_pip_idle',
@@ -253,7 +253,11 @@ function initKeyboard() {
     if (!active.size) game.pendingHintScroll = false;
   });
 
-  window.addEventListener('blur', interruptPiano);
+  // Leaving the game drops the cue. When she comes back, the key she needs is lit at once.
+  window.addEventListener('blur', () => {
+    game.glowNow = true;
+    interruptPiano();
+  });
 
   window.addEventListener('focus', () => {
     hints();
@@ -264,7 +268,10 @@ function initKeyboard() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) interruptPiano();
+    if (document.hidden) {
+      game.glowNow = true;
+      interruptPiano();
+    }
     else {
       hints();
       refreshNextCue();

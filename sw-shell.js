@@ -212,7 +212,6 @@ const SHELL = [
   "./art/keepsake/singing.webp",
   "./art/keepsake/stand.webp",
   "./art/keepsake/wall.webp",
-  "./art/learn/your-turn.webp",
   "./art/party/crumbs.webp",
   "./art/party/heart.webp",
   "./art/party/picnic-table.webp",

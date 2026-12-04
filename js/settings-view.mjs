@@ -30,9 +30,9 @@ export function mountSettings() {
         <p id="coach-summary" tabindex="-1"></p>
         <p id="coach-tip"></p>
         <div id="coach-week" aria-label="Practice over the last seven days"></div>
+        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: the glow waits a moment on lines she knows; lines she plays herself turn gold</label>
       <details id="line-progress">
         <summary>Lines, dates and recordings <span id="line-overview"></span></summary>
-        <label><input id="line-learning-on" type="checkbox"> Let Rayna try a line before the glow</label>
         <label>Song <select id="line-progress-song"></select></label>
         <p id="line-summary"></p>
         <p id="line-history"></p>
@@ -59,7 +59,7 @@ export function mountSettings() {
             <p>Pick a song and who to play it for, then tap the piano keys.</p>
             <p>Happy Birthday: light four candles as you play, then tap or swipe them out.</p>
             <p>Twinkle: wake six stars as you play. Tap all six at the end for a surprise.</p>
-            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key.
+            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key; on lines she knows, it waits a moment first.
               Follow the friend: the next friend hops first, then its key glows if help is needed.
               By heart: no cue at first. After a pause, the friend hops, then its key glows.
               With Automatic on, two strong songs can move play up a step, and one song needing a lot of help can move it back. A change starts with the next song, not during play.</p>

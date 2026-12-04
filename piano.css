@@ -667,6 +667,8 @@ body.party #candle-paw {
   touch-action: none;
   user-select: none;
   forced-color-adjust: none;
+  /* The friend's sing and hop show the press; the browser's grey or blue tap flash only muddies the glow. */
+  -webkit-tap-highlight-color: transparent;
 }
 .key[data-note="G4"] {
   background-image: url("./art/pastels/G4-face.png");
@@ -1986,33 +1988,52 @@ body:has(#who option[value="Ishan"]:checked) #birthday-guest-art {
     display: none;
   }
 }
-/* Step 2 brings the cue forward in two calm increments. */
+/* Step 2 brings the cue forward in two calm increments. Each ring has a dark outer edge and a white inner
+   line so it reads on every key colour, peach and yellow included, and the other keys dim a little more each step. */
 #keys > .key.cue-active.soft-cue:not(.quiet-cue)::before {
   inset: 24% 5% 3%;
-  opacity: 0.66;
+  opacity: 0.75;
 }
 #keys > .key.cue-active.soft-cue:not(.quiet-cue)::after {
-  border: 5px solid #f5b938;
-  box-shadow: 0 0 10px 2px #ffd875aa;
+  border: 6px solid #ffa41b;
+  box-shadow:
+    0 0 0 2px #b8500a,
+    inset 0 0 0 2px #fffdf0,
+    0 0 12px 4px #ffc84acc;
+}
+#keys:has(.key.cue-active.soft-cue:not(.quiet-cue)) > .key:not(.cue-active) {
+  filter: brightness(0.95);
 }
 #keys > .key.cue-active.soft-cue.glow-warm:not(.quiet-cue)::before {
   inset: 14% 4% 3%;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 #keys > .key.cue-active.soft-cue.glow-warm:not(.quiet-cue)::after {
-  border: 7px solid #ffae1a;
-  box-shadow: 0 0 18px 6px #ffca4acc;
+  border: 8px solid #ff9a12;
+  box-shadow:
+    0 0 0 3px #b04a08,
+    inset 0 0 0 2px #fffdf0,
+    0 0 20px 8px #ffc23dcc;
+}
+#keys:has(.key.cue-active.soft-cue.glow-warm:not(.quiet-cue)) > .key:not(.cue-active) {
+  filter: brightness(0.9);
 }
 #keys > .key.cue-active.soft-cue.glow-strong:not(.quiet-cue)::before {
   inset: 6% 3% 3%;
   opacity: 1;
 }
 #keys > .key.cue-active.soft-cue.glow-strong:not(.quiet-cue)::after {
-  border: 8px solid #ff9e14;
-  box-shadow: 0 0 26px 10px #ffc84acc;
+  border: 10px solid #ff8c00;
+  box-shadow:
+    0 0 0 3px #a34306,
+    inset 0 0 0 3px #fffdf0,
+    0 0 30px 12px #ffb92ee6;
 }
-#keys:has(.key.cue-active.soft-cue.glow-strong) > .key:not(.cue-active) {
-  filter: brightness(0.94);
+#keys > .key.cue-active.soft-cue.glow-strong:not(.quiet-cue) {
+  animation: keyGlow 2.4s ease-in-out infinite;
+}
+#keys:has(.key.cue-active.soft-cue.glow-strong:not(.quiet-cue)) > .key:not(.cue-active) {
+  filter: brightness(0.85);
 }
 #keys > .key.cue-active.soft-cue:not(.quiet-cue, .pressed, .sing-now) img {
   animation: eagerHop 2.4s ease-in-out infinite;

@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=c1312d1';
-import { hasSeenHelp, isHerTurn, observeTap } from './learn_progress.mjs?v=c1312d1';
+import { emit, songDetail } from './events.mjs?v=2c16def';
+import { observeTap } from './learn_progress.mjs?v=2c16def';
 import {
   JAR_FULL,
   SONG_ID,
@@ -11,17 +11,17 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=c1312d1';
-import { silencePiano, sound } from './audio.mjs?v=c1312d1';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=c1312d1';
-import { guestHop, singNote } from './family.mjs?v=c1312d1';
-import { showCue } from './keyboard.mjs?v=c1312d1';
-import { consumeEchoKey } from './together.mjs?v=c1312d1';
-import { activity, copyAfterTap, helpAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=c1312d1';
-import { save, words } from './main.mjs?v=c1312d1';
-import { shootingStars } from './party.mjs?v=c1312d1';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=c1312d1';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=c1312d1';
+} from '../song.mjs?v=2c16def';
+import { silencePiano, sound } from './audio.mjs?v=2c16def';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=2c16def';
+import { guestHop, singNote } from './family.mjs?v=2c16def';
+import { showCue } from './keyboard.mjs?v=2c16def';
+import { consumeEchoKey } from './together.mjs?v=2c16def';
+import { activity, copyAfterTap, glowAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=2c16def';
+import { save, words } from './main.mjs?v=2c16def';
+import { shootingStars } from './party.mjs?v=2c16def';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=2c16def';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=2c16def';
 
 let wrongStreak = 0;
 
@@ -85,6 +85,10 @@ function hit(key, keyboardOrigin) {
   }
   let prior = game.state,
     nudgePending = false;
+  // Step 2 may hold the glow back a moment. What she presses then is a try, not a mistake.
+  const cueBefore = game.nextCue,
+    glowShowing = !(cueBefore?.stage === 2 && cueBefore.waiting),
+    glowAt = cueBefore?.revealedAt || 0;
   const wanted = PHRASES[prior.phrase]?.[prior.note],
     correct = prior.stage === 1 && key === wanted,
     phraseEnd = prior.note === PHRASES[prior.phrase].length - 1;
@@ -108,12 +112,8 @@ function hit(key, keyboardOrigin) {
       document.querySelector('#stages').classList.add('has-news');
     }
   }
-  if (key!==wanted) helpAfterMiss(prior);
-  // Magic still carries the melody. During her own turn only, give one miss
-  // back to her so she can find this same note before the glow comes on.
-  const exploring=prior.stage===1 && !correct && isHerTurn(prior) && !hasSeenHelp(prior);
-  let result = exploring ? {state:prior,sound:key,advanced:false} :
-    prior.stage === 1 ? press(prior, key) : practicePress(prior, key);
+  // Magic play carries the melody on any key.
+  let result = prior.stage === 1 ? press(prior, key) : practicePress(prior, key);
   game.state = result.state;
   if (result.sound)
     sound(
@@ -129,10 +129,13 @@ function hit(key, keyboardOrigin) {
   copyAfterTap(prior, result);
   if (prior.stage > 1) {
     const tnow = performance.now();
-    if (game.lastTapAt) game.songMaxGap = Math.max(game.songMaxGap, tnow - game.lastTapAt);
+    // Her pause runs from her last note, or from when the step-2 glow lit if that came later.
+    const from = prior.stage === 2 && glowAt > game.lastTapAt ? glowAt : game.lastTapAt;
+    if (game.lastTapAt) game.songMaxGap = Math.max(game.songMaxGap, tnow - from);
     game.lastTapAt = tnow;
-    if (!result.advanced) game.songWrong++;
-    else if (prior.mistakes === 0 && !prior.complete) {
+    if (!result.advanced) {
+      if (glowShowing) game.songWrong++;
+    } else if (prior.mistakes === 0 && !prior.complete) {
       const before = game.incentive.fireflies;
       game.incentive = { ...game.incentive, fireflies: Math.min(JAR_FULL, Math.min(before, JAR_FULL) + 1) };
       if (game.incentive.fireflies > before || before >= JAR_FULL) {
@@ -241,7 +244,8 @@ function hit(key, keyboardOrigin) {
     game.state.extraHelp && !prior.extraHelp && !box.querySelector('.key.call');
   if (prior.stage !== 4 || result.advanced || needsByHeartHelp) hints();
   refreshNextCue();
-  if (nudgePending && !game.state.complete && !game.cakeReady && !isHerTurn(game.state)) {
+  if (prior.stage === 2 && !result.advanced) glowAfterMiss();
+  if (nudgePending && !game.state.complete && !game.cakeReady) {
     showPaw();
     const target = box.querySelector(`[data-note="${PHRASES[game.state.phrase]?.[game.state.note]}"]`);
     if (target) {

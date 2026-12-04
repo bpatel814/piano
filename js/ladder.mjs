@@ -1,11 +1,10 @@
-import { displayName } from './people.mjs?v=c1312d1';
-import { hasSeenHelp, isHerTurn, markShown, missedHere, turnWait } from './learn_progress.mjs?v=c1312d1';
-import { emit, songDetail } from './events.mjs?v=c1312d1';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=c1312d1';
-import { sound } from './audio.mjs?v=c1312d1';
-import { save } from './main.mjs?v=c1312d1';
-import { friendSings } from './play.mjs?v=c1312d1';
-import { box, game, helpLines, todayKey } from './state.mjs?v=c1312d1';
+import { displayName } from './people.mjs?v=2c16def';
+import { FADE, glowWait, markShown } from './learn_progress.mjs?v=2c16def';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=2c16def';
+import { sfx, sound } from './audio.mjs?v=2c16def';
+import { save } from './main.mjs?v=2c16def';
+import { friendSings } from './play.mjs?v=2c16def';
+import { box, game, helpLines, todayKey } from './state.mjs?v=2c16def';
 
 let hintTimer;
 
@@ -46,7 +45,8 @@ function showPaw() {
 
 function pawAllowed() {
   return (
-    (!isHerTurn(game.state) || hasSeenHelp(game.state)) &&
+    // Step 2: the hand never shows before the glow does.
+    !(game.state.stage === 2 && game.nextCue?.waiting) &&
     !document.hidden &&
     !byHeartCovered() &&
     !panelOpen() &&
@@ -108,7 +108,6 @@ function copyLater(fn, ms) {
 function copyActive() {
   return (
     game.state.stage === 3 &&
-    !isHerTurn(game.state) &&
     !panelOpen() &&
     !game.free &&
     !game.state.complete &&
@@ -172,10 +171,6 @@ function copyAfterTap(prior, result) {
 function hints() {
   clearTimeout(hintTimer);
   clearTimeout(clearTimer);
-  if (isHerTurn(game.state)) {
-    box.querySelectorAll('.key.hint,.key.peek,.key.call').forEach(k=>k.classList.remove('hint','peek','call'));
-    return;
-  }
   if (byHeartCovered()) {
     box.querySelectorAll('.key.call,.key.hint').forEach((key) => key.classList.remove('call', 'hint'));
     return;
@@ -204,8 +199,8 @@ function hints() {
     }
     current?.classList.add('hint');
   };
+  // Step 2's glow belongs to refreshNextCue, which may hold it back a moment. Here it only clears old marks.
   const visible =
-    game.state.stage === 2 ||
     (game.state.stage === 3 && copy.rescued) ||
     (game.state.stage !== 3 && game.state.extraHelp);
   if (visible) {
@@ -233,8 +228,71 @@ function clearGlowRamp() {
   game.nextCue?.key.classList.remove('glow-warm', 'glow-strong');
 }
 
-function announceTurn(waiting) {
-  emit('lineturn',{...songDetail(),phrase:game.state.phrase,note:game.state.note,waiting});
+// Step 2: the glow appears softly, warms at 1.5 s and is at full strength with the hand at 3 s.
+// After a wrong key it starts warm and is at full strength 1.5 s later.
+function revealGlow(cue, boosted = false) {
+  clearTimeout(turnTimer);
+  if (game.nextCue !== cue) return;
+  const { key } = cue;
+  if (panelOpen() || document.hidden || phonePortrait.matches || document.body.matches('.choosing,.free-play')) {
+    // Out of sight: keep it waiting. Coming back reveals it at once (initIdle).
+    cue.waiting = true;
+    key.classList.add('quiet-cue');
+    return;
+  }
+  cue.waiting = false;
+  cue.revealedAt = performance.now();
+  key.classList.remove('quiet-cue');
+  key.classList.add('soft-cue');
+  markShown(game.state, boosted);
+  // The idle hand counts from when the glow appeared, never from the quiet moment before it.
+  game.lastCueAt = Math.max(game.lastCueAt || 0, cue.revealedAt);
+  clearTimeout(glowWarmTimer);
+  clearTimeout(glowStrongTimer);
+  const warm = () => {
+    if (!panelOpen() && game.nextCue === cue) key.classList.add('glow-warm');
+  };
+  if (boosted) warm();
+  else glowWarmTimer = setTimeout(warm, 1500);
+  glowStrongTimer = setTimeout(() => strongGlow(cue), boosted ? 1500 : 3000);
+}
+
+function strongGlow(cue) {
+  if (panelOpen() || game.nextCue !== cue || cue.waiting) return;
+  clearTimeout(glowWarmTimer);
+  clearTimeout(glowStrongTimer);
+  cue.key.classList.remove('glow-warm');
+  cue.key.classList.add('glow-strong');
+  if (pawAllowed() && performance.now() - game.lastCueAt >= 3000 && handCue.hidden) {
+    game.lastCueAt = performance.now();
+    showPaw();
+    scheduleIdleCue(3000);
+  }
+}
+
+// A wrong key in step 2 never leaves her guessing. While the glow is still waiting, it comes 0.6 s
+// later (room to correct herself) or at once on a second miss. A glow already showing gets stronger.
+function glowAfterMiss() {
+  const cue = game.nextCue;
+  if (!cue || cue.stage !== 2 || game.state.complete || game.state.stage !== 2) return;
+  if (cue.waiting) {
+    clearTimeout(turnTimer);
+    if (cue.missed) revealGlow(cue, true);
+    else {
+      cue.missed = true;
+      turnTimer = setTimeout(() => revealGlow(cue, true), FADE.afterMiss);
+    }
+    return;
+  }
+  if (cue.key.classList.contains('glow-strong')) return;
+  if (cue.key.classList.contains('glow-warm')) {
+    strongGlow(cue);
+    return;
+  }
+  clearTimeout(glowWarmTimer);
+  clearTimeout(glowStrongTimer);
+  cue.key.classList.add('glow-warm');
+  glowStrongTimer = setTimeout(() => strongGlow(cue), 1500);
 }
 
 function refreshNextCue() {
@@ -247,67 +305,36 @@ function refreshNextCue() {
     !document.body.classList.contains('choosing') &&
     PHRASES[phrase]?.[note];
   const key = expected && box.querySelector(`[data-note="${expected}"]`);
-  const turn = !!key && isHerTurn(game.state);
   if (
     game.nextCue &&
     game.nextCue.key === key &&
     game.nextCue.stage === stage &&
-    game.nextCue.turn === turn &&
     game.nextCue.phrase === phrase &&
     game.nextCue.note === note
-  )
-    return;
-  clearGlowRamp();
-  game.nextCue?.key.classList.remove('cue-active', 'quiet-cue', 'soft-cue');
-  game.nextCue = key ? { key, stage, phrase, note, turn } : null;
-  if (!key) { announceTurn(false); return; }
-  key.classList.add('cue-active');
-  if (turn) {
-    const cue=game.nextCue;
-    const reveal=()=>{
-      if (game.nextCue!==cue || panelOpen() || document.hidden || phonePortrait.matches ||
-          document.body.matches('.choosing,.free-play')) return;
-      key.classList.remove('quiet-cue');
-      key.classList.add('soft-cue');
-      markShown(game.state);
-      announceTurn(false);
-      if (stage >= 3) helpLines.add(phrase);
-    };
-    key.classList.remove('call','hint','peek');
-    key.classList.add('quiet-cue');
-    if (hasSeenHelp(game.state)) reveal();
-    else {
-      announceTurn(true);
-      turnTimer=setTimeout(reveal,turnWait(game.state));
+  ) {
+    if (game.glowNow) {
+      game.glowNow = false;
+      if (game.nextCue.waiting && stage === 2) revealGlow(game.nextCue);
     }
     return;
   }
-  announceTurn(false);
+  clearGlowRamp();
+  game.nextCue?.key.classList.remove('cue-active', 'quiet-cue', 'soft-cue');
+  game.nextCue = key ? { key, stage, phrase, note, waiting: false, revealedAt: 0 } : null;
+  const returning = game.glowNow;
+  if (key) game.glowNow = false;
+  if (!key) return;
+  key.classList.add('cue-active');
   if (stage >= 3) key.classList.add('quiet-cue');
   if (stage !== 2) return;
-  markShown(game.state);
-  key.classList.add('soft-cue');
-  glowWarmTimer = setTimeout(() => {
-    if (!panelOpen()) key.classList.add('glow-warm');
-  }, 1500);
-  glowStrongTimer = setTimeout(() => {
-    if (panelOpen()) return;
-    key.classList.remove('glow-warm');
-    key.classList.add('glow-strong');
-    if (pawAllowed() && performance.now() - game.lastCueAt >= 3000 && handCue.hidden) {
-      game.lastCueAt = performance.now();
-      showPaw();
-      scheduleIdleCue(3000);
-    }
-  }, 3000);
-}
-
-// One exploratory miss leaves room for a correction. A second miss invites help.
-function helpAfterMiss(state) {
-  if (!isHerTurn(state) || !missedHere(state) || hasSeenHelp(state)) return;
-  markShown(state);
-  if (game.nextCue) game.nextCue.turn=false;
-  refreshNextCue();
+  // On a line she has played cleanly the glow waits a moment (glowWait), so a key she remembers can come first.
+  // Coming back to the game, the key is lit again straight away.
+  const cue = game.nextCue, wait = returning ? 0 : glowWait(game.state);
+  if (wait > 0) {
+    cue.waiting = true;
+    key.classList.add('quiet-cue');
+    turnTimer = setTimeout(() => revealGlow(cue), wait);
+  } else revealGlow(cue);
 }
 
 // Grown-up settings interrupt child guidance, not the song or the replay controls.
@@ -351,7 +378,7 @@ function pinStage() {
 const STEP_WORDS = [
   '',
   'any key plays the song',
-  'she follows the softly glowing key',
+  'she follows the glowing key. On lines she has played cleanly it waits up to 3 s so she can find the key first; a wrong key brings it at once',
   'she follows the friend who calls her (no glow unless she needs it)',
   'by heart, a friend calls only after a pause',
 ];
@@ -373,14 +400,53 @@ function updateParentNote() {
   document.querySelector('#parent-note').textContent = t;
 }
 
+// A note she found before the glow: its friend gives a little hop. Skipped when the next note is the
+// same key, so the hop never points at what comes next.
+function cheerNote({ detail }) {
+  if (game.free) return;
+  const key = box.querySelector(`[data-note="${detail.key}"]`);
+  if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!game.state.complete && PHRASES[game.state.phrase]?.[game.state.note] === detail.key) return;
+  setTimeout(() => {
+    if (document.hidden || panelOpen()) return;
+    key.classList.remove('hop');
+    void key.offsetWidth;
+    key.classList.add('hop');
+    setTimeout(() => key.classList.remove('hop'), 600);
+  }, 340);
+}
+
+// A line she played all by herself: a rising music-box chime, and the friends hop in a wave along the keys.
+function cheerLine() {
+  sfx('won');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || game.state.complete) return;
+  box.querySelectorAll('.key').forEach((key, i) =>
+    setTimeout(() => {
+      if (document.hidden || panelOpen() || game.free) return;
+      key.classList.remove('hop');
+      void key.offsetWidth;
+      key.classList.add('hop');
+      setTimeout(() => key.classList.remove('hop'), 600);
+    }, 380 + i * 70),
+  );
+}
+
 function initIdle() {
+  // Back at the keys (app switch, phone turned, page restored): a waiting step-2 glow lights at once.
   function resumeTurn() {
-    if (document.hidden || phonePortrait.matches || !game.nextCue?.turn) return;
-    game.nextCue.turn = false;
-    refreshNextCue();
+    if (document.hidden || phonePortrait.matches) return;
+    const cue = game.nextCue;
+    if (cue?.waiting && cue.stage === 2) revealGlow(cue);
   }
   document.addEventListener('visibilitychange',resumeTurn);
   phonePortrait.addEventListener('change',resumeTurn);
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    game.glowNow = true;
+    refreshNextCue();
+  });
+  document.addEventListener('piano:notefound', cheerNote);
+  document.addEventListener('piano:lineowned', cheerLine);
   phonePortrait.addEventListener('change', () => {
     if (game.state.stage !== 4 || document.body.classList.contains('choosing')) return;
     // While the turn prompt covers the keyboard, stop By Heart guidance.
@@ -400,7 +466,14 @@ function initIdle() {
 
   for (const event of ['pointerdown', 'keydown'])
     document.addEventListener(event, (e) => {
-      if (!e.target?.closest?.('.key')) activity();
+      if (e.target?.closest?.('.key')) return;
+      activity();
+      // If the window lost focus without telling us it came back, her next touch brings the glow back.
+      if (!game.nextCue) {
+        game.glowNow = true;
+        refreshNextCue();
+        game.glowNow = false;
+      }
     });
 }
 
@@ -425,7 +498,7 @@ export {
   handCue,
   hintTimer,
   hints,
-  helpAfterMiss,
+  glowAfterMiss,
   idleTimer,
   initAutoMove,
   initIdle,

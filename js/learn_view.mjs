@@ -1,11 +1,11 @@
-import { renderCoach } from './coach.mjs?v=c1312d1';
-import { initBeat } from './beat.mjs?v=c1312d1';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=c1312d1';
-import { game } from './state.mjs?v=c1312d1';
-import { replay } from './keepsake_voice.mjs?v=c1312d1';
-import { personArt, setPersonArt } from './people.mjs?v=c1312d1';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=c1312d1';
-import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=c1312d1';
+import { renderCoach } from './coach.mjs?v=2c16def';
+import { initBeat } from './beat.mjs?v=2c16def';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=2c16def';
+import { game } from './state.mjs?v=2c16def';
+import { replay } from './keepsake_voice.mjs?v=2c16def';
+import { personArt, setPersonArt } from './people.mjs?v=2c16def';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=2c16def';
+import { enableLearning, learningOn, lineLead, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=2c16def';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -63,48 +63,17 @@ function marks() {
     }
   }
 }
-function initTurnPicture() {
-  const stage=el('stage'),bubble=document.createElement('div'), picture=new Image();
-  bubble.id='turn-bubble'; bubble.hidden=true; bubble.setAttribute('aria-hidden','true'); picture.alt='';
-  picture.src='./art/learn/your-turn.webp';
-  bubble.append(picture);stage.append(bubble);
-  let awardTimer, award=false;
-  function place() {
-    const person=document.querySelector('.anthem-listener,.sleigh-rider,.driver-seat .rider,.bedtime-host img') || el('birthday-guest-art');
-    const r=person.getBoundingClientRect(), box=stage.getBoundingClientRect();
-    const size=bubble.getBoundingClientRect();
-    const x=r.left+r.width*.83, y=r.top+r.height*.14-size.height*.64;
-    bubble.style.left=Math.max(8,Math.min(innerWidth-size.width-8,x))+'px';
-    bubble.style.top=Math.max(Math.min(64,innerHeight*.12),Math.min(box.bottom-size.height-4,y))+'px';
-  }
-  function show() {
-    const active=learningOn() && !game.free && !document.hidden &&
-      !el('settings').open && !document.body.matches('.choosing,.free-play,[data-together="echo"]');
-    const waiting=active && !game.state.complete && game.nextCue?.turn && !hasSeenHelp(game.state);
-    stage.toggleAttribute('data-line-waiting',Boolean(waiting));
-    bubble.hidden=!active || (award ? SONG_ID==='anthem' : !waiting);
-    if (bubble.hidden) return;
-    bubble.dataset.kind=award?'won':'invite';
-    const src=award?marker[SONG_ID]:'./art/learn/your-turn.webp';
-    if (picture.getAttribute('src')!==src) picture.src=src;
-    place();
-  }
-  function stop() { clearTimeout(awardTimer);award=false;show(); }
+// A won line rings (ladder.mjs) and its marker at the top swells and shines, so the win shows where her
+// progress lives. No picture bubbles: she cannot read them, and the keys and sound say it better.
+function initLineWin() {
   document.addEventListener('piano:lineowned',e=>{
-    if (!e.detail.first || !learningOn()) return;
-    clearTimeout(awardTimer);award=true;show();
-    if (e.detail.song==='anthem' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el('line-markers').children[e.detail.phrase]?.animate([
-        {filter:'drop-shadow(0 0 5px #ffed99) brightness(1.14)'}, {filter:'none'},
-      ],{duration:1050,easing:'ease-out'});
-    }
-    awardTimer=setTimeout(()=>{award=false;show();},2600);
+    if (!learningOn() || e.detail.song!==SONG_ID || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    queueMicrotask(()=>el('line-markers').children[e.detail.phrase]?.animate([
+      {transform:'scale(1)',filter:'none'},
+      {transform:'scale(1.55)',filter:'drop-shadow(0 0 8px #ffed99) brightness(1.18)',offset:.35},
+      {transform:'scale(1)',filter:'none'},
+    ],{duration:1400,easing:'ease-out'}));
   });
-  for (const event of ['picker','free','songstart','reset']) document.addEventListener('piano:'+event,stop);
-  document.addEventListener('piano:lineturn',show);
-  el('settings').addEventListener('toggle',show);window.addEventListener('resize',show);
-  document.addEventListener('visibilitychange',show);
-  show();
 }
 const label=day=>new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 function weekStats(days, ago) {
@@ -124,9 +93,13 @@ function panel() {
   el('line-overview').textContent='· '+SONGS[song].title+' · '+n+' of '+lines+' gold';
   el('coach-week').dataset.song=song;
   renderCoach(song);
-  const next=!learningOn()?'the usual cues are on':n===lines?'she can try a whole concert':
-    record.ready?'today she gets first turn on line '+(dailyLine(song)+1):'she can follow the glow first';
-  el('line-summary').textContent=SONGS[song].title+' has '+n+' of '+lines+' lines in gold, and '+next+'.';
+  const leads=SONGS[song].phrases.map((_,i)=>lineLead(song,i)), waiting=leads.filter(Boolean).length;
+  const glow=!learningOn()?'Line learning is off, so the glow comes at once.':
+    waiting?'In Glow follow the glow waits a moment on '+waiting+' of '+lines+' lines (up to '+
+      (Math.max(...leads)/1000).toLocaleString()+' s) before lighting.':
+      'In Glow follow the glow comes at once until she plays a line without a wrong key.';
+  el('line-summary').textContent=SONGS[song].title+' has '+n+' of '+lines+' lines in gold'+
+    (n===lines?', and she can try a whole concert. ':'. ')+glow;
   el('line-history').textContent='Right key on the first touch this week: '+weekStats(record.days,0)+'. Previous seven days: '+weekStats(record.days,7)+'.';
   const days=Object.keys(record.days).sort();
   el('line-days').textContent=days.length?'Played '+days.map(label).join(', ')+'.':'No play days yet.';
@@ -196,5 +169,5 @@ export function initLineView() {
   }
   document.addEventListener('piano:lineowned',e=>notice(e,'cheer'));
   document.addEventListener('piano:recovered',e=>notice(e,'clap'));
-  refresh(); panel(); initTurnPicture(); initBeat();
+  refresh(); panel(); initLineWin(); initBeat();
 }

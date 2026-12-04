@@ -1,8 +1,8 @@
-import { sound } from './audio.mjs?v=c1312d1';
-import { FAMILY } from '../song.mjs?v=c1312d1';
-import { personImage, displayName } from './people.mjs?v=c1312d1';
-import { game } from './state.mjs?v=c1312d1';
-import { image, hotspot, pulse, world } from './song_world.mjs?v=c1312d1';
+import { sound } from './audio.mjs?v=2c16def';
+import { FAMILY } from '../song.mjs?v=2c16def';
+import { personImage, displayName } from './people.mjs?v=2c16def';
+import { game } from './state.mjs?v=2c16def';
+import { image, hotspot, pulse, world } from './song_world.mjs?v=2c16def';
 
 export const bus = world('ride', el => {
   const bus = document.createElement('div'); bus.className = 'tour-bus'; bus.dataset.partyObstacle = ''; el.append(bus);

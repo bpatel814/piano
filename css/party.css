@@ -165,8 +165,6 @@ body[data-song-scene="birthday"]:not(.celebrating,.cake-ready,.party) #candles .
   content:''; position:absolute; left:-10%; top:-59%; width:120%; height:82%;
   background:url('../art/valley/flame-glow.webp') center / contain no-repeat;
 }
-body[data-song-scene="birthday"] #candles .my-turn .candle { filter:drop-shadow(0 0 4px white) drop-shadow(0 0 8px #f7c14d); }
-body[data-song-scene="birthday"]:has(.my-turn) #birthday-guest-art { rotate:2deg; }
 body[data-serving="balloon"] :is(#cake .cake-art,#candles) { visibility:hidden; }
 #party-balloon {
   position:fixed; z-index:44; width:clamp(70px,10vw,125px); height:clamp(96px,21vh,172px);

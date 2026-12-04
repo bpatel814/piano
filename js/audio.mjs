@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=c1312d1';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=c1312d1';
-import { save } from './main.mjs?v=c1312d1';
-import { box, game, status } from './state.mjs?v=c1312d1';
+import { tuneBack } from './events.mjs?v=2c16def';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=2c16def';
+import { save } from './main.mjs?v=2c16def';
+import { box, game, status } from './state.mjs?v=2c16def';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
 
@@ -376,6 +376,15 @@ function sfx(kind) {
       tone(392, 0, 0.45, 0.06);
       tone(523.25, 0.12, 0.45, 0.06);
       tone(659.25, 0.24, 0.7, 0.06);
+    } else if (kind === 'won') {
+      // A line she played by herself: four rising music-box bells in the song's key, after her last note rings.
+      const notes = songSfx?.jarfull || [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, k) => {
+        const at = 0.3 + k * 0.12, last = k === notes.length - 1;
+        tone(f, at, last ? 1.8 : 0.9, 0.065);
+        tone(f * 2, at, last ? 0.9 : 0.45, 0.018);
+        tone(f * 3, at, last ? 0.4 : 0.25, 0.006);
+      });
     } else if (kind === 'jarfull') {
       (songSfx?.jarfull || [523.25, 659.25, 783.99, 1046.5]).forEach((f, k) => tone(f, k * 0.07, 1.3, 0.035));
     }
