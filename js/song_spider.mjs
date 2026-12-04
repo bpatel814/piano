@@ -1,6 +1,6 @@
-import { PHRASES } from '../song.mjs?v=feba61a';
-import { sound } from './audio.mjs?v=feba61a';
-import { image, hotspot, world, particles, pulse } from './song_world.mjs?v=feba61a';
+import { PHRASES } from '../song.mjs?v=c1312d1';
+import { sound } from './audio.mjs?v=c1312d1';
+import { image, hotspot, world, particles, pulse } from './song_world.mjs?v=c1312d1';
 
 export const spider = world('dance', el => {
   image(el, 'cottage').dataset.partyObstacle = '';

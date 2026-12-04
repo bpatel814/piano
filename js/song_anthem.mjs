@@ -1,8 +1,8 @@
-import { PHRASES } from '../song.mjs?v=feba61a';
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=feba61a';
-import { personImage } from './people.mjs?v=feba61a';
-import { particles, world } from './song_world.mjs?v=feba61a';
-import { game } from './state.mjs?v=feba61a';
+import { PHRASES } from '../song.mjs?v=c1312d1';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=c1312d1';
+import { personImage } from './people.mjs?v=c1312d1';
+import { particles, world } from './song_world.mjs?v=c1312d1';
+import { game } from './state.mjs?v=c1312d1';
 
 export const anthem = world('still', el => {
   el.classList.add('anthem-world');

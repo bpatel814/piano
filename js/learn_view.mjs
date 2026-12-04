@@ -1,11 +1,11 @@
-import { renderCoach } from './coach.mjs?v=feba61a';
-import { initBeat } from './beat.mjs?v=feba61a';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=feba61a';
-import { game } from './state.mjs?v=feba61a';
-import { replay } from './keepsake_voice.mjs?v=feba61a';
-import { personArt, setPersonArt } from './people.mjs?v=feba61a';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=feba61a';
-import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=feba61a';
+import { renderCoach } from './coach.mjs?v=c1312d1';
+import { initBeat } from './beat.mjs?v=c1312d1';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=c1312d1';
+import { game } from './state.mjs?v=c1312d1';
+import { replay } from './keepsake_voice.mjs?v=c1312d1';
+import { personArt, setPersonArt } from './people.mjs?v=c1312d1';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=c1312d1';
+import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=c1312d1';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -42,7 +42,7 @@ function marks() {
       return shell;
     }));
   }
-  for (const b of document.querySelectorAll('#song-choices [data-song]')) {
+  for (const b of document.querySelectorAll('.song-choice')) {
     const song=b.dataset.song;
     const entries=SONGS[song].phrases.map((_,i)=>lineProgress(song,i));
     const wins=entries.filter(p=>p.owned).length;
@@ -178,6 +178,8 @@ export function initLineView() {
   for(const event of ['lineprogress','lineowned','lineend','songend','songstart','picker','reset','free'])
     document.addEventListener('piano:'+event,refresh);
   document.addEventListener('piano:songstart',()=>{select.value=SONG_ID; if(el('settings').open) panel();});
+  document.addEventListener('piano:songchoice',e=>{select.value=e.detail.song;});
+  document.addEventListener('piano:picker',()=>{select.value=SONG_ID;});
   // A song scene may supply its own rider animation. React once using the onstage portrait otherwise.
   function notice(event,pose) {
     queueMicrotask(()=>{

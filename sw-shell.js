@@ -294,6 +294,7 @@ const SHELL = [
   "./art/songs/meadow.webp",
   "./art/songs/moon-awake.webp",
   "./art/songs/moon.webp",
+  "./art/songs/more-songs.webp",
   "./art/songs/petal-gold.webp",
   "./art/songs/petal.webp",
   "./art/songs/puddle.webp",

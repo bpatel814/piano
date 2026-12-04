@@ -1,5 +1,5 @@
-import { startSongParty } from './party.mjs?v=feba61a';
-import { game } from './state.mjs?v=feba61a';
+import { startSongParty } from './party.mjs?v=c1312d1';
+import { game } from './state.mjs?v=c1312d1';
 
 export function image(parent, name, source = name, valley = false) {
   const img = new Image();

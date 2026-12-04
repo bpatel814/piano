@@ -2,12 +2,13 @@
 @import url('./gift.css');
 
 body.choosing #song-choices {
-  --cover: clamp(48px, min(calc((95vw - 272px) / 7), max(76px, 16vh)), 104px);
-  left: calc(50% - 54px);
+  --cover: clamp(76px, min(11vw, 16vh), 104px);
+  left: calc(50% - 38px);
   top: max(var(--edge), 1.8vh);
   gap: clamp(4px, 1vw, 12px);
 }
 #song-choices button { width: var(--cover); height: var(--cover); touch-action: manipulation; }
+#song-choices .song-choice > img:first-child { border-radius: 50%; }
 #song-choices button[aria-pressed="true"] { transform: scale(1.10); filter: drop-shadow(0 0 7px #ffdf95); }
 body.choosing .valley-backdrop::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -17,12 +18,40 @@ body[data-shelf-song="twinkle"] { --shelf-land: url('../art/songs/dusk.webp'); }
 body[data-shelf-song="jingle"] { --shelf-land: url('../art/songs/snow.webp'); }
 body[data-shelf-song="bus"] { --shelf-land: url('../art/songs/road.webp'); }
 body[data-shelf-song="lamb"], body[data-shelf-song="spider"] { --shelf-land: url('../art/songs/meadow.webp'); }
-/* Seven covers on a small phone: keep each at Balk's 76 px and let the round covers sit almost edge to edge. */
-@media (min-width: 798px) and (max-width: 860px) {
-  body.choosing #song-choices { --cover: 76px; gap: 1px; }
-}
 @media (max-width: 660px) {
-  body.choosing #song-choices { --cover: clamp(45px, 8.2vw, 56px); gap: 3px; }
+  body.choosing #song-choices { --cover: clamp(44px, 10vw, 62px); gap: 3px; left: calc(50% - 26px); }
+}
+#song-choices #more-songs {
+  position: relative; margin-left: clamp(3px,1vw,14px); display:grid; justify-items:center; align-content:center;
+  gap: 2px; padding: 0; background: none; opacity: 1;
+}
+#song-choices #more-songs .songbook-art { width: 64%; height: auto; filter: drop-shadow(0 2px 2px #37251a55); }
+#more-songs span { background:#fff5da; border:1px solid #80592f; border-radius:12px; padding:1px 6px;
+  color:#423024; font:700 clamp(11px,1.6vh,15px)/1.25 system-ui,sans-serif; white-space:nowrap; }
+#song-choices #more-songs .book-selection { position:absolute; right:1%; bottom:22%; width:39%; height:39%;
+  border:2px solid #926027; border-radius:50%; background:#fff2cf; object-fit:contain; }
+#song-library {
+  --paper:#fff8e8; --ink:#493520; --card:#fffdf7; --edge-color:#d9ba8c; color:var(--ink); background:var(--paper);
+  box-sizing:border-box; width:min(91vw,600px); max-height:88dvh; overflow:auto;
+  padding:clamp(15px,3vw,28px); border:3px solid #976b40; border-radius:22px;
+  box-shadow:0 8px 30px #35231260; font-family:system-ui,sans-serif;
+}
+#song-library::backdrop { background:rgb(31 33 40 / 52%); }
+#song-library header { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
+#song-library h2 { margin:0; font:700 clamp(21px,3.8vh,30px)/1.2 Georgia,serif; }
+#close-song-library { width:48px; height:48px; padding:0; color:var(--ink); background:var(--card);
+  border:1px solid var(--edge-color); border-radius:50%; font-size:32px; line-height:1; }
+.library-covers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1.5vw,15px); }
+.library-covers .song-choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; width:100%; color:inherit; background:var(--card); border:2px solid var(--edge-color); border-radius:15px;
+  padding:clamp(7px,1.4vw,14px); touch-action:manipulation; }
+.library-covers .song-choice[aria-pressed=true] { border-color:#ad7220; box-shadow:inset 0 0 0 2px #edbc55; }
+.library-covers .song-choice > img { width:100%; height:clamp(62px,15vh,115px); object-fit:contain; }
+.library-title { min-height:2.4em; display:grid; align-items:center; font:700 clamp(12px,2.2vh,17px)/1.2 system-ui,sans-serif; }
+#song-library .line-cover { top:2px; right:2px; bottom:auto; }
+body:has(#settings[data-theme="dark"]) #song-library { --paper:#322b25; --ink:#ffeed3; --card:#473b30; --edge-color:#8e765b; }
+@media (prefers-color-scheme:dark) {
+  body:has(#settings[data-theme="auto"]) #song-library { --paper:#322b25; --ink:#ffeed3; --card:#473b30; --edge-color:#8e765b; }
 }
 
 body:has(.song-world) #cake { display: none; }

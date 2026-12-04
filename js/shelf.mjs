@@ -1,7 +1,11 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=feba61a';
-import { sound } from './audio.mjs?v=feba61a';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=c1312d1';
+import { sound } from './audio.mjs?v=c1312d1';
 
 let pendingSong;
+const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];
+const bookSelection = new Image();
+bookSelection.alt = '';
+bookSelection.className = 'book-selection';
 let previewTimers = [];
 function stopPreview() {
   previewTimers.forEach(clearTimeout);
@@ -19,8 +23,17 @@ function preview(id) {
 }
 function markSongChoice(id) {
   document.body.dataset.shelfSong = id;
-  for (const b of document.querySelectorAll('#song-choices button'))
+  for (const b of document.querySelectorAll('.song-choice'))
     b.setAttribute('aria-pressed', String(b.dataset.song === id));
+  const more = document.querySelector('#more-songs');
+  if (hillSongs.includes(id)) {
+    bookSelection.remove();
+    more.setAttribute('aria-label', 'More songs');
+  } else {
+    bookSelection.src = SONGS[id].picture;
+    more.append(bookSelection);
+    more.setAttribute('aria-label', 'More songs, ' + SONGS[id].title + ' selected');
+  }
 }
 function chooseSong(id) {
   useSong(id);
@@ -33,7 +46,7 @@ function wobbleSongChoice() {
   if (songWobbled) return;
   songWobbled = true;
   setTimeout(() => {
-    const b = document.querySelector('#song-choices button[aria-pressed="false"]');
+    const b = document.querySelector('#song-choices .song-choice[aria-pressed="false"]');
     if (!b || !document.body.classList.contains('choosing')) return;
     b.classList.add('wobble');
     setTimeout(() => b.classList.remove('wobble'), 1200);
@@ -49,12 +62,16 @@ function confirmSong() {
 }
 function initShelf() {
   const row = document.querySelector('#song-choices');
-  const ids = ['birthday', 'twinkle', ...Object.keys(SONGS).filter(id => id !== 'birthday' && id !== 'twinkle')];
+  const more = document.querySelector('#more-songs');
+  const library = document.querySelector('#song-library');
+  const covers = library.querySelector('.library-covers');
+  const ids = [...hillSongs, ...Object.keys(SONGS).filter(id => !hillSongs.includes(id))];
   const hour = new Date().getHours();
   for (const id of ids) {
     const song = SONGS[id];
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'song-choice';
     button.dataset.song = id;
     if (id === 'twinkle' && (hour >= 18 || hour < 5)) button.classList.add('bedtime-suggestion');
     button.setAttribute('aria-label', song.title);
@@ -62,27 +79,38 @@ function initShelf() {
     img.src = song.picture;
     img.alt = '';
     button.append(img);
-    row.append(button);
-  }
-  function placeChristmasSong() {
-    const jingle = row.querySelector('[data-song="jingle"]');
-    if (!jingle) return;
-    if (document.body.dataset.season === 'xmas') row.prepend(jingle);
+    if (hillSongs.includes(id)) row.insertBefore(button, more);
     else {
-      const next = ids[ids.indexOf('jingle') + 1];
-      row.insertBefore(jingle, next ? row.querySelector('[data-song="'+next+'"]') : null);
+      const title = document.createElement('span');
+      title.className = 'library-title';
+      title.textContent = song.title;
+      button.append(title);
+      covers.append(button);
     }
   }
-  placeChristmasSong();
-  document.addEventListener('piano:season',placeChristmasSong);
   syncShelf();
-  row.addEventListener('click', e => {
-    const b = e.target.closest('button[data-song]');
+  function selectCover(e) {
+    const b = e.target.closest('.song-choice');
     if (!b || !document.body.matches('.choosing:not(.selecting)')) return;
     row.querySelector('.bedtime-suggestion')?.classList.remove('bedtime-suggestion');
     pendingSong = b.dataset.song;
     markSongChoice(pendingSong);
+    if (library.open) library.close();
+    document.dispatchEvent(new CustomEvent('piano:songchoice', {detail:{song:pendingSong}}));
     preview(pendingSong);
+  }
+  row.addEventListener('click', selectCover);
+  covers.addEventListener('click', selectCover);
+  more.addEventListener('click', () => {
+    if (!document.body.matches('.choosing:not(.selecting)') || library.open) return;
+    stopPreview();
+    library.showModal();
+    (covers.querySelector('[aria-pressed="true"]') || covers.firstElementChild).focus();
+  });
+  document.querySelector('#close-song-library').onclick = () => library.close();
+  library.addEventListener('click', e => {
+    const r = library.getBoundingClientRect();
+    if (e.target === library && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) library.close();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   document.addEventListener('piano:concertopen', stopPreview);

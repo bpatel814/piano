@@ -1,11 +1,11 @@
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=feba61a';
-import { KEYS, SONGS } from '../song.mjs?v=feba61a';
-import { musicBox } from './keepsake_voice.mjs?v=feba61a';
-import { keepConcert } from './keepsake_store.mjs?v=feba61a';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=feba61a';
-import { displayName, personArt, personImage } from './people.mjs?v=feba61a';
-import { closeStageSettings } from './panel.mjs?v=feba61a';
-import { game } from './state.mjs?v=feba61a';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=c1312d1';
+import { KEYS, SONGS } from '../song.mjs?v=c1312d1';
+import { musicBox } from './keepsake_voice.mjs?v=c1312d1';
+import { keepConcert } from './keepsake_store.mjs?v=c1312d1';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=c1312d1';
+import { displayName, personArt, personImage } from './people.mjs?v=c1312d1';
+import { closeStageSettings } from './panel.mjs?v=c1312d1';
+import { game } from './state.mjs?v=c1312d1';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Valley friend'];
@@ -50,8 +50,10 @@ function invitedSong(preferred) {
 export function initTreeConcert() {
   const dialog = document.createElement('dialog');
   dialog.id = 'tree-concert';
-  const parent = control('Play the family concert', '', () => open(hillSong, document.querySelector('#stages')));
+  const progressSong = document.querySelector('#line-progress-song');
+  const parent = control('Play the family concert', '', () => open(progressSong.value, document.querySelector('#stages')));
   parent.id = 'encore-parent';
+  parent.removeAttribute('aria-label');
   document.querySelector('#line-progress')?.append(parent);
   const hill = control('Play with your family', 'hill-concert', () => open(hillSong, hill));
   hill.hidden = true;
@@ -60,7 +62,13 @@ export function initTreeConcert() {
   const onHill = () => document.body.matches('.choosing:not(.selecting)');
   function refresh() {
     hillSong = invitedSong(newest || document.body.dataset.shelfSong);
-    hill.hidden = parent.hidden = !hillSong || !onHill();
+    hill.hidden = !hillSong || !onHill();
+    const reviewed = progressSong.value;
+    parent.hidden = !onHill() || !learningOn() || !reviewed || !ownedLines(reviewed).length;
+    if (!parent.hidden) {
+      parent.textContent = 'Play ' + SONGS[reviewed].title + ' with your family · Rayna plays ' +
+        ownedLines(reviewed).length + ' of ' + SONGS[reviewed].phrases.length + ' lines';
+    }
     if (hillSong) {
       if (hill.dataset.song !== hillSong || hill.dataset.season !== document.body.dataset.season) {
         hill.dataset.song = hillSong;
@@ -69,7 +77,6 @@ export function initTreeConcert() {
       }
       const title = 'Play ' + SONGS[hillSong].title + ' with your family';
       hill.setAttribute('aria-label', title);
-      parent.textContent = title + ' · Rayna plays ' + ownedLines(hillSong).length + ' of ' + SONGS[hillSong].phrases.length + ' lines';
     }
     if (dialog.open && (!onHill() || !learningOn() || !ownedLines(dialog.dataset.song).length)) dialog.close();
   }
@@ -104,10 +111,11 @@ export function initTreeConcert() {
     refresh();
   });
   for (const e of ['season','picker','songstart','reset']) document.addEventListener('piano:' + e, refresh);
-  document.addEventListener('click', e => {
-    const cover = e.target.closest('#song-choices button');
-    if (cover) { newest = cover.dataset.song; refresh(); }
+  document.addEventListener('piano:songchoice', e => {
+    newest = e.detail.song;
+    queueMicrotask(refresh);
   });
+  progressSong.addEventListener('change',refresh);
   document.querySelector('#settings')?.addEventListener('toggle', refresh);
   document.querySelector('#line-learning-on')?.addEventListener('change', () => queueMicrotask(refresh));
   refresh();

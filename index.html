@@ -21,20 +21,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta charset="utf-8" />
     <title>Birthday Piano</title>
-    <link rel="stylesheet" href="./piano.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/party.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/songs.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/learn.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/together.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/today.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/xmas.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/keepsake.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/band.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/stage.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/shop.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/ipad.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/garden.css?v=feba61a" />
-    <link rel="stylesheet" href="./css/anthem.css?v=feba61a" />
+    <link rel="stylesheet" href="./piano.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/party.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/songs.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/learn.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/together.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/today.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/xmas.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/keepsake.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/band.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/stage.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/shop.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/ipad.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/garden.css?v=c1312d1" />
+    <link rel="stylesheet" href="./css/anthem.css?v=c1312d1" />
     <script>
       // Update-proofing: if the game module cannot load (for example a phone still holding an old cached song.mjs after an update),
       // hide the half-built page, show the butterfly, and reload once with a fresh URL. Never loops.
@@ -95,7 +95,19 @@
         <option value="Ishan">Ishan</option>
         <option value="Valley friend">★ Valley friend</option>
       </select>
-      <div id="song-choices" aria-label="Choose a song"></div>
+      <div id="song-choices" role="group" aria-label="Choose a song">
+        <button id="more-songs" type="button" aria-haspopup="dialog" aria-controls="song-library">
+          <img class="songbook-art" src="./art/songs/more-songs.webp" alt="" />
+          <span>More songs</span>
+        </button>
+      </div>
+      <dialog id="song-library" aria-labelledby="song-library-title">
+        <header>
+          <h2 id="song-library-title">More songs</h2>
+          <button type="button" id="close-song-library" aria-label="Back to the hill">&#215;</button>
+        </header>
+        <div class="library-covers"></div>
+      </dialog>
       <div id="birthday-pictures" aria-label="Choose whose birthday"></div>
       <div id="stage">
         <div id="stage-person">
@@ -143,6 +155,6 @@
       <p id="lyrics" aria-label="Song words"></p>
       <div class="controls"></div>
     </main>
-    <script type="module" src="./js/main.mjs?v=feba61a"></script>
+    <script type="module" src="./js/main.mjs?v=c1312d1"></script>
   </body>
 </html>
