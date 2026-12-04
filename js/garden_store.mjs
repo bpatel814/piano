@@ -1,6 +1,6 @@
-import { SONGS } from '../song.mjs?v=faf7f7a';
-import { ownedLines, recordFor } from './learn_progress.mjs?v=faf7f7a';
-import { currentSeason } from './season.mjs?v=faf7f7a';
+import { SONGS } from '../song.mjs?v=c4a4d08';
+import { ownedLines, recordFor } from './learn_progress.mjs?v=c4a4d08';
+import { currentSeason } from './season.mjs?v=c4a4d08';
 
 const gardenKey = 'birthday-piano-x-garden-v1';
 const photoKey = 'birthday-piano-x-tree-picture-';

@@ -1,5 +1,5 @@
-import { sound } from './audio.mjs?v=faf7f7a';
-import { prefersStill, react } from './family_reactions.mjs?v=faf7f7a';
+import { sound } from './audio.mjs?v=c4a4d08';
+import { prefersStill, react } from './family_reactions.mjs?v=c4a4d08';
 
 const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5','Valley friend':'G5',Rayna:'F5'};
 
@@ -15,7 +15,9 @@ export function initPartyTouches() {
       .filter(img => !img.closest('[data-moving],[data-fed="eating"]') && img.getClientRects().length);
     if (!guests.length) return;
     const next = guests[beat++ % guests.length];
-    react(next,[prefersStill() ? 'proud' : beat%2 ? 'dance-left' : 'dance-right'],650);
+    // After the anthem the family listens proudly; nobody dances to it.
+    const still = prefersStill() || document.body.dataset.songScene === 'anthem';
+    react(next,[still ? 'proud' : beat%2 ? 'dance-left' : 'dance-right'],650);
   });
   document.addEventListener('pointerdown', e => {
     if (e.button !== 0 || !document.body.matches('.celebrating') || document.body.dataset.guestMood === 'sleepy' || document.querySelector('#settings').open) return;
@@ -25,7 +27,7 @@ export function initPartyTouches() {
     const who = img.dataset.personId;
     actor.dataset.moving = 'yes';
     sound(notes[who],false,true);
-    react(img,prefersStill()?['proud']:['dance-left','dance-right','dance-finish'],240,440);
+    react(img,prefersStill()||document.body.dataset.songScene==='anthem'?['proud']:['dance-left','dance-right','dance-finish'],240,440);
     setTimeout(() => { delete actor.dataset.moving; },930);
   });
 }

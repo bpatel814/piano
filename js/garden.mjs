@@ -1,10 +1,10 @@
-import { SONGS } from '../song.mjs?v=faf7f7a';
-import { sound } from './audio.mjs?v=faf7f7a';
-import { displayName, personImage } from './people.mjs?v=faf7f7a';
-import { currentSeason } from './season.mjs?v=faf7f7a';
-import { image, pictureButton } from './keepsake_scene.mjs?v=faf7f7a';
-import { branches } from './tree_picture.mjs?v=faf7f7a';
-import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=faf7f7a';
+import { SONGS } from '../song.mjs?v=c4a4d08';
+import { sound } from './audio.mjs?v=c4a4d08';
+import { displayName, personImage } from './people.mjs?v=c4a4d08';
+import { currentSeason } from './season.mjs?v=c4a4d08';
+import { image, pictureButton } from './keepsake_scene.mjs?v=c4a4d08';
+import { branches } from './tree_picture.mjs?v=c4a4d08';
+import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=c4a4d08';
 
 const home = './art/valley/ui_home.webp';
 const gold = './art/garden/buttercup.webp';

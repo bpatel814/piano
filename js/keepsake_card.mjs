@@ -1,6 +1,6 @@
-import { displayName, readCard } from './keepsake_carddata.mjs?v=faf7f7a';
-import { concertScene, image, pictureButton } from './keepsake_scene.mjs?v=faf7f7a';
-import { replay } from './keepsake_voice.mjs?v=faf7f7a';
+import { displayName, readCard } from './keepsake_carddata.mjs?v=c4a4d08';
+import { concertScene, image, pictureButton } from './keepsake_scene.mjs?v=c4a4d08';
+import { replay } from './keepsake_voice.mjs?v=c4a4d08';
 
 const card = document.querySelector('#concert-card');
 let stop;

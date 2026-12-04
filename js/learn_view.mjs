@@ -1,15 +1,15 @@
-import { renderCoach } from './coach.mjs?v=faf7f7a';
-import { initBeat } from './beat.mjs?v=faf7f7a';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=faf7f7a';
-import { game } from './state.mjs?v=faf7f7a';
-import { replay } from './keepsake_voice.mjs?v=faf7f7a';
-import { personArt, setPersonArt } from './people.mjs?v=faf7f7a';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=faf7f7a';
-import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=faf7f7a';
+import { renderCoach } from './coach.mjs?v=c4a4d08';
+import { initBeat } from './beat.mjs?v=c4a4d08';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=c4a4d08';
+import { game } from './state.mjs?v=c4a4d08';
+import { replay } from './keepsake_voice.mjs?v=c4a4d08';
+import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=c4a4d08';
+import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=c4a4d08';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
-  bus:'./art/songs/wheel.webp', lamb:'./art/songs/lamb.webp', spider:'./art/valley/squishy_spider_idle.webp',
+  bus:'./art/songs/wheel.webp', lamb:'./art/songs/lamb.webp', anthem:'./art/songs/flag.webp', spider:'./art/valley/squishy_spider_idle.webp',
 };
 const el = id => document.getElementById(id);
 function badge(song) {

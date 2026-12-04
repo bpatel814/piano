@@ -1,16 +1,17 @@
-import { SONG_ID } from '../song.mjs?v=faf7f7a';
-import { birthday } from './song_birthday.mjs?v=faf7f7a';
-import { twinkle } from './song_twinkle.mjs?v=faf7f7a';
+import { SONG_ID } from '../song.mjs?v=c4a4d08';
+import { birthday } from './song_birthday.mjs?v=c4a4d08';
+import { twinkle } from './song_twinkle.mjs?v=c4a4d08';
 
-import { spider } from './song_spider.mjs?v=faf7f7a';
+import { spider } from './song_spider.mjs?v=c4a4d08';
 
-import { jingle } from './song_jingle.mjs?v=faf7f7a';
+import { jingle } from './song_jingle.mjs?v=c4a4d08';
 
-import { bus } from './song_bus.mjs?v=faf7f7a';
+import { bus } from './song_bus.mjs?v=c4a4d08';
 
-import { lamb } from './song_lamb.mjs?v=faf7f7a';
+import { lamb } from './song_lamb.mjs?v=c4a4d08';
+import { anthem } from './song_anthem.mjs?v=c4a4d08';
 
-const scenes = { lamb, bus, jingle, spider, birthday, twinkle };
+const scenes = { lamb, bus, jingle, spider, birthday, twinkle, anthem };
 let active;
 export function scene() { return scenes[SONG_ID]; }
 export function resetScene() {

@@ -1,4 +1,4 @@
-import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=faf7f7a';
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=c4a4d08';
 export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.
@@ -60,6 +60,8 @@ export function initDance() {
     const mood = document.body.dataset.guestMood;
     // The Christmas sleigh and the lullaby animate their own seated and sleeping people.
     if (mood === 'sleepy' || d.song === 'jingle' || document.body.matches('.choosing:not(.selecting),.free-play,.celebrating')) return;
+    // The anthem is played straight: the listener stands still and only looks proud at the end of a line.
+    if (d.song === 'anthem') { if (d.advanced && d.lineEnd && art) react(art,['proud'],950); return; }
     const target = d.song === 'bus' ? document.querySelector('.driver-seat .rider') : art;
     if (!d.advanced || !target) return;
     const now = performance.now();
@@ -85,7 +87,7 @@ export function initDance() {
     const target = detail.song === 'bus' ? document.querySelector('.driver-seat .rider') : art;
     if (!target) return;
     detail.handled = true;
-    react(target,stillMotion()?['proud']:['clap','proud'],300,2200);
+    react(target,stillMotion()||detail.song==='anthem'?['proud']:['clap','proud'],300,2200);
   });
   const picker = document.querySelector('#birthday-pictures');
   new MutationObserver(records => {

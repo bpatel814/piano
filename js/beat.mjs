@@ -1,9 +1,9 @@
-import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=faf7f7a';
-import { audioReady } from './audio.mjs?v=faf7f7a';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=faf7f7a';
-import { game, todayKey } from './state.mjs?v=faf7f7a';
-import { beatSound } from './beat_sound.mjs?v=faf7f7a';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=faf7f7a';
+import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=c4a4d08';
+import { audioReady } from './audio.mjs?v=c4a4d08';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=c4a4d08';
+import { game, todayKey } from './state.mjs?v=c4a4d08';
+import { beatSound } from './beat_sound.mjs?v=c4a4d08';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=c4a4d08';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), markers=document.querySelector('#line-markers');

@@ -1,15 +1,18 @@
-import { initPartyTouches } from './party_moves.mjs?v=faf7f7a';
-import { initDance } from './party_dance.mjs?v=faf7f7a';
-import { seatFamily } from './party_layout.mjs?v=faf7f7a';
-import { FAMILY } from '../song.mjs?v=faf7f7a';
-import { game } from './state.mjs?v=faf7f7a';
+import { initPartyTouches } from './party_moves.mjs?v=c4a4d08';
+import { initDance } from './party_dance.mjs?v=c4a4d08';
+import { seatFamily } from './party_layout.mjs?v=c4a4d08';
+import { FAMILY } from '../song.mjs?v=c4a4d08';
+import { game } from './state.mjs?v=c4a4d08';
 
-import { personArt, setPersonArt } from './people.mjs?v=faf7f7a';
+import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;
   const img = document.querySelector('#birthday-guest-art');
-  if (img) setPersonArt(img, who, party ? 'cheer' : 'wave');
+  // After the anthem the listener looks proud rather than wearing a party hat.
+  const anthem = document.body.dataset.songScene === 'anthem';
+  const proud = document.body.dataset.season === 'xmas' ? 'winter-proud' : 'proud';
+  if (img) setPersonArt(img, who, party ? (anthem ? proud : 'cheer') : 'wave');
 }
 
 // Family scene (Balk, Nov 16): when the song ends, everyone else at the party pops in around the band, smaller than the
@@ -49,7 +52,7 @@ function showFamily(restored = false) {
   layer.setAttribute('aria-hidden', 'true');
   people.forEach((n, i) => {
     const img = document.createElement('img');
-    setPersonArt(img, n, 'cheer');
+    setPersonArt(img, n, document.body.dataset.songScene === 'anthem' ? 'clap' : 'cheer');
     img.alt = '';
     img.className = 'fam';
     img.dataset.who = n;

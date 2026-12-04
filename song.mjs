@@ -83,6 +83,21 @@ export const SONGS = Object.freeze({
     [1, 1, 1, 1, 1, 1, 1, 1],
     [1, 1, 1, 1, 4],
   ]),
+  // Jana Gana Mana (Tagore, 1911): the official short version, played straight with Sa on C5.
+  // The 'Jaya he' line sits an octave below where it is sung, because the piano's eight keys stop at G5.
+  anthem: nurserySong('Jana Gana Mana', './art/songs/flag.webp', 430, [
+    'C5 D5 E5 E5 E5 E5',
+    'E5 E5 E5 E5 E5 D5 E5 F5',
+    'E5 E5 E5 D5 D5 D5 B4 D5 C5',
+    'B4 B4 C5 A4 A4 B4 G4 G4 A4',
+    'C5 C5 D5 D5 E5 E5 D5 E5 F5',
+  ], [
+    [0.5, 0.5, 1, 1, 1, 1],
+    [1, 1, 1.5, 0.5, 1, 1, 1, 3],
+    [1.5, 0.5, 1, 1.5, 0.5, 1, 0.5, 0.5, 3],
+    [1, 1, 2, 1, 1, 2, 1, 1, 2],
+    [1, 1, 1, 1, 1, 1, 1, 1, 4],
+  ]),
   birthday: Object.freeze({
     title: 'Happy Birthday', picture: './art/valley/cake.webp',
     phrases: BIRTHDAY,

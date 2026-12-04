@@ -1,13 +1,13 @@
-import { emit } from './events.mjs?v=faf7f7a';
-import { KEYS } from '../song.mjs?v=faf7f7a';
-import { sfx, sound } from './audio.mjs?v=faf7f7a';
-import { guestHop, singNote } from './family.mjs?v=faf7f7a';
-import { save } from './main.mjs?v=faf7f7a';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=faf7f7a';
-import { setPersonArt, displayName } from './people.mjs?v=faf7f7a';
-import { nextPerson } from './picker.mjs?v=faf7f7a';
-import { game, status } from './state.mjs?v=faf7f7a';
-import { hasSeenHelp, learningOn, ownedLines } from './learn_progress.mjs?v=faf7f7a';
+import { emit } from './events.mjs?v=c4a4d08';
+import { KEYS } from '../song.mjs?v=c4a4d08';
+import { sfx, sound } from './audio.mjs?v=c4a4d08';
+import { guestHop, singNote } from './family.mjs?v=c4a4d08';
+import { save } from './main.mjs?v=c4a4d08';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=c4a4d08';
+import { setPersonArt, displayName } from './people.mjs?v=c4a4d08';
+import { nextPerson } from './picker.mjs?v=c4a4d08';
+import { game, status } from './state.mjs?v=c4a4d08';
+import { hasSeenHelp, learningOn, ownedLines } from './learn_progress.mjs?v=c4a4d08';
 
 let answerAt = 0;
 

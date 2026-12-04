@@ -1,4 +1,4 @@
-import { personArt, setPersonArt } from './people.mjs?v=faf7f7a';
+import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
 
 const active = new Map();
 const warmed = new Set();

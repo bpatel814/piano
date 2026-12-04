@@ -1,8 +1,8 @@
-import { clearPlates, setTable } from './party_serving.mjs?v=faf7f7a';
-import { emit, songDetail, tuneBack } from './events.mjs?v=faf7f7a';
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=faf7f7a';
-import { sfx, sound } from './audio.mjs?v=faf7f7a';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=faf7f7a';
+import { clearPlates, setTable } from './party_serving.mjs?v=c4a4d08';
+import { emit, songDetail, tuneBack } from './events.mjs?v=c4a4d08';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=c4a4d08';
+import { sfx, sound } from './audio.mjs?v=c4a4d08';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=c4a4d08';
 import {
   familyCheer,
   familyBeat,
@@ -12,9 +12,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=faf7f7a';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=faf7f7a';
-import { box, game } from './state.mjs?v=faf7f7a';
+} from './family.mjs?v=c4a4d08';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=c4a4d08';
+import { box, game } from './state.mjs?v=c4a4d08';
 
 const partyTimers = [];
 const candleCueTimers = new Set();
@@ -101,9 +101,11 @@ function playTuneBack() {
             );
           }
           hopKey(note);
-          guestHop();
-          familyBeat();
-          if (n % 2 === 0) singNote();
+          if (SONG_ID !== 'anthem') {
+            guestHop();
+            familyBeat();
+            if (n % 2 === 0) singNote();
+          }
           if (SONG_ID === 'twinkle') starSing(p, Math.min(420, beat * beatMs));
         }, at),
       );
@@ -163,9 +165,11 @@ function startCelebration() {
   if (SONG_ID === 'birthday') later(inviteCandles, 6000);
   document.body.classList.add('celebrating');
   guestArt(true);
-  guestHop(true);
-  hopWave();
-  partySky(14);
+  if (SONG_ID !== 'anthem') {
+    guestHop(true);
+    hopWave();
+    partySky(14);
+  }
   showFamily();
   if (!game.muted) playTuneBack();
 }

@@ -1,9 +1,9 @@
 // Birthday Piano offline support (redesign item 9). The page and the game module come from the network first, so
 // an update reaches the family on the next open; the cached copy is used only when offline. Pictures are cache-first.
 // VERSION is stamped with the commit by the publish workflow, which also clears old caches.
-const VERSION = 'faf7f7a';
+const VERSION = 'c4a4d08';
 const CACHE = 'birthday-piano-' + VERSION;
-importScripts('./sw-shell.js?v=faf7f7a');
+importScripts('./sw-shell.js?v=c4a4d08');
 // After an offline navigation, let its boot imports use the same cached build
 // without waiting for Windows WebKit's connection retry on each dependency.
 let offlineBootUntil = 0;
