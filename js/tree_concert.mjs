@@ -1,10 +1,11 @@
-import { KEYS, SONGS } from '../song.mjs?v=c4a4d08';
-import { musicBox } from './keepsake_voice.mjs?v=c4a4d08';
-import { keepConcert } from './keepsake_store.mjs?v=c4a4d08';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=c4a4d08';
-import { displayName, personArt, personImage } from './people.mjs?v=c4a4d08';
-import { closeStageSettings } from './panel.mjs?v=c4a4d08';
-import { game } from './state.mjs?v=c4a4d08';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=feba61a';
+import { KEYS, SONGS } from '../song.mjs?v=feba61a';
+import { musicBox } from './keepsake_voice.mjs?v=feba61a';
+import { keepConcert } from './keepsake_store.mjs?v=feba61a';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=feba61a';
+import { displayName, personArt, personImage } from './people.mjs?v=feba61a';
+import { closeStageSettings } from './panel.mjs?v=feba61a';
+import { game } from './state.mjs?v=feba61a';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Valley friend'];
@@ -118,6 +119,7 @@ function concert(dialog, song, lines) {
   const solo = lines.size === tune.phrases.length;
   const winter = song === 'jingle' && document.body.dataset.season === 'xmas';
   function dress(actor, name, pose) {
+    if (song === 'anthem') pose = anthemPose(name, finished);
     actor.dataset.personPose = pose;
     const seasonal = winter && ['proud','dance-finish'].includes(pose) ? 'winter-' + pose : pose;
     const src = personArt(name, seasonal, winter ? 'xmas' : '');
@@ -128,6 +130,7 @@ function concert(dialog, song, lines) {
   let handoff = false, notes = [], takeStart, pauseAt;
   const stage = document.createElement('div');
   stage.className = 'encore-stage';
+  if (song === 'anthem') stage.append(makeAnthemMast());
   dialog.dataset.solo = String(solo);
   if (song === 'jingle') {
     const tree = document.querySelector('#tree-room .practice-tree,.hill-tree .practice-tree')?.cloneNode(true) || image('./art/season/tree-bare.webp');

@@ -85,7 +85,7 @@ export const SONGS = Object.freeze({
   ]),
   // Jana Gana Mana (Tagore, 1911): the official short version, played straight with Sa on C5.
   // The 'Jaya he' line sits an octave below where it is sung, because the piano's eight keys stop at G5.
-  anthem: nurserySong('Jana Gana Mana', './art/songs/flag.webp', 430, [
+  anthem: nurserySong('Jana Gana Mana', './art/songs/anthem-cover.webp', 430, [
     'C5 D5 E5 E5 E5 E5',
     'E5 E5 E5 E5 E5 D5 E5 F5',
     'E5 E5 E5 D5 D5 D5 B4 D5 C5',

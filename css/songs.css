@@ -16,7 +16,7 @@ body.choosing .valley-backdrop::after {
 body[data-shelf-song="twinkle"] { --shelf-land: url('../art/songs/dusk.webp'); }
 body[data-shelf-song="jingle"] { --shelf-land: url('../art/songs/snow.webp'); }
 body[data-shelf-song="bus"] { --shelf-land: url('../art/songs/road.webp'); }
-body[data-shelf-song="lamb"], body[data-shelf-song="spider"], body[data-shelf-song="anthem"] { --shelf-land: url('../art/songs/meadow.webp'); }
+body[data-shelf-song="lamb"], body[data-shelf-song="spider"] { --shelf-land: url('../art/songs/meadow.webp'); }
 /* Seven covers on a small phone: keep each at Balk's 76 px and let the round covers sit almost edge to edge. */
 @media (min-width: 798px) and (max-width: 860px) {
   body.choosing #song-choices { --cover: 76px; gap: 1px; }
@@ -31,7 +31,7 @@ body:has(.song-world):not(.choosing,.free-play) #stage::before {
   -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 10vh), transparent);
   mask-image: linear-gradient(to bottom, black calc(100% - 10vh), transparent);
 }
-body[data-song-scene="spider"], body[data-song-scene="lamb"], body[data-song-scene="anthem"] { --land: url('../art/songs/meadow.webp'); }
+body[data-song-scene="spider"], body[data-song-scene="lamb"] { --land: url('../art/songs/meadow.webp'); }
 body[data-song-scene="jingle"] { --land: url('../art/songs/snow.webp'); }
 body[data-song-scene="bus"] { --land: url('../art/songs/road.webp'); }
 .song-world { position: fixed; z-index: 25; left: 23vw; top: 2%; width: 54vw; height: calc(var(--band) - 3vh); pointer-events: none; }
@@ -168,22 +168,3 @@ body:has(#who option[value="Ishan"]:checked) .bedtime-blanket { width: 74%; heig
 
 
 .sleigh-team .sleigh-harness { width: 40%; height: 24%; bottom: 25%; left: 42%; object-fit: fill; }
-
-/* Jana Gana Mana: a flagpole, the flag rising one step a line, Ba and Dada standing beside it. No dancing. */
-.anthem-world .anthem-pole { left: 47%; bottom: 1%; width: 4%; height: 98%; object-position: center bottom; }
-.anthem-world .anthem-flag { left: 49.4%; width: 30%; height: 26%; object-position: left center;
-  bottom: calc(8% + var(--raised, 0) * 66%); transform-origin: 0 50%; transition: bottom 1.2s ease-in-out; }
-.anthem-world .anthem-elders { position: absolute; left: 2%; bottom: 1%; width: 46%; height: 92%; display: flex; align-items: flex-end; justify-content: center; }
-.anthem-world .anthem-elders img { position: static; width: 50%; height: 100%; object-fit: contain; object-position: center bottom; }
-body.celebrating .anthem-world .anthem-elders { display: none; }
-/* When the whole family gathers, they stay in the meadow with the flag flying at the left, clear of the top buttons. */
-body.celebrating[data-song-scene="anthem"]:not(.choosing):not(:has(.jingle-christmas)) #stage::before,
-body.celebrating[data-season][data-song-scene="anthem"]:not(.choosing):not(:has(.jingle-christmas)) #stage::before {
-  background: var(--land) center / 100% 100% no-repeat;
-}
-body.celebrating .anthem-world { left: 1vw; width: 21vw; top: max(70px, 11vh); height: calc(var(--band) - max(72px, 12vh)); }
-body.celebrating .anthem-world .anthem-pole { left: 6%; width: 9%; }
-body.celebrating .anthem-world .anthem-flag { left: 12%; width: 84%; height: 32%; }
-body.celebrating .anthem-world .anthem-petals .particle { width: 9%; height: 7%; }
-body.celebrating.party[data-song-scene="anthem"] #birthday-guest { left: calc(46vw - var(--guest-h) * .415); }
-body[data-song-scene="anthem"].celebrating #party-sky { display: none; }

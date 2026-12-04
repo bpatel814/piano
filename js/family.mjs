@@ -1,18 +1,18 @@
-import { initPartyTouches } from './party_moves.mjs?v=c4a4d08';
-import { initDance } from './party_dance.mjs?v=c4a4d08';
-import { seatFamily } from './party_layout.mjs?v=c4a4d08';
-import { FAMILY } from '../song.mjs?v=c4a4d08';
-import { game } from './state.mjs?v=c4a4d08';
+import { anthemPose } from './anthem_art.mjs?v=feba61a';
+import { initPartyTouches } from './party_moves.mjs?v=feba61a';
+import { initDance } from './party_dance.mjs?v=feba61a';
+import { seatFamily } from './party_layout.mjs?v=feba61a';
+import { FAMILY } from '../song.mjs?v=feba61a';
+import { game } from './state.mjs?v=feba61a';
 
-import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
+import { personArt, setPersonArt } from './people.mjs?v=feba61a';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;
   const img = document.querySelector('#birthday-guest-art');
   // After the anthem the listener looks proud rather than wearing a party hat.
   const anthem = document.body.dataset.songScene === 'anthem';
-  const proud = document.body.dataset.season === 'xmas' ? 'winter-proud' : 'proud';
-  if (img) setPersonArt(img, who, party ? (anthem ? proud : 'cheer') : 'wave');
+  if (img) setPersonArt(img, who, anthem ? anthemPose(who) : party ? 'cheer' : 'wave');
 }
 
 // Family scene (Balk, Nov 16): when the song ends, everyone else at the party pops in around the band, smaller than the
@@ -52,7 +52,7 @@ function showFamily(restored = false) {
   layer.setAttribute('aria-hidden', 'true');
   people.forEach((n, i) => {
     const img = document.createElement('img');
-    setPersonArt(img, n, document.body.dataset.songScene === 'anthem' ? 'clap' : 'cheer');
+    setPersonArt(img, n, document.body.dataset.songScene === 'anthem' ? anthemPose(n, true) : 'cheer');
     img.alt = '';
     img.className = 'fam';
     img.dataset.who = n;
@@ -111,7 +111,7 @@ function familyObstacles(kbTop) {
 function layoutFamily() {
   const layer = document.querySelector('#family-scene'),
     keyboard = document.querySelector('.keyboard-window');
-  if (!layer?.getClientRects().length || !keyboard) return;
+  if (!layer?.getClientRects().length || !keyboard || document.body.dataset.songScene === 'anthem') return;
   const base = keyboard.getBoundingClientRect().top - 2;
   if (base < 60) return;
   const obstacles = familyObstacles(base + 2),

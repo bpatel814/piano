@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=c4a4d08';
-import { hasSeenHelp, isHerTurn, observeTap } from './learn_progress.mjs?v=c4a4d08';
+import { emit, songDetail } from './events.mjs?v=feba61a';
+import { hasSeenHelp, isHerTurn, observeTap } from './learn_progress.mjs?v=feba61a';
 import {
   JAR_FULL,
   SONG_ID,
@@ -11,17 +11,17 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=c4a4d08';
-import { silencePiano, sound } from './audio.mjs?v=c4a4d08';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=c4a4d08';
-import { guestHop, singNote } from './family.mjs?v=c4a4d08';
-import { showCue } from './keyboard.mjs?v=c4a4d08';
-import { consumeEchoKey } from './together.mjs?v=c4a4d08';
-import { activity, copyAfterTap, helpAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=c4a4d08';
-import { save, words } from './main.mjs?v=c4a4d08';
-import { shootingStars } from './party.mjs?v=c4a4d08';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=c4a4d08';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=c4a4d08';
+} from '../song.mjs?v=feba61a';
+import { silencePiano, sound } from './audio.mjs?v=feba61a';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=feba61a';
+import { guestHop, singNote } from './family.mjs?v=feba61a';
+import { showCue } from './keyboard.mjs?v=feba61a';
+import { consumeEchoKey } from './together.mjs?v=feba61a';
+import { activity, copyAfterTap, helpAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=feba61a';
+import { save, words } from './main.mjs?v=feba61a';
+import { shootingStars } from './party.mjs?v=feba61a';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=feba61a';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=feba61a';
 
 let wrongStreak = 0;
 
@@ -160,7 +160,7 @@ function hit(key, keyboardOrigin) {
     scene().note?.(prior);
     if (lineEnd) {
       scene().line(prior.phrase, pressed);
-      if (SONG_ID !== 'twinkle') { guestHop(true); singNote(); }
+      if (SONG_ID !== 'twinkle' && SONG_ID !== 'anthem') { guestHop(true); singNote(); }
     }
   }
   let el = box.querySelector(`[data-note="${result.sound}"]`);

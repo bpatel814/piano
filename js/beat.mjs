@@ -1,9 +1,9 @@
-import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=c4a4d08';
-import { audioReady } from './audio.mjs?v=c4a4d08';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=c4a4d08';
-import { game, todayKey } from './state.mjs?v=c4a4d08';
-import { beatSound } from './beat_sound.mjs?v=c4a4d08';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=c4a4d08';
+import { chordFor, SONG_ID, SONGS } from '../song.mjs?v=feba61a';
+import { audioReady } from './audio.mjs?v=feba61a';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=feba61a';
+import { game, todayKey } from './state.mjs?v=feba61a';
+import { beatSound } from './beat_sound.mjs?v=feba61a';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=feba61a';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), markers=document.querySelector('#line-markers');
@@ -28,6 +28,7 @@ export function initBeat() {
       const right=document.querySelector('#child-free').getBoundingClientRect().left;
       // Scene-native birthday candles can replace this row entirely.
       button.style.left=row.width && row.right+button.offsetWidth+10<right ? (row.right+6)+'px' : '';
+      if (SONG_ID === 'anthem' && row.width) button.style.left = (row.left - button.offsetWidth - 8) + 'px';
     }
   }
   function hush() {
@@ -47,7 +48,7 @@ export function initBeat() {
   function pulse() {
     const strength=along?2:level;
     const person=document.querySelector('.sleigh-team .puller,.tour-bus') || document.querySelector('#birthday-guest-art');
-    if(person && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if(person && SONG_ID !== 'anthem' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const rise=-(2+strength*1.6)+'%', turn=(tick%2?1:-1)*(strength+1)*.6+'deg';
       motion=person.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 '+rise,rotate:turn,offset:.43},{translate:'0 0',rotate:'0deg'}],
         {duration:Math.min(530,tempo*.83),easing:'ease-in-out'});

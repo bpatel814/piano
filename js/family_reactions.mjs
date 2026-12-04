@@ -1,4 +1,5 @@
-import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
+import { anthemPose } from './anthem_art.mjs?v=feba61a';
+import { personArt, setPersonArt } from './people.mjs?v=feba61a';
 
 const active = new Map();
 const warmed = new Set();
@@ -45,7 +46,7 @@ export function react(img, poses, frameMs, holdMs = frameMs) {
       active.delete(img);
       return;
     }
-    entry.last = dressed(poses[i]);
+    entry.last = document.body.dataset.songScene === 'anthem' ? anthemPose(who) : dressed(poses[i]);
     setPersonArt(img,who,entry.last);
     const done = i + 1 === poses.length;
     entry.timer = setTimeout(done ? () => stopReaction(img) : () => frame(i+1), done ? holdMs : frameMs);

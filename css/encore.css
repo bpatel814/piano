@@ -59,11 +59,10 @@ body.choosing:not(.selecting) .hill-concert:not([hidden]) {
 #tree-concert[data-song='twinkle'] .encore-stage { background-image:url('../art/bedtime/room.webp'); }
 #tree-concert:is([data-song='spider'],[data-song='lamb']) .encore-stage { background-image:url('../art/songs/meadow.webp'); }
 #tree-concert[data-song='bus'] .encore-stage { background-image:url('../art/songs/road.webp'); }
-#tree-concert[data-song='anthem'] .encore-stage { background-image:url('../art/songs/flag.webp'),url('../art/songs/meadow.webp'); background-position:76% 5%,center; background-size:12% auto,100% 100%; background-repeat:no-repeat; }
 #tree-concert:not([data-song='jingle']) .encore-family { left:4%; right:4%; }
 #tree-concert[data-turn='Rayna'] .encore-place[data-who='Rayna'],
 #tree-concert[data-solo='true'] .encore-place[data-who='Rayna'] { flex-grow:1.4; height:96%; }
-#tree-concert[data-turn='Rayna'] .encore-place:not([data-who='Rayna']) .encore-person { scale:-1 1; rotate:-3deg; transform-origin:50% 98%; }
+#tree-concert[data-turn='Rayna']:not([data-song='anthem']) .encore-place:not([data-who='Rayna']) .encore-person { scale:-1 1; rotate:-3deg; transform-origin:50% 98%; }
 #tree-concert[data-solo='true']:not([data-turn='finished'],[data-turn='handoff']) .encore-place:not([data-who='Rayna']) { height:71%; }
 #tree-concert[data-turn='Rayna'] .encore-place.taking-turn::after { display:none; }
 .encore-wanted-friend {

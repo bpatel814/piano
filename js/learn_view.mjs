@@ -1,26 +1,31 @@
-import { renderCoach } from './coach.mjs?v=c4a4d08';
-import { initBeat } from './beat.mjs?v=c4a4d08';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=c4a4d08';
-import { game } from './state.mjs?v=c4a4d08';
-import { replay } from './keepsake_voice.mjs?v=c4a4d08';
-import { personArt, setPersonArt } from './people.mjs?v=c4a4d08';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=c4a4d08';
-import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=c4a4d08';
+import { renderCoach } from './coach.mjs?v=feba61a';
+import { initBeat } from './beat.mjs?v=feba61a';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=feba61a';
+import { game } from './state.mjs?v=feba61a';
+import { replay } from './keepsake_voice.mjs?v=feba61a';
+import { personArt, setPersonArt } from './people.mjs?v=feba61a';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=feba61a';
+import { dailyLine, enableLearning, hasSeenHelp, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=feba61a';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
-  bus:'./art/songs/wheel.webp', lamb:'./art/songs/lamb.webp', anthem:'./art/songs/flag.webp', spider:'./art/valley/squishy_spider_idle.webp',
+  bus:'./art/songs/wheel.webp', lamb:'./art/songs/lamb.webp', anthem:'./art/songs/anthem-marigold.webp', spider:'./art/valley/squishy_spider_idle.webp',
 };
 const el = id => document.getElementById(id);
-function badge(song) {
-  const img = new Image(); img.alt=''; img.src=marker[song]; return img;
+function badge(src) {
+  const img = new Image(); img.alt=''; img.src=src; return img;
 }
 function token(song,p) {
   const shell=document.createElement('span');
   shell.className='line-token';
   shell.classList.toggle('owned',p.owned);
+  if (song==='anthem' && p.best===0) {
+    shell.classList.add('marigold-bud');
+    shell.append(badge('./art/songs/anthem-marigold-bud.webp'));
+    return shell;
+  }
   shell.style.setProperty('--empty',Math.round(100*(1-p.best/p.total))+'%');
-  const base=badge(song),fill=badge(song);
+  const base=badge(marker[song]),fill=badge(marker[song]);
   fill.className='line-fill';shell.append(base,fill);
   return shell;
 }
@@ -65,7 +70,7 @@ function initTurnPicture() {
   bubble.append(picture);stage.append(bubble);
   let awardTimer, award=false;
   function place() {
-    const person=document.querySelector('.sleigh-rider,.driver-seat .rider,.bedtime-host img') || el('birthday-guest-art');
+    const person=document.querySelector('.anthem-listener,.sleigh-rider,.driver-seat .rider,.bedtime-host img') || el('birthday-guest-art');
     const r=person.getBoundingClientRect(), box=stage.getBoundingClientRect();
     const size=bubble.getBoundingClientRect();
     const x=r.left+r.width*.83, y=r.top+r.height*.14-size.height*.64;
@@ -77,7 +82,7 @@ function initTurnPicture() {
       !el('settings').open && !document.body.matches('.choosing,.free-play,[data-together="echo"]');
     const waiting=active && !game.state.complete && game.nextCue?.turn && !hasSeenHelp(game.state);
     stage.toggleAttribute('data-line-waiting',Boolean(waiting));
-    bubble.hidden=!active || (!award && !waiting);
+    bubble.hidden=!active || (award ? SONG_ID==='anthem' : !waiting);
     if (bubble.hidden) return;
     bubble.dataset.kind=award?'won':'invite';
     const src=award?marker[SONG_ID]:'./art/learn/your-turn.webp';
@@ -88,6 +93,11 @@ function initTurnPicture() {
   document.addEventListener('piano:lineowned',e=>{
     if (!e.detail.first || !learningOn()) return;
     clearTimeout(awardTimer);award=true;show();
+    if (e.detail.song==='anthem' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el('line-markers').children[e.detail.phrase]?.animate([
+        {filter:'drop-shadow(0 0 5px #ffed99) brightness(1.14)'}, {filter:'none'},
+      ],{duration:1050,easing:'ease-out'});
+    }
     awardTimer=setTimeout(()=>{award=false;show();},2600);
   });
   for (const event of ['picker','free','songstart','reset']) document.addEventListener('piano:'+event,stop);
@@ -112,6 +122,7 @@ function panel() {
   const song=el('line-progress-song').value, record=recordFor(song), lines=SONGS[song].phrases.length;
   const n=ownedLines(song).length;
   el('line-overview').textContent='· '+SONGS[song].title+' · '+n+' of '+lines+' gold';
+  el('coach-week').dataset.song=song;
   renderCoach(song);
   const next=!learningOn()?'the usual cues are on':n===lines?'she can try a whole concert':
     record.ready?'today she gets first turn on line '+(dailyLine(song)+1):'she can follow the glow first';
@@ -170,7 +181,7 @@ export function initLineView() {
   // A song scene may supply its own rider animation. React once using the onstage portrait otherwise.
   function notice(event,pose) {
     queueMicrotask(()=>{
-      if(event.detail.handled || document.body.matches('.choosing,.free-play,.celebrating')) return;
+      if(event.detail.handled || event.detail.song==='anthem' || document.body.matches('.choosing,.free-play,.celebrating')) return;
       const img=document.querySelector('.sleigh-rider,.driver-seat .rider') || el('birthday-guest-art');
       const who=event.detail.who, picture=personArt(who,pose);
       img.src=picture;

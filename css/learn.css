@@ -8,6 +8,7 @@
 .line-token img {grid-area:1/1;width:100%;height:100%;object-fit:contain;}
 .line-token img:first-child {filter:grayscale(.95) brightness(.85) drop-shadow(0 1px 1px #fff);opacity:.58;}
 .line-token .line-fill {clip-path:inset(var(--empty) 0 0);filter:sepia(.2) saturate(1.2) drop-shadow(0 2px 2px #70441c);}
+.line-token.marigold-bud img {filter:drop-shadow(0 1px 1px #4e4a2d88);opacity:1;}
 .line-token.current:after {content:'';position:absolute;bottom:-4px;width:26%;height:3px;border-radius:4px;background:#fff5c4;box-shadow:0 1px 3px #603d33;}
 #line-markers[hidden], body:is(.choosing,.free-play,.celebrating) #line-markers {display:none;}
 #turn-bubble {position:fixed;width:clamp(70px,min(13vw,18vh),152px);height:clamp(64px,min(12.4vw,17vh),146px);z-index:32;pointer-events:none;}
@@ -16,6 +17,8 @@
 #turn-bubble[data-kind=won] img {animation:earnedBell 1.1s ease-out both; transform-origin:50% 15%;}
 @keyframes earnedBell {0%{transform:rotate(-12deg) scale(.8);}45%{transform:rotate(9deg) scale(1.04);}75%{transform:rotate(-4deg);}100%{transform:none;}}
 #stage[data-line-waiting] :is(.sleigh-rider,.bedtime-host img,#birthday-guest-art,.driver-seat .rider) {rotate:4deg;transform-origin:50% 85%;transition:rotate .45s ease;}
+body[data-song-scene="anthem"] #stage[data-line-waiting] #birthday-guest-art {rotate:none;}
+body[data-song-scene="anthem"] #turn-bubble {width:clamp(48px,7.8vw,84px);height:auto;aspect-ratio:1;}
 @media(prefers-reduced-motion:reduce){#turn-bubble[data-kind=won] img {animation:none;} #stage[data-line-waiting] img {transition:none;}}
 #song-choices button {position:relative;}
 #song-choices .line-cover {
@@ -28,3 +31,4 @@
 #line-progress label {display:block;margin:.5rem 0;}
 #line-progress select, #line-progress button {font:inherit;padding:.35em .55em;}
 #line-progress ol {padding-inline-start:1.6rem;}
+#coach-week[data-song="anthem"] [data-gold] i {width:1em;height:1em;border:0;background:transparent url('../art/songs/anthem-marigold.webp') center/contain no-repeat;}

@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=c4a4d08';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=c4a4d08';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=c4a4d08';
-import { leaveOrPicker, reset, save } from './main.mjs?v=c4a4d08';
-import { cancelCandleCues } from './party.mjs?v=c4a4d08';
-import { openPicker } from './picker.mjs?v=c4a4d08';
-import { renderJar, showStickers } from './rewards.mjs?v=c4a4d08';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=c4a4d08';
-import { game, todayKey } from './state.mjs?v=c4a4d08';
+import { emit } from './events.mjs?v=feba61a';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=feba61a';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=feba61a';
+import { leaveOrPicker, reset, save } from './main.mjs?v=feba61a';
+import { cancelCandleCues } from './party.mjs?v=feba61a';
+import { openPicker } from './picker.mjs?v=feba61a';
+import { renderJar, showStickers } from './rewards.mjs?v=feba61a';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=feba61a';
+import { game, todayKey } from './state.mjs?v=feba61a';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
