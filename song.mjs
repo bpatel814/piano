@@ -240,9 +240,11 @@ export function validIncentive(p){return !!p && typeof p==="object" && Object.ke
 // 1 Magic (any key plays the song), 2 Follow (the song waits for the glowing key), 3 Copy me (the band shows a few notes, she
 // plays them back), 4 By heart (no glow; help fades in after a pause that stretches as she gets better).
 // Up: 1->2 two songs at 80%+ glowing keys; 2->3 two songs with at most three wrong keys and no stall over 4 s; 3->4 two songs
-// where at least three quarters of the lines needed no rescue. Down one step: a song where most lines needed rescue, or more
-// than ten wrong keys. history = the last two results for the current step.
-export const STEPS = 4, AUTO_UP_PERCENT = 80, AUTO_UP_SONGS = 2, STUCK_LINES = 3;
+// where at least three quarters of the lines needed no rescue. Down one step: two rough songs in a row. A rough song is one
+// where most lines needed rescue, or with more wrong keys than a long song allows (more than ten, or more than four in every
+// ten notes, whichever is larger). One rough song alone never moves her: a three-year-old has silly songs.
+// history = the last two results for the current step (100 good, 0 not yet, ROUGH_SONG a rough one).
+export const STEPS = 4, AUTO_UP_PERCENT = 80, AUTO_UP_SONGS = 2, STUCK_LINES = 3, ROUGH_SONG = 1;
 export function validSongHits(x){return Array.isArray(x)&&x.length<=AUTO_UP_SONGS&&x.every(p=>Number.isInteger(p)&&p>=0&&p<=100)}
 export function autoStageAfterSong(stage, history, song) {
   const recent = validSongHits(history) ? history : [];
@@ -254,8 +256,10 @@ export function autoStageAfterSong(stage, history, song) {
     const lines = Number.isInteger(song.lines) && song.lines > 0 ? song.lines : 4;
     const rescued = Number.isInteger(song.rescuedLines) ? song.rescuedLines : Number.isInteger(song.helpLines) ? song.helpLines : 0;
     const wrong = Number.isInteger(song.wrong) ? song.wrong : 0;
-    if (rescued >= STUCK_LINES * lines / 4 || wrong > 10) return {stage:stage - 1, songHits:[]};
-    if (stage === STEPS) return {stage, songHits:recent};
+    const notes = Number.isInteger(song.notes) && song.notes > 0 ? song.notes : 0;
+    if (rescued >= STUCK_LINES * lines / 4 || wrong > Math.max(10, Math.round(notes * .4)))
+      return recent.at(-1) === ROUGH_SONG ? {stage:stage - 1, songHits:[]} : {stage, songHits:[...recent, ROUGH_SONG].slice(-AUTO_UP_SONGS)};
+    if (stage === STEPS) return {stage, songHits:recent.filter(p => p !== ROUGH_SONG)};
     // A Step 2 pause of up to eight seconds still counts toward moving up.
     const good = stage === 2 ? wrong <= 3 && (Number(song.maxGapMs) || 0) <= 8000 : lines - rescued >= Math.ceil(lines * .75);
     const next = [...recent, good ? 100 : 0].slice(-AUTO_UP_SONGS);
