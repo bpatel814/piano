@@ -1,9 +1,9 @@
-import { FAMILY } from '../song.mjs?v=32622b4';
-import { game } from './state.mjs?v=32622b4';
-import { audioReady } from './audio.mjs?v=32622b4';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=32622b4';
-import { giftSound } from './gift_sound.mjs?v=32622b4';
-import { pulse } from './song_world.mjs?v=32622b4';
+import { FAMILY } from '../song.mjs?v=783668f';
+import { game } from './state.mjs?v=783668f';
+import { audioReady } from './audio.mjs?v=783668f';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=783668f';
+import { giftSound } from './gift_sound.mjs?v=783668f';
+import { pulse } from './song_world.mjs?v=783668f';
 
 const recordKey = 'birthday-piano-x-jingle-gifts';
 const seasonArt = name => './art/season/'+name+'.webp';

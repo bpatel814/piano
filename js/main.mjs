@@ -1,11 +1,11 @@
-import './shop.mjs?v=32622b4';
-import { displayName } from './people.mjs?v=32622b4';
-import { abandonTake } from './learn_progress.mjs?v=32622b4';
-import { initLineView } from './learn_view.mjs?v=32622b4';
-import { initTogether } from './together.mjs?v=32622b4';
-import { emit, songStart } from './events.mjs?v=32622b4';
-import { initSeason } from './season.mjs?v=32622b4';
-import { initGarden } from './garden.mjs?v=32622b4';
+import './shop.mjs?v=783668f';
+import { displayName } from './people.mjs?v=783668f';
+import { abandonTake } from './learn_progress.mjs?v=783668f';
+import { initLineView } from './learn_view.mjs?v=783668f';
+import { initTogether } from './together.mjs?v=783668f';
+import { emit, songStart } from './events.mjs?v=783668f';
+import { initSeason } from './season.mjs?v=783668f';
+import { initGarden } from './garden.mjs?v=783668f';
 import {
   FAMILY,
   JAR_FULL,
@@ -22,11 +22,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=32622b4';
-import { initMute, sfx } from './audio.mjs?v=32622b4';
-import { initCandles, renderCandles } from './candles.mjs?v=32622b4';
-import { initFamily } from './family.mjs?v=32622b4';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=32622b4';
+} from '../song.mjs?v=783668f';
+import { initMute, sfx } from './audio.mjs?v=783668f';
+import { initCandles, renderCandles } from './candles.mjs?v=783668f';
+import { initFamily } from './family.mjs?v=783668f';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=783668f';
 import {
   activity,
   handCue,
@@ -39,13 +39,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=32622b4';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=32622b4';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=32622b4';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=32622b4';
-import { renderJar, showStickers } from './rewards.mjs?v=32622b4';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=32622b4';
-import { mountSettings } from './settings-view.mjs?v=32622b4';
+} from './ladder.mjs?v=783668f';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=783668f';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=783668f';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=783668f';
+import { renderJar, showStickers } from './rewards.mjs?v=783668f';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=783668f';
+import { mountSettings } from './settings-view.mjs?v=783668f';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -166,8 +166,8 @@ const KEY = 'birthday-piano-prototype-v1';
 
 let writable = true;
 
-// Stress report, Nov 16: an unrecognised save (corrupt, older or newer build) used to block saving for good. Now it is copied
-// once to KEY.bad-<time> (only the latest copy is kept) and the game starts clean with saving on. Validation stays strict.
+// An unreadable save or incompatible format is copied
+// once to KEY.bad-<time>. Additional top-level fields do not invalidate known progress.
 function quarantineSave(raw) {
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {

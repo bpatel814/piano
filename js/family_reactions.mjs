@@ -1,5 +1,5 @@
-import { anthemPose } from './anthem_art.mjs?v=32622b4';
-import { personArt, setPersonArt } from './people.mjs?v=32622b4';
+import { anthemPose } from './anthem_art.mjs?v=783668f';
+import { personArt, setPersonArt } from './people.mjs?v=783668f';
 
 const active = new Map();
 const warmed = new Set();

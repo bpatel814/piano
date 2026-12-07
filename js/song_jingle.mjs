@@ -1,9 +1,9 @@
-import { starChime } from './audio.mjs?v=32622b4';
-import { PHRASES } from '../song.mjs?v=32622b4';
-import { clearGiftRecord, giftParty } from './gift_party.mjs?v=32622b4';
-import { personImage, setPersonArt } from './people.mjs?v=32622b4';
-import { game } from './state.mjs?v=32622b4';
-import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=32622b4';
+import { starChime } from './audio.mjs?v=783668f';
+import { PHRASES } from '../song.mjs?v=783668f';
+import { clearGiftRecord, giftParty } from './gift_party.mjs?v=783668f';
+import { personImage, setPersonArt } from './people.mjs?v=783668f';
+import { game } from './state.mjs?v=783668f';
+import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=783668f';
 
 const pitches = [523.25, 587.33, 659.25, 783.99, 880];
 export const jingle = world('ride', el => {

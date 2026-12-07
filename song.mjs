@@ -189,7 +189,6 @@ export function validFinalDraft(state,notes,P=PHRASES) {
 }
 export function compatibleSave(saved) {
   if(!saved||typeof saved!=='object'||Array.isArray(saved)||saved.v!==1||!Number.isInteger(saved.stage)||saved.stage<1||saved.stage>5)return false;
-  if(Object.keys(saved).some(k=>!['v','stage','who','state','completedStages','performances','candles','cakeReady','incentive','finalDraft','sound','together','fullscreenPreference','autoMove','songHits','nextStage','playedToday','volume','panelTheme','song','byHeart','copyAt','away'].includes(k)))return false;
   if(saved.away!=null&&!validAway(saved.away))return false;
   if(saved.copyAt!=null&&!validCopyAt(saved.copyAt))return false;
   if(saved.byHeart!=null&&!(typeof saved.byHeart==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(saved.byHeart)))return false;

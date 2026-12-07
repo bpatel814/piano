@@ -1,8 +1,8 @@
-import { clearPlates, setTable } from './party_serving.mjs?v=32622b4';
-import { emit, songDetail, tuneBack } from './events.mjs?v=32622b4';
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=32622b4';
-import { sfx, sound } from './audio.mjs?v=32622b4';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=32622b4';
+import { clearPlates, setTable } from './party_serving.mjs?v=783668f';
+import { emit, songDetail, tuneBack } from './events.mjs?v=783668f';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=783668f';
+import { sfx, sound } from './audio.mjs?v=783668f';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=783668f';
 import {
   familyCheer,
   familyBeat,
@@ -12,9 +12,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=32622b4';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=32622b4';
-import { box, game } from './state.mjs?v=32622b4';
+} from './family.mjs?v=783668f';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=783668f';
+import { box, game } from './state.mjs?v=783668f';
 
 const partyTimers = [];
 const candleCueTimers = new Set();

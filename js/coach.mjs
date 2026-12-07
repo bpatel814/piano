@@ -1,8 +1,8 @@
-import { SONGS } from '../song.mjs?v=32622b4';
-import { game } from './state.mjs?v=32622b4';
-import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=32622b4';
-import { teachingTip } from './together_tip.mjs?v=32622b4';
-import { localDay } from './season.mjs?v=32622b4';
+import { SONGS } from '../song.mjs?v=783668f';
+import { game } from './state.mjs?v=783668f';
+import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=783668f';
+import { teachingTip } from './together_tip.mjs?v=783668f';
+import { localDay } from './season.mjs?v=783668f';
 
 export function renderCoach(song) {
   const record=recordFor(song), lines=SONGS[song].phrases, owned=ownedLines(song);

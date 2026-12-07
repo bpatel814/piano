@@ -1,10 +1,10 @@
-import {branches,ornamentArt} from './tree_picture.mjs?v=32622b4';
-import {rememberTreePicture} from './garden_store.mjs?v=32622b4';
-import {initTreeConcert} from './tree_concert.mjs?v=32622b4';
-import {currentSeason} from './season.mjs?v=32622b4';
-import {displayName,personImage} from './people.mjs?v=32622b4';
-import {sound} from './audio.mjs?v=32622b4';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=32622b4';
+import {branches,ornamentArt} from './tree_picture.mjs?v=783668f';
+import {rememberTreePicture} from './garden_store.mjs?v=783668f';
+import {initTreeConcert} from './tree_concert.mjs?v=783668f';
+import {currentSeason} from './season.mjs?v=783668f';
+import {displayName,personImage} from './people.mjs?v=783668f';
+import {sound} from './audio.mjs?v=783668f';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=783668f';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';

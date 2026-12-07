@@ -26,6 +26,7 @@ export function mountSettings() {
     </div>
     <div id="settings-view" hidden>
       <section id="coach" aria-labelledby="coach-title">
+        <a href="./check.html" id="ipad-check" style="float:right;margin-inline-start:.75em">Check this iPad</a>
         <h3 id="coach-title">How she’s doing</h3>
         <p id="coach-summary" tabindex="-1"></p>
         <p id="coach-tip"></p>

@@ -1,10 +1,10 @@
-import { displayName } from './people.mjs?v=32622b4';
-import { FADE, glowWait, markShown } from './learn_progress.mjs?v=32622b4';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=32622b4';
-import { sfx, sound } from './audio.mjs?v=32622b4';
-import { save } from './main.mjs?v=32622b4';
-import { friendSings } from './play.mjs?v=32622b4';
-import { box, game, helpLines, todayKey } from './state.mjs?v=32622b4';
+import { displayName } from './people.mjs?v=783668f';
+import { FADE, glowWait, markShown } from './learn_progress.mjs?v=783668f';
+import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=783668f';
+import { sfx, sound } from './audio.mjs?v=783668f';
+import { save } from './main.mjs?v=783668f';
+import { friendSings } from './play.mjs?v=783668f';
+import { box, game, helpLines, todayKey } from './state.mjs?v=783668f';
 
 let hintTimer;
 
