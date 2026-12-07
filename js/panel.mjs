@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=783668f';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=783668f';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=783668f';
-import { leaveOrPicker, reset, save } from './main.mjs?v=783668f';
-import { cancelCandleCues } from './party.mjs?v=783668f';
-import { openPicker } from './picker.mjs?v=783668f';
-import { renderJar, showStickers } from './rewards.mjs?v=783668f';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=783668f';
-import { game, todayKey } from './state.mjs?v=783668f';
+import { emit } from './events.mjs?v=66437af';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=66437af';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=66437af';
+import { leaveOrPicker, reset, save } from './main.mjs?v=66437af';
+import { cancelCandleCues } from './party.mjs?v=66437af';
+import { openPicker } from './picker.mjs?v=66437af';
+import { renderJar, showStickers } from './rewards.mjs?v=66437af';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=66437af';
+import { game, todayKey } from './state.mjs?v=66437af';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -43,6 +43,7 @@ function canPreviewSound() {
 }
 
 function openStageSettings() {
+  document.querySelector('#instrument-settings').open = false;
   cancelCandleCues();
   settleStarLights();
   if (game.playback.length || document.querySelector('#bedtime-room')) silencePiano();
@@ -161,6 +162,7 @@ function lockPanel() {
 function unlockPanel() {
   document.querySelector('#gate-view').hidden = true;
   document.querySelector('#settings-view').hidden = false;
+  document.dispatchEvent(new Event('piano:coachopen'));
   panelEls().forEach((el) => {
     if (el) el.disabled = false;
   });

@@ -1,5 +1,5 @@
-import { SONGS, SONG_ID } from '../song.mjs?v=783668f';
-import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=783668f';
+import { SONGS, SONG_ID } from '../song.mjs?v=66437af';
+import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=66437af';
 
 const store = 'birthday-piano-x-teaching-v1';
 function load() {
@@ -30,14 +30,22 @@ export function teachingTip(id = SONG_ID) {
   const line = knownMiss ? miss.phrase : learningOn() ? dailyLine(id) : 0;
   const phrase = song.phrases[line], note = phrase[knownMiss ? miss.note : 0];
   const why = knownMiss ? 'She tried a different key here on an earlier turn.' :
-    owned.length === song.phrases.length ? 'She has played every line independently.' :
-    owned.length ? 'She has played ' + owned.length + (owned.length === 1 ? ' line' : ' lines') + ' independently.' :
+    owned.length === song.phrases.length ? 'She has found every section of this song.' :
+    owned.length ? 'She has played ' + owned.length + (owned.length === 1 ? ' line' : ' lines') + ' in gold.' :
     learningOn() && Object.keys(recordFor(id).days).length ? 'She has started this song.' : 'Start with one short turn.';
   const full = song.title + ', line ' + (line + 1) +
     '. ' + why + ' Find ' + keyName(note) + ' together, then trade the first three notes.';
   const paper = 'At a real piano, put Pip on the white G between the first two black keys in a group of three. Play ' +
     phrase.slice(0,3).map(n => n[0]).join(' · ') + ' for her on the strip, then give her a turn.';
-  const tip = owned.length === song.phrases.length
+  const opening = song.phrases[0];
+  const landmark = {
+    G4:'Pip’s G between the first two black keys of a group of three',
+    E5:'Unicorn Kitty’s E just right of a pair of black keys',
+    C5:'Chellar’s C just left of a pair of black keys',
+  }[opening[0]] || keyName(opening[0]);
+  const tip = owned.length && !knownMiss && owned.length < song.phrases.length
+    ? 'On the home keyboard, find ' + landmark + '. Play ' + opening.slice(0,3).map(n=>n[0]).join(' · ') + ' for her, then give her a turn.'
+    : owned.length === song.phrases.length
     ? 'Invite her to play this one for the family. Let her start.'
     : 'Find ' + keyName(note) + ' together for line ' + (line+1) + ', then take your hand away and let her try.';
   return {full, paper, tip};

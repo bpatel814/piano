@@ -1,10 +1,11 @@
-import { displayName } from './people.mjs?v=783668f';
-import { FADE, glowWait, markShown } from './learn_progress.mjs?v=783668f';
-import { KEYS, PHRASES, visualDelay } from '../song.mjs?v=783668f';
-import { sfx, sound } from './audio.mjs?v=783668f';
-import { save } from './main.mjs?v=783668f';
-import { friendSings } from './play.mjs?v=783668f';
-import { box, game, helpLines, todayKey } from './state.mjs?v=783668f';
+import { displayName } from './people.mjs?v=66437af';
+import { emit, songDetail } from './events.mjs?v=66437af';
+import { askForGlow, introductoryWait, offerFind, markShown } from './learn_progress.mjs?v=66437af';
+import { KEYS, PHRASES, SONG_ID, visualDelay } from '../song.mjs?v=66437af';
+import { sfx, sound } from './audio.mjs?v=66437af';
+import { save } from './main.mjs?v=66437af';
+import { friendSings } from './play.mjs?v=66437af';
+import { box, game, helpLines, todayKey } from './state.mjs?v=66437af';
 
 let hintTimer;
 
@@ -20,6 +21,46 @@ const byHeartCovered = () =>
   game.state.stage === 4 && (document.hidden || phonePortrait.matches || document.body.classList.contains('choosing'));
 
 const handCue = document.querySelector('#hand-cue');
+const findHelp = document.createElement('button');
+findHelp.id = 'find-help';
+findHelp.type = 'button';
+findHelp.hidden = true;
+findHelp.setAttribute('aria-label','Show me the piano key');
+const helpArt = new Image();
+helpArt.alt = '';
+helpArt.draggable = false;
+
+document.body.append(findHelp);
+let nudgeTimer;
+function showFind(cue) {
+  // A steady picture on the music ledge names the friend without indicating
+  // its position on the keyboard. By heart shows a generic piano instead.
+  helpArt.src = cue.stage===4 ? './art/valley/piano-controls.webp' : cue.key.querySelector('img.idle').src;
+  if (!helpArt.parentNode) findHelp.append(helpArt);
+  findHelp.hidden=false;
+  findHelp.dataset.step=String(cue.stage);
+  findHelp.classList.remove('inviting');
+  clearTimeout(nudgeTimer);
+  nudgeTimer=setTimeout(()=>{
+    if (game.nextCue===cue && !findHelp.hidden) findHelp.classList.add('inviting');
+  },1600);
+  emit('findturn',{...songDetail(),stage:cue.stage,phrase:cue.phrase,note:cue.note,key:cue.key.dataset.note});
+}
+function requestLocation() {
+  const cue = game.nextCue;
+  if (!cue || findHelp.hidden || panelOpen() || document.hidden) return;
+  askForGlow(game.state);
+  findHelp.hidden=true;
+  if (cue.stage===2) revealGlow(cue,true);
+  else if (cue.stage===3) rescue();
+  else {
+    helpLines.add(game.state.phrase);
+    hints();
+    // Make the requested position visible immediately.
+    callFriend(PHRASES[cue.phrase][cue.note],true);
+  }
+}
+findHelp.addEventListener('click',requestLocation);
 
 function positionHandCue() {
   const note = game.free ? KEYS[0] : PHRASES[game.state.phrase]?.[game.state.note],
@@ -137,6 +178,7 @@ function startPiece(delay = 450) {
   refreshNextCue();
   hints();
   const note = PHRASES[game.state.phrase][game.state.note];
+  if (offerFind(game.state)) return;
   copyLater(() => {
     if (copy.phase === 'call' && !copy.rescued) callFriend(note);
   }, delay);
@@ -145,6 +187,7 @@ function startPiece(delay = 450) {
 
 function rescue() {
   if (copy.phase !== 'call' || copy.rescued || !copyActive()) return;
+  findHelp.hidden=true;
   copy.rescued = true;
   copy.lineRescued = true;
   helpLines.add(game.state.phrase);
@@ -209,7 +252,7 @@ function hints() {
   } else if (game.state.stage === 4 && !game.state.complete) {
     if (wait) clearTimer = setTimeout(() => render(false), wait);
     else render(false);
-    hintTimer = setTimeout(() => render(true), Math.max(wait + 350, game.helpWait));
+    if (!offerFind(game.state)) hintTimer = setTimeout(() => render(true), Math.max(wait + 350, game.helpWait));
   } else {
     if (wait) hintTimer = setTimeout(() => render(false), wait);
     else render(false);
@@ -222,6 +265,8 @@ let glowStrongTimer;
 let turnTimer;
 
 function clearGlowRamp() {
+  clearTimeout(nudgeTimer);
+  findHelp.hidden=true;
   clearTimeout(turnTimer);
   clearTimeout(glowWarmTimer);
   clearTimeout(glowStrongTimer);
@@ -240,6 +285,7 @@ function revealGlow(cue, boosted = false) {
     key.classList.add('quiet-cue');
     return;
   }
+  findHelp.hidden=true;
   cue.waiting = false;
   cue.revealedAt = performance.now();
   key.classList.remove('quiet-cue');
@@ -270,17 +316,16 @@ function strongGlow(cue) {
   }
 }
 
-// A wrong key in step 2 never leaves her guessing. While the glow is still waiting, it comes 0.6 s
-// later (room to correct herself) or at once on a second miss. A glow already showing gets stronger.
+// One slip lets her find her own way back, however long it takes. A second
+// miss or touching the friend on the ledge requests the actual key.
 function glowAfterMiss() {
   const cue = game.nextCue;
   if (!cue || cue.stage !== 2 || game.state.complete || game.state.stage !== 2) return;
   if (cue.waiting) {
-    clearTimeout(turnTimer);
-    if (cue.missed) revealGlow(cue, true);
+    if (cue.missed) requestLocation();
     else {
       cue.missed = true;
-      turnTimer = setTimeout(() => revealGlow(cue, true), FADE.afterMiss);
+      clearTimeout(turnTimer);
     }
     return;
   }
@@ -326,15 +371,18 @@ function refreshNextCue() {
   if (!key) return;
   key.classList.add('cue-active');
   if (stage >= 3) key.classList.add('quiet-cue');
-  if (stage !== 2) return;
-  // On a line she has played cleanly the glow waits a moment (glowWait), so a key she remembers can come first.
-  // Coming back to the game, the key is lit again straight away.
-  const cue = game.nextCue, wait = returning ? 0 : glowWait(game.state);
-  if (wait > 0) {
-    cue.waiting = true;
+  const cue = game.nextCue;
+  if (stage >= 2 && (stage !== 2 || !returning) && offerFind(game.state)) {
+    cue.waiting=true;
+    key.classList.remove('hop');
     key.classList.add('quiet-cue');
-    turnTimer = setTimeout(() => revealGlow(cue), wait);
-  } else revealGlow(cue);
+    showFind(cue);
+    const delay=introductoryWait(game.state);
+    if (delay) turnTimer=setTimeout(()=>{
+      if (game.nextCue===cue && cue.waiting && !panelOpen() && !document.hidden) requestLocation();
+    },delay);
+  } else if (stage===2) revealGlow(cue);
+
 }
 
 // Grown-up settings interrupt child guidance, not the song or the replay controls.
@@ -358,6 +406,7 @@ function syncChildCuesForPanel() {
     startPiece();
     return;
   }
+  if (offerFind(game.state)) return;
   const note = PHRASES[game.state.phrase]?.[game.state.note];
   copyLater(() => callFriend(note), 450);
   if (!copy.rescued) copyLater(rescue, 450 + callWait);
@@ -378,9 +427,9 @@ function pinStage() {
 const STEP_WORDS = [
   '',
   'any key plays the song',
-  'she follows the glowing key. On lines she has played cleanly it waits up to 3 s so she can find the key first; a wrong key brings it at once',
-  'she follows the friend who calls her (no glow unless she needs it)',
-  'by heart, a friend calls only after a pause',
+  'the first key lights. She can match the pictured friend or touch its picture to light the key',
+  'she finds the pictured friend on the keys, with a light when she asks',
+  'by heart, with a hand she can touch for help',
 ];
 
 function updateParentNote() {
@@ -389,10 +438,7 @@ function updateParentNote() {
   let t = `She's on step ${game.state.stage}: ${STEP_WORDS[game.state.stage]}.`;
   if (game.state.stage === 1 && game.incentive.taps)
     t += ` Across saved Magic play: ${game.incentive.hits} of ${game.incentive.taps} taps matched the glowing key (${pct}%).`;
-  const nextLabel = ['', 'Magic play', 'Glow follow', 'Follow the friend', 'By heart'][game.nextStage];
-  if (!game.autoMove) t += ' Step chosen by you.';
-  else if (nextLabel) t += ` Next song: ${nextLabel} (step ${game.nextStage}).`;
-  else t += ' Automatic step changes start with the next song.';
+  t += ' You choose when to change steps.';
   if (game.byHeart) t += ` Last played a song by heart on ${game.byHeart}.`;
   t += ` Playing for ${displayName(who)}.`;
   if (game.playedToday.date === todayKey() && game.playedToday.who.length)
@@ -403,12 +449,13 @@ function updateParentNote() {
 // A note she found before the glow: its friend gives a little hop. Skipped when the next note is the
 // same key, so the hop never points at what comes next.
 function cheerNote({ detail }) {
-  if (game.free) return;
+  if (game.free || detail.song==='anthem') return;
   const key = box.querySelector(`[data-note="${detail.key}"]`);
   if (!key || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!game.state.complete && PHRASES[game.state.phrase]?.[game.state.note] === detail.key) return;
   setTimeout(() => {
-    if (document.hidden || panelOpen()) return;
+    if (document.hidden || panelOpen() || detail.song!==SONG_ID ||
+        (!game.state.complete && PHRASES[game.state.phrase]?.[game.state.note]===detail.key)) return;
     key.classList.remove('hop');
     void key.offsetWidth;
     key.classList.add('hop');
@@ -417,12 +464,14 @@ function cheerNote({ detail }) {
 }
 
 // A line she played all by herself: a rising music-box chime, and the friends hop in a wave along the keys.
-function cheerLine() {
+function cheerLine({detail}) {
+  if (detail.song==='twinkle' || detail.song==='anthem') return;
   sfx('won');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || game.state.complete) return;
   box.querySelectorAll('.key').forEach((key, i) =>
     setTimeout(() => {
-      if (document.hidden || panelOpen() || game.free) return;
+      if (document.hidden || panelOpen() || game.free || detail.song!==SONG_ID ||
+          (!game.state.complete && PHRASES[game.state.phrase]?.[game.state.note]===key.dataset.note)) return;
       key.classList.remove('hop');
       void key.offsetWidth;
       key.classList.add('hop');
@@ -478,7 +527,7 @@ function initIdle() {
 }
 
 function initAutoMove() {
-  document.querySelector('#auto-move').addEventListener('change', (e) => {
+  document.querySelector('#auto-move')?.addEventListener('change', (e) => {
     game.autoMove = e.currentTarget.checked;
     game.nextStage = null;
     game.songHits = [];

@@ -1,10 +1,10 @@
-import { SONGS } from '../song.mjs?v=783668f';
-import { pastTrees } from './garden_store.mjs?v=783668f';
-import { treeFrame } from './garden.mjs?v=783668f';
-import { readConcerts } from './keepsake_store.mjs?v=783668f';
-import { displayName } from './people.mjs?v=783668f';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=783668f';
-import { replay } from './keepsake_voice.mjs?v=783668f';
+import { SONGS } from '../song.mjs?v=66437af';
+import { pastTrees } from './garden_store.mjs?v=66437af';
+import { treeFrame } from './garden.mjs?v=66437af';
+import { readConcerts } from './keepsake_store.mjs?v=66437af';
+import { displayName } from './people.mjs?v=66437af';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=66437af';
+import { replay } from './keepsake_voice.mjs?v=66437af';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');

@@ -1,4 +1,5 @@
-import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=783668f';
+import { initShine } from './shine.mjs?v=66437af';
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=66437af';
 export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.
@@ -38,6 +39,7 @@ function orbitMovingRider(jarBox, rider, stageGuest) {
   requestAnimationFrame(frame);
 }
 export function initDance() {
+  initShine();
   const guest = document.querySelector('#birthday-guest');
   const art = document.querySelector('#birthday-guest-art');
   const jar = document.querySelector('#firefly-jar');

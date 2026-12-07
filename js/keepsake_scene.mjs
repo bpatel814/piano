@@ -1,6 +1,6 @@
-import { SONGS, KEYS } from '../song.mjs?v=783668f';
-import { cardPeople } from './keepsake_carddata.mjs?v=783668f';
-import { personArt } from './people.mjs?v=783668f';
+import { SONGS, KEYS } from '../song.mjs?v=66437af';
+import { cardPeople } from './keepsake_carddata.mjs?v=66437af';
+import { personArt } from './people.mjs?v=66437af';
 
 
 export function image(src, className = '') {
@@ -40,6 +40,10 @@ export function friendTile(i) {
   el.className = 'ks-friend';
   el.dataset.note = KEYS[i];
   el.style.backgroundPosition = (i % 4 * 100 / 3) + '% ' + (Math.floor(i / 4) * 100) + '%';
+  if (i >= 8) {
+    const picture = ['fox-new', 'stories_rabbit', 'stories_bee'][i - 8];
+    el.style.background = 'url("./art/valley/' + picture + '.webp") center / contain no-repeat';
+  }
   return el;
 }
 

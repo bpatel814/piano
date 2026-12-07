@@ -1,11 +1,11 @@
-import { renderCoach } from './coach.mjs?v=783668f';
-import { initBeat } from './beat.mjs?v=783668f';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=783668f';
-import { game } from './state.mjs?v=783668f';
-import { replay } from './keepsake_voice.mjs?v=783668f';
-import { personArt, setPersonArt } from './people.mjs?v=783668f';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=783668f';
-import { enableLearning, learningOn, lineLead, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=783668f';
+import { renderCoach } from './coach.mjs?v=66437af';
+import { initBeat } from './beat.mjs?v=66437af';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=66437af';
+import { game } from './state.mjs?v=66437af';
+import { replay } from './keepsake_voice.mjs?v=66437af';
+import { personArt, setPersonArt } from './people.mjs?v=66437af';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=66437af';
+import { enableLearning, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=66437af';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -93,11 +93,9 @@ function panel() {
   el('line-overview').textContent='· '+SONGS[song].title+' · '+n+' of '+lines+' gold';
   el('coach-week').dataset.song=song;
   renderCoach(song);
-  const leads=SONGS[song].phrases.map((_,i)=>lineLead(song,i)), waiting=leads.filter(Boolean).length;
-  const glow=!learningOn()?'Line learning is off, so the glow comes at once.':
-    waiting?'In Glow follow the glow waits a moment on '+waiting+' of '+lines+' lines (up to '+
-      (Math.max(...leads)/1000).toLocaleString()+' s) before lighting.':
-      'In Glow follow the glow comes at once until she plays a line without a wrong key.';
+  const glow=learningOn()?
+    'She can find the friend at her own pace. Touching its picture shows the key.':
+    'Line learning is off.';
   el('line-summary').textContent=SONGS[song].title+' has '+n+' of '+lines+' lines in gold'+
     (n===lines?', and she can try a whole concert. ':'. ')+glow;
   el('line-history').textContent='Right key on the first touch this week: '+weekStats(record.days,0)+'. Previous seven days: '+weekStats(record.days,7)+'.';
@@ -106,8 +104,8 @@ function panel() {
   el('line-dates').replaceChildren(...SONGS[song].phrases.map((_,i)=>{
     const item=document.createElement('li'), won=record.gold[i];
     const progress=window.pianoLearning?.lineProgress?.(song,i);
-    item.textContent=won?.length?'Played independently since '+label(won.slice().sort()[0])+' ('+won.length+' '+(won.length===1?'day':'days')+').':
-      progress?.best?'Found '+progress.best+' of '+progress.total+' notes before the glow in one try.':'Still learning.';
+    item.textContent=won?.length?'All sections found since '+label(won.slice().sort()[0])+' ('+won.length+' '+(won.length===1?'day':'days')+').':
+      progress?.best?'Found '+progress.best+' of '+progress.total+' notes of this line.':'Still learning.';
     if(progress?.recoveries) item.textContent+=' Found her way back '+progress.recoveries+(progress.recoveries===1?' time.':' times.');
     return item;
   }));

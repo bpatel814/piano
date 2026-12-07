@@ -1,5 +1,5 @@
 // Standalone synthetic prototype. No family data or game integration.
-// Songs are data (redesign item 10). Every note fits the eight keys G4-G5. beats = note lengths for the band's playback.
+// Songs are data (redesign item 10). The white keys span G4-C6. beats = note lengths for the band's playback.
 const BIRTHDAY = Object.freeze([
   ['G4','G4','A4','G4','C5','B4'],
   ['G4','G4','A4','G4','D5','C5'],
@@ -84,19 +84,20 @@ export const SONGS = Object.freeze({
     [1, 1, 1, 1, 4],
   ]),
   // Jana Gana Mana (Tagore, 1911): the official short version, played straight with Sa on C5.
-  // The 'Jaya he' line sits an octave below where it is sung, because the piano's eight keys stop at G5.
-  anthem: nurserySong('Jana Gana Mana', './art/songs/anthem-cover.webp', 430, [
+  // Melody checked against the upper staff, bars 1–4 and 22–27, transposed to C5.
+  // https://gmajormusictheory.org/Freebies/Level4/4India/4India.pdf
+  anthem: nurserySong('Jana Gana Mana', './art/songs/anthem-cover.webp', 550, [
     'C5 D5 E5 E5 E5 E5',
     'E5 E5 E5 E5 E5 D5 E5 F5',
     'E5 E5 E5 D5 D5 D5 B4 D5 C5',
-    'B4 B4 C5 A4 A4 B4 G4 G4 A4',
+    'B5 B5 C6 B5 A5 B5 G5 G5 A5',
     'C5 C5 D5 D5 E5 E5 D5 E5 F5',
   ], [
-    [0.5, 0.5, 1, 1, 1, 1],
-    [1, 1, 1.5, 0.5, 1, 1, 1, 3],
-    [1.5, 0.5, 1, 1.5, 0.5, 1, 0.5, 0.5, 3],
-    [1, 1, 2, 1, 1, 2, 1, 1, 2],
-    [1, 1, 1, 1, 1, 1, 1, 1, 4],
+    [.5, .5, .5, .5, .5, .5],
+    [.5, .5, 1, .5, .5, .5, .5, 1],
+    [1, .5, .5, 1, .5, .5, .5, .5, 2],
+    [.5, .5, 3, .5, .5, 3, .5, .5, 4],
+    [.5, .5, .5, .5, .5, .5, .5, .5, 4],
   ]),
   birthday: Object.freeze({
     title: 'Happy Birthday', picture: './art/valley/cake.webp',
@@ -122,7 +123,7 @@ export let SONG_ID = 'birthday';
 export let PHRASES = BIRTHDAY;
 export function useSong(id) { if (!Object.hasOwn(SONGS,id)) id = 'birthday'; SONG_ID = id; PHRASES = SONGS[id].phrases; return id; }
 const phrasesOf = id => (SONGS[id] || SONGS.birthday).phrases;
-export const KEYS = Object.freeze(['G4','A4','B4','C5','D5','E5','F5','G5']);
+export const KEYS = Object.freeze(['G4','A4','B4','C5','D5','E5','F5','G5','A5','B5','C6']);
 export function newSong(stage = 1) {
   if (!Number.isInteger(stage) || stage < 1 || stage > 5) throw new RangeError('stage');
   return {stage, phrase:0, note:0, complete:false};
@@ -235,36 +236,11 @@ export function magicIncentive(previous, expected, played, endOfPhrase = false) 
 
 export function validIncentive(p){return !!p && typeof p==="object" && Object.keys(p).every(k=>["hits","taps","fireflies","lineHits","lineTaps","invite","qualified"].includes(k)) && [p.hits,p.taps,p.fireflies,p.lineHits,p.lineTaps].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000) && p.hits<=p.taps && p.fireflies<=40 && (p.qualified==null||(Number.isSafeInteger(p.qualified)&&p.qualified>=0&&p.qualified<=1000000)) && p.lineHits<=p.lineTaps && typeof p.invite==="boolean"}
 
-// Learning without being taught (Fable, PIANO_LEARNING_20261116.md). Four steps, each the whole song once, never announced:
-// 1 Magic (any key plays the song), 2 Follow (the song waits for the glowing key), 3 Copy me (the band shows a few notes, she
-// plays them back), 4 By heart (no glow; help fades in after a pause that stretches as she gets better).
-// Up: 1->2 two songs at 80%+ glowing keys; 2->3 two songs with at most three wrong keys and no stall over 4 s; 3->4 two songs
-// where at least three quarters of the lines needed no rescue. Down one step: two rough songs in a row. A rough song is one
-// where most lines needed rescue, or with more wrong keys than a long song allows (more than ten, or more than four in every
-// ten notes, whichever is larger). One rough song alone never moves her: a three-year-old has silly songs.
-// history = the last two results for the current step (100 good, 0 not yet, ROUGH_SONG a rough one).
+// Retain old save fields while the grown-up chooses the step.
 export const STEPS = 4, AUTO_UP_PERCENT = 80, AUTO_UP_SONGS = 2, STUCK_LINES = 3, ROUGH_SONG = 1;
 export function validSongHits(x){return Array.isArray(x)&&x.length<=AUTO_UP_SONGS&&x.every(p=>Number.isInteger(p)&&p>=0&&p<=100)}
-export function autoStageAfterSong(stage, history, song) {
-  const recent = validSongHits(history) ? history : [];
-  if (stage === 1 && Number.isInteger(song?.hitPercent) && song.hitPercent >= 0 && song.hitPercent <= 100) {
-    const next = [...recent, song.hitPercent].slice(-AUTO_UP_SONGS);
-    return next.length === AUTO_UP_SONGS && next.every(p => p >= AUTO_UP_PERCENT) ? {stage:2, songHits:[]} : {stage:1, songHits:next};
-  }
-  if (stage >= 2 && stage <= STEPS && song && typeof song === 'object') {
-    const lines = Number.isInteger(song.lines) && song.lines > 0 ? song.lines : 4;
-    const rescued = Number.isInteger(song.rescuedLines) ? song.rescuedLines : Number.isInteger(song.helpLines) ? song.helpLines : 0;
-    const wrong = Number.isInteger(song.wrong) ? song.wrong : 0;
-    const notes = Number.isInteger(song.notes) && song.notes > 0 ? song.notes : 0;
-    if (rescued >= STUCK_LINES * lines / 4 || wrong > Math.max(10, Math.round(notes * .4)))
-      return recent.at(-1) === ROUGH_SONG ? {stage:stage - 1, songHits:[]} : {stage, songHits:[...recent, ROUGH_SONG].slice(-AUTO_UP_SONGS)};
-    if (stage === STEPS) return {stage, songHits:recent.filter(p => p !== ROUGH_SONG)};
-    // A Step 2 pause of up to eight seconds still counts toward moving up.
-    const good = stage === 2 ? wrong <= 3 && (Number(song.maxGapMs) || 0) <= 8000 : lines - rescued >= Math.ceil(lines * .75);
-    const next = [...recent, good ? 100 : 0].slice(-AUTO_UP_SONGS);
-    return next.length === AUTO_UP_SONGS && next.every(p => p === 100) ? {stage:stage + 1, songHits:[]} : {stage, songHits:next};
-  }
-  return {stage, songHits:recent};
+export function autoStageAfterSong(stage) {
+  return {stage,songHits:[]};
 }
 // Old saves used five stages (3 Colour path, 4 Little hints, 5 By heart). Map them onto the four steps: 3 -> 3, 4 and 5 -> 4.
 export function migrateSave(saved) {

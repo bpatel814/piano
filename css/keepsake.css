@@ -56,7 +56,7 @@ dialog.ks-wall {
 .ks-duet .ks-person {width:auto;height:96%;max-height:55vw;max-width:90%;transform-origin:50% 95%;animation:ks-cheer 2.1s ease-in-out infinite;}
 @keyframes ks-cheer {0%,100%{transform:rotate(-2deg)} 50%{transform:translateY(-2.5%) rotate(2deg)}}
 .ks-duet .ks-song {width:24%;height:32%;object-position:bottom;align-self:flex-end;margin-left:-9%;}
-.ks-band {width:min(92vw,105vh);display:grid;grid-template-columns:repeat(8,1fr);align-items:end;}
+.ks-band {width:min(92vw,105vh);display:grid;grid-template-columns:repeat(11,1fr);align-items:end;}
 .ks-friend {display:block;aspect-ratio:1;background:url('../art/keepsake/friends.webp') no-repeat;background-size:400% 200%;transform-origin:bottom;}
 .ks-friend.singing {background-image:url('../art/keepsake/singing.webp');transform:translateY(-7%) scale(1.06);}
 @media(prefers-reduced-motion:reduce){.ks-wall .ks-stage,.ks-duet .ks-person {animation:none;}}

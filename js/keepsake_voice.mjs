@@ -1,6 +1,6 @@
 // The default music-box voice and output chain from audio.mjs. All onsets use
 // the audio clock, so a late animation frame cannot change the performance.
-const pitches = { G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99 };
+const pitches = { G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880, B5:987.77, C6:1046.5 };
 const partials = [[1,1,1.5], [2,0.3,0.55], [3,0.1,0.3], [5.4,0.07,0.09]];
 
 export function musicBox(context, volume = 1) {

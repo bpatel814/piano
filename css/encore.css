@@ -20,10 +20,10 @@
 #tree-concert[data-paused] .encore-pause::before { width:0; height:0; border:12px solid transparent; border-left:18px solid #7d5f78; margin-left:14px; }
 .encore-again { position:absolute; left:46%; top:4%; }
 .encore-nav button[hidden], .encore-again[hidden], .encore-hand[hidden] {display:none;}
-.encore-piano { position:relative; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:0; padding:5px max(4px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)); background:#42353e; }
+.encore-piano { position:relative; display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:0; padding:5px max(4px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)); background:#42353e; }
 .encore-key { min-width:0; position:relative; display:flex; justify-content:center; align-items:flex-end; padding:0; border:0; border-radius:8px 8px 15px 15px; background:transparent center / 100% 100% no-repeat; forced-color-adjust:none; touch-action:none; }
 .encore-key img.idle { width:100%; height:67%; object-fit:contain; object-position:center bottom; pointer-events:none; padding:0 2px 5px;box-sizing:border-box; }
-.encore-key:is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(7))::after {content:"";position:absolute;z-index:2;top:-1%;right:-14%;width:27%;height:42%;background:transparent url('../art/pastels/accidental-face.png') center/100% 100% no-repeat;pointer-events:none; }
+.encore-key:is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(7),:nth-child(8),:nth-child(9))::after {content:"";position:absolute;z-index:2;top:-1%;right:-14%;width:27%;height:42%;background:transparent url('../art/pastels/accidental-face.png') center/100% 100% no-repeat;pointer-events:none; }
 .encore-key.encore-cue { outline:5px solid #edaa35;outline-offset:-6px;box-shadow:inset 0 0 20px 4px #fff1a9; }
 .encore-key.encore-played { box-shadow:inset 0 0 0 6px #fff6bd; }
 .encore-key .encore-hand {pointer-events:none;position:absolute;right:12%;top:32%;width:43%;height:32%;object-fit:contain;z-index:3;}

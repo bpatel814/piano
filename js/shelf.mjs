@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=783668f';
-import { sound } from './audio.mjs?v=783668f';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=66437af';
+import { soundWithTone } from './audio.mjs?v=66437af';
 
 let pendingSong;
 const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];
@@ -14,10 +14,11 @@ function stopPreview() {
 function preview(id) {
   stopPreview();
   const song = SONGS[id];
+  const strike = note => soundWithTone(note, false, true, id === 'anthem' ? 'triangle' : null);
   let at = 0;
   song.phrases[0].forEach((note, i) => {
-    if (i === 0) sound(note, false, true);
-    else previewTimers.push(setTimeout(() => sound(note, false, true), at));
+    if (i === 0) strike(note);
+    else previewTimers.push(setTimeout(() => strike(note), at));
     at += song.beats[0][i] * (song.beatMs || 300);
   });
 }

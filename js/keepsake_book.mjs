@@ -1,6 +1,6 @@
-import { SONGS } from '../song.mjs?v=783668f';
-import { cardLink, displayName } from './keepsake_carddata.mjs?v=783668f';
-import { readConcerts } from './keepsake_store.mjs?v=783668f';
+import { SONGS } from '../song.mjs?v=66437af';
+import { cardLink, displayName } from './keepsake_carddata.mjs?v=66437af';
+import { readConcerts } from './keepsake_store.mjs?v=66437af';
 
 async function copyConcert(item, row, feedback) {
   const url = cardLink(item);
@@ -57,11 +57,5 @@ export function renderConcertBook() {
     empty.textContent = 'Finish a song to keep its concert here.';
     book.append(empty);
   }
-  const strip = document.createElement('a');
-  strip.className = 'ks-strip-link';
-  strip.href = './strip.html';
-  strip.target = '_blank';
-  strip.rel = 'noopener noreferrer';
-  strip.textContent = 'Print piano key strip';
-  book.append(feedback,strip);
+  book.append(feedback);
 }

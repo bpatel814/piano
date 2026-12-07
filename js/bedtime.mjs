@@ -1,6 +1,7 @@
-import { FAMILY } from '../song.mjs?v=783668f';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=783668f';
-import { game } from './state.mjs?v=783668f';
+import { earnedPhrases } from './shine.mjs?v=66437af';
+import { FAMILY } from '../song.mjs?v=66437af';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=66437af';
+import { game } from './state.mjs?v=66437af';
 
 const toys = [
   ['Bear','plush_bear_idle'], ['Unicorn Kitty','plush_unicorn_kitty_idle'], ['Chellar','stories_black-cat'],
@@ -55,7 +56,7 @@ export function makeBedroom() {
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>delete room.dataset.heard,event.type==='piano:lineowned'?2200:800);
   }
-  for (const type of ['lineowned','recovered'])
+  for (const type of ['lineowned','biteowned','notefound','recovered'])
     document.addEventListener('piano:'+type,quietNotice,{signal:listeners.signal});
   function visit() {
     clearTimeout(visitTimer);
@@ -139,6 +140,13 @@ export function makeBedroom() {
     finished=true;
     room.dataset.ready='true';
     for (const el of [host,blanket,lamp,...toyButtons]) el.disabled=false;
+    const stars=document.createElement('span');
+    stars.className='blanket-stars';stars.setAttribute('aria-hidden','true');
+    for (const i of earnedPhrases('twinkle')) {
+      const star=new Image();star.src='./art/valley/star_hero.webp';star.alt='';star.dataset.line=i;
+      stars.append(star);
+    }
+    blanket.append(stars);
     line(6); visit();
   };
   for (const el of [host,blanket,lamp,...toyButtons]) el.disabled=true;

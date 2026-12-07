@@ -1,9 +1,9 @@
-import { tuneBack } from './events.mjs?v=783668f';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=783668f';
-import { save } from './main.mjs?v=783668f';
-import { box, game, status } from './state.mjs?v=783668f';
+import { tuneBack } from './events.mjs?v=66437af';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=66437af';
+import { save } from './main.mjs?v=66437af';
+import { box, game, status } from './state.mjs?v=66437af';
 
-const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.50 };
 
 function setSoundFault(fault) {
   const button = document.querySelector('#mute'),
@@ -219,7 +219,8 @@ function starChime(frequency) {
 }
 
 function sound(note, harmony = false, soft = false) {
-  return soundWithTone(note, harmony, soft, null);
+  const anthem = SONG_ID === 'anthem' && !game.free && !document.querySelector('#settings').open && !document.body.matches('.choosing');
+  return soundWithTone(note, harmony && !anthem, soft, anthem ? 'triangle' : null);
 }
 
 function soundWithTone(note, harmony, soft, requestedTone) {

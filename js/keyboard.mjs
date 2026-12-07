@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=783668f';
-import { emit } from './events.mjs?v=783668f';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=783668f';
-import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=783668f';
-import { syncChildAgain } from './candles.mjs?v=783668f';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=66437af';
+import { emit } from './events.mjs?v=66437af';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=66437af';
+import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=66437af';
+import { syncChildAgain } from './candles.mjs?v=66437af';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=783668f';
-import { acceptTap } from './play.mjs?v=783668f';
-import { settleStarLights } from './stars.mjs?v=783668f';
-import { box, game, status } from './state.mjs?v=783668f';
+} from './ladder.mjs?v=66437af';
+import { acceptTap } from './play.mjs?v=66437af';
+import { settleStarLights } from './stars.mjs?v=66437af';
+import { box, game, status } from './state.mjs?v=66437af';
 
 const friendArt = [
   'characters_pip_idle',
@@ -31,16 +31,19 @@ const friendArt = [
   'plush_unicorn_kitty_idle',
   'characters_family_child1_idle',
   'plush_bear_idle',
+  'fox-new',
+  'stories_rabbit',
+  'stories_bee',
 ];
 
-const colors = ['#bfe3ff', '#b3aef0', '#d9c7ff', '#ffb3c8', '#ffd3ab', '#fff2a8', '#b8f0d2', '#9fd0ff'];
+const colors = ['#bfe3ff', '#b3aef0', '#d9c7ff', '#ffb3c8', '#ffd3ab', '#fff2a8', '#b8f0d2', '#9fd0ff', '#ffe4bb', '#ead7e5', '#fff2a8'];
 
 const toyKeyNames = {
   G4:'Pip', A4:'Unicorn', B4:'Caterpillar', C5:'Chellar',
-  D5:'Squishy Spider', E5:'Unicorn Kitty', F5:'Rayna', G5:'Bear',
+  D5:'Squishy Spider', E5:'Unicorn Kitty', F5:'Rayna', G5:'Bear', A5:'Fox', B5:'Rabbit', C6:'Bee',
 };
 
-const shapes = ['●', '◆', '★', '♥', '▲', '☀', '■', '◉'];
+const shapes = ['●', '◆', '★', '♥', '▲', '☀', '■', '◉', '✿', '☾', '✦'];
 
 const active = new Set();
 
@@ -85,7 +88,7 @@ function trackPointer(id) {
 
 // Each friend has a singing frame (eyes closed, mouth open) stacked on its idle sprite and cross-faded in while its note sounds.
 // Both images are in the page from the start, so the first press never waits for a download.
-const SING_ART = ['pip', 'unicorn', 'caterpillar', 'cat', 'spider', 'unicorn_kitty', 'rayna', 'bear'];
+const SING_ART = ['pip', 'unicorn', 'caterpillar', 'cat', 'spider', 'unicorn_kitty', 'rayna', 'bear', 'fox', 'rabbit', 'bee'];
 
 const holds = new Map();
 
@@ -139,11 +142,24 @@ function releasePointer(e) {
   }
 }
 
-const accidentalNotes = ['G4', 'A4', 'C5', 'D5', 'F5'];
+const accidentalNotes = ['G4', 'A4', 'C5', 'D5', 'F5', 'G5', 'A5'];
 
 let accidentals;
 
 function layoutAccidentals() {
+  // The keyboard starts on G inside a group of three. Show the half of F-sharp
+  // that overlaps G, and the half of C-sharp on the far edge of high C.
+  for (const edge of box.querySelectorAll('.edge-black')) {
+    const first = edge.dataset.side === 'left';
+    const key = box.querySelector(first ? '.key' : '.key[data-note="C6"]');
+    if (!key) continue;
+    const half = key.offsetWidth * .19;
+    Object.assign(edge.style, {
+      left: (first ? key.offsetLeft : key.offsetLeft + key.offsetWidth - half) + 'px',
+      top: key.offsetTop + 'px', width: half + 'px', height: key.offsetHeight * .5 + 'px',
+      backgroundSize: '200% 100%', backgroundPosition: first ? 'right' : 'left',
+    });
+  }
   accidentals.forEach((a) => {
     const k = box.querySelector(`[data-note="${a.dataset.after}"]`);
     if (!k) return;
@@ -205,6 +221,9 @@ function initKeyboard() {
     const toyName = toyKeyNames[key];
     b.setAttribute('aria-label', toyName ? `${key} piano key, ${toyName}` : `${key} piano key`);
     b.innerHTML = `<img class="idle" src="./art/valley/${friendArt[i]}.webp" alt="" draggable="false"><img class="sing" src="./art/valley/sing_${SING_ART[i]}.webp" alt="" draggable="false">`;
+    const ivory = document.createElement('span');
+    ivory.className = 'key-ivory';
+    b.prepend(ivory);
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (isPalm(e) || doubleFire(e.pointerId, key)) return;
@@ -231,6 +250,11 @@ function initKeyboard() {
     trackPointer(e.pointerId);
     touchKey(e.pointerId, note, key);
   });
+  for (const side of ['left','right']) {
+    const edge = document.createElement('div');
+    edge.className = 'edge-black'; edge.dataset.side = side;
+    edge.setAttribute('aria-hidden','true'); box.append(edge);
+  }
   accidentals = accidentalNotes.map((note) => {
     const a = document.createElement('div');
     a.className = 'accidental';

@@ -639,13 +639,13 @@ body.party #candle-paw {
   height: 100%;
   padding: 1.5% 1%;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: 0;
   touch-action: none;
 }
 @media (orientation: landscape) and (min-height: 501px) {
   .piano {
-    padding: clamp(24px, 5vh, 50px) 8%;
+    padding: clamp(24px, 5vh, 50px) 3%;
   }
 }
 /* Percentage padding is measured against width. Use height for the vertical frame
@@ -673,6 +673,9 @@ body.party #candle-paw {
 .key[data-note="G4"] {
   background-image: url("./art/pastels/G4-face.png");
 }
+.key[data-note="A5"] { background-image: url("./art/pastels/D5-face.png"); }
+.key[data-note="B5"] { background-image: url("./art/pastels/B4-face.png"); }
+.key[data-note="C6"] { background-image: url("./art/pastels/E5-face.png"); }
 .key[data-note="A4"] {
   background-image: url("./art/pastels/A4-face.png");
 }
@@ -694,6 +697,15 @@ body.party #candle-paw {
 .key[data-note="G5"] {
   background-image: url("./art/pastels/G5-face.png");
 }
+.key-ivory {
+  position: absolute;
+  inset: 2% 3%;
+  border-radius: 8% / 4%;
+  background: linear-gradient(#fffaf2 5%, #fffaf2ed 40%, #fffaf200 80%);
+  pointer-events: none;
+}
+body:has(#learning-stage option[value="4"]:checked) .key-ivory { background: #fffaf2; }
+body:has(#learning-stage option[value="4"]:checked) #keys .key:not(.call,.cue-active,.pressed,.sing-now,.hint) img { opacity: 0; }
 .key img {
   position: absolute;
   left: 4%;
@@ -710,7 +722,7 @@ body.party #candle-paw {
   bottom: 0;
   clip-path: inset(0 14% 0 22%);
 }
-.accidental {
+.accidental, .edge-black {
   position: absolute;
   z-index: 12;
   box-sizing: border-box;
@@ -1108,6 +1120,19 @@ body:has(#settings[open]) main { z-index: 70; }
 #coach-week i { width: .65em; height: .65em; border: 1px solid currentColor; border-radius: 50%; }
 #coach-week [data-played] i { background: var(--p-accent); }
 #coach-week [data-gold] i { background: #f1be43; border-color: #865e0d; }
+
+#coach-songs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+#coach-songs button { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:0 6px; text-align:left; padding:6px; min-width:0; border:1px solid var(--p-line,currentColor); background:var(--p-card,transparent); color:inherit; border-radius:10px; }
+#coach-songs button[aria-pressed=true] { outline:2px solid var(--p-accent,currentColor); outline-offset:-2px; }
+#coach-songs img { grid-row:span 2; width:clamp(24px,3.6vw,44px); height:42px; object-fit:contain; }
+#coach-songs small { font:inherit; font-size:.81em; }
+.coach-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.coach-actions a { color:inherit; text-underline-offset:3px; }
+#settings-view #auto-move-row[hidden] {display:none;}
+#settings-view:has(#instrument-settings[open]) #coach :is(#coach-songs,#coach-tip,#coach-week) { display:none; }
+#instrument-settings > summary { cursor:pointer; padding:.4em 0; font-weight:650; }
+@media(max-width:700px) { #coach-songs {grid-template-columns:repeat(2,minmax(0,1fr));} }
+
 #coach #line-progress { margin: .4em 0 0; }
 #coach #line-progress summary { cursor: pointer; padding-block: .4em; }
 @media (min-width: 850px) and (min-height: 500px) {

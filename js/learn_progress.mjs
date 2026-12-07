@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=783668f';
-import { emit, songDetail } from './events.mjs?v=783668f';
-import { todayKey } from './state.mjs?v=783668f';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=66437af';
+import { emit, songDetail } from './events.mjs?v=66437af';
+import { todayKey } from './state.mjs?v=66437af';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -45,12 +45,31 @@ export function ownedLines(song) {
   const gold = recordFor(song).gold;
   return SONGS[song].phrases.flatMap((_,i) => Array.isArray(gold[i]) && gold[i].length ? [i] : []);
 }
+// A bite is a short, contiguous piece of a musical line. The nine-note anthem
+// lines have three three-note figures, including the three "Jaya he" phrases.
+function biteRanges(song, phrase) {
+  const total = SONGS[song]?.phrases[phrase]?.length || 0;
+  // The two-note pickup on "Hap-py" and the pairs in "Twin-kle, twin-kle"
+  // are audible places to stop. Both notes of a pair must be found.
+  if (song==='birthday' && total>=6) return total===7 ? [[0,2],[2,5],[5,7]] : [[0,2],[2,6]];
+  if (song==='twinkle' && total===7) return [[0,2],[2,4],[4,7]];
+  const count = Math.ceil(total / 5);
+  const groups = total === 9 && song === 'anthem' ? 3 : count;
+  return Array.from({length:groups}, (_,i) => [
+    Math.ceil(total*i/groups), Math.ceil(total*(i+1)/groups)
+  ]);
+}
 export function lineProgress(song, phrase) {
-  const total=Object.hasOwn(SONGS,song)?SONGS[song].phrases[phrase]?.length:0;
-  if (!total) return {best:0,total:0,ready:false,owned:false,recoveries:0,lastRecoveryDay:null};
-  const record=recordFor(song), entry=record.lines[phrase], owned=Boolean(record.gold[phrase]?.length);
-  const best=owned?total:Number.isInteger(entry?.best)?Math.max(0,Math.min(total,entry.best)):0;
+  const ranges = biteRanges(song,phrase);
+  const total = ranges.at(-1)?.[1] || 0;
+  const record = total ? recordFor(song) : null;
+  const entry = record?.lines[phrase], owned = Boolean(record?.gold[phrase]?.length);
+  const held = ranges.filter((_,i) => isDay(entry?.biteDays?.[i]));
+  const covered = held.reduce((sum,[start,end]) => sum + end-start, 0);
+  const best = owned ? total : Math.max(covered, Math.max(0,Math.min(total,Number.isInteger(entry?.best) ? entry.best : 0)));
   return {best,total,owned,ready:owned || entry?.ready===true,
+    bites:owned ? ranges.length : held.length,biteTotal:ranges.length,
+    lastBiteDay: Object.values(entry?.biteDays || {}).filter(isDay).sort().at(-1) || null,
     recoveries:Number.isSafeInteger(entry?.recoveries)?Math.max(0,entry.recoveries):0,
     lastRecoveryDay:isDay(entry?.lastRecoveryDay)?entry.lastRecoveryDay:null};
 }
@@ -59,30 +78,13 @@ export function dailyLine(song) {
   const ready=lines.findIndex(p=>p.ready && !p.owned);
   return ready>=0?ready:Math.max(0,lines.findIndex(p=>!p.owned));
 }
-// Step 2 (Glow follow) fades the glow line by line, the way a teacher waits a moment before pointing.
-// A line new to her glows at once. Each clean play of a line lets its glow wait a little longer next time
-// (half-second steps, up to 3 s), so a key she remembers can be pressed before it lights. Those notes fill the
-// line's marker, and a whole line of them is gold. Clean following alone takes the wait to 1.5 s; going further
-// needs her to find keys herself. Waiting for the glow halves the next wait in that line, and a wrong key brings
-// the glow 0.6 s later, so she is never left guessing. Magic play, Follow the friend and By heart keep their cues.
-export const FADE=Object.freeze({step:500, max:3000, free:1500, grace:400, floor:400, afterMiss:600});
-const clampLead=n=>Math.max(0,Math.min(FADE.max,Math.round(n/100)*100));
+// Old diagnostics read this field. Preserve the recorded round-three wait verbatim
+// as historical data. Picture matching has no deadline.
 export function lineLead(song, phrase) {
-  if (!Object.hasOwn(SONGS,song) || !SONGS[song].phrases[phrase]) return 0;
-  const entry=recordFor(song).lines[phrase];
-  if (Number.isFinite(entry?.lead)) return clampLead(entry.lead);
-  // Saves from before the fade: a gold line starts in the middle, a line she followed once starts one step in.
-  const p=lineProgress(song,phrase);
-  return p.owned?FADE.free:p.ready?FADE.step:0;
+  const saved = SONGS[song]?.phrases[phrase] && recordFor(song).lines[phrase]?.lead;
+  return Number.isFinite(saved) ? Math.max(0,Math.min(3000,saved)) : 0;
 }
-export function fadeOn(state) {
-  return learningOn() && state.stage===2 && !state.complete && !document.body.matches('[data-together="duet"]');
-}
-
-// Keep observations from this performance separate from permanent awards. A reopened partial
-// line can finish as usual, but no unobserved notes can count as independent.
-let line, take, run, resume=data.pending, shown = new Set(), missed = new Set();
-const waits=new Map(), shownAt=new Map();
+let line, take, lastShown, resume=data.pending, shown=new Set(), missed=new Set();
 const cursor = state => [SONG_ID,state.stage,state.phrase,state.note].join('/');
 function restoreCursor(state) {
   if (!resume || resume.cursor!==cursor(state) || resume.day!==todayKey() ||
@@ -91,7 +93,9 @@ function restoreCursor(state) {
   const saved=resume.take;
   if (saved && validPerformance(saved.notes) && Number.isFinite(saved.lastTouch)) {
     const age=saved.notes.at(-1).ms + Math.max(0,Date.now()-saved.lastTouch);
-    take={full:age<=600000,solo:saved.solo===true,notes:saved.notes,start:performance.now()-age,lastTouch:saved.lastTouch};
+    take={full:age<=600000,solo:saved.solo===true,notes:saved.notes,start:performance.now()-age,lastTouch:saved.lastTouch,
+      guideKeys:Math.min(3,Math.max(0,Number(saved.guideKeys)||0)),offeredHelp:saved.offeredHelp===true,
+      responseMs:Number(saved.responseMs)||0};
   }
   if (resume.shown) shown.add(cursor(state));
   if (resume.missed) missed.add(cursor(state));
@@ -100,30 +104,73 @@ function restoreCursor(state) {
 function saveCursor(state) {
   data.pending={cursor:cursor(state),day:todayKey(),who:songDetail().who,line,
     shown:shown.has(cursor(state)),missed:missed.has(cursor(state)),
-    take:take?.full?{solo:take.solo,notes:take.notes,lastTouch:take.lastTouch}:null};
+    take:take?.full?{solo:take.solo,notes:take.notes,lastTouch:take.lastTouch,guideKeys:take.guideKeys||0,
+      offeredHelp:take.offeredHelp===true,responseMs:take.responseMs||0}:null};
 }
-// noGrace: a glow brought by a wrong key gives no "already reaching" allowance.
-export function markShown(state, noGrace=false) {
+export function markShown(state) {
   if (!learningOn() || state.complete || document.body.matches('.choosing,.free-play')) return;
   restoreCursor(state);
-  if (shown.has(cursor(state))) return;
-  shown.add(cursor(state)); shownAt.set(cursor(state),noGrace?-Infinity:performance.now()); saveCursor(state); persist();
+  const id=cursor(state);
+  if (!shown.has(id)) { shown.add(id); lastShown={id,at:performance.now()}; saveCursor(state); persist(); }
 }
 export function hasSeenHelp(state) { restoreCursor(state); return shown.has(cursor(state)); }
 export function missedHere(state) { restoreCursor(state); return missed.has(cursor(state)); }
-// How long the step-2 glow waits on this note. Zero once she has been shown it (after a reload or a miss).
-export function glowWait(state) {
-  if (!fadeOn(state)) return 0;
+
+// "Hap-py" returns on the same pitch. Remember that she has echoed it,
+// not ownership of any other line. She still has to play its own pickup.
+function openingPair(song, phrase) {
+  const notes=SONGS[song].phrases[phrase];
+  return notes[0]===notes[1] && biteRanges(song,phrase)[0][1]===2 ? notes[0] : null;
+}
+function canEchoAgain(state) {
+  const pitch=state.note===1 && openingPair(SONG_ID,state.phrase);
+  return pitch && recordFor(SONG_ID).echoes?.[pitch]===true;
+}
+// On Glow follow, a child who has never tried looking still gets a real glow.
+// Once she tries an unlit key in this phrase, there is no countdown. Choosing
+// Follow the friend or By heart asks for unhurried turns right from the start.
+export function introductoryWait(state) {
+  const progress=lineProgress(SONG_ID,state.phrase), entry=recordFor(SONG_ID).lines[state.phrase];
+  if (state.stage!==2 || progress.best || entry?.triedFind || canEchoAgain(state)) return 0;
+  return Math.max(2200,Math.min(5500,(take?.responseMs || 1200)+1500));
+}
+
+export function offerFind(state) {
+  if (!learningOn() || state.stage<2 || state.complete || document.body.matches('[data-together="duet"]')) return false;
   restoreCursor(state);
-  const id=cursor(state);
-  if (shown.has(id)) return 0;
-  const lineId=[SONG_ID,state.stage,state.phrase].join('/');
-  if (run?.id!==lineId) run={id:lineId,wait:lineLead(SONG_ID,state.phrase)};
-  waits.set(id,run.wait);
-  return run.wait;
+  if (shown.has(cursor(state))) return false;
+  if (take?.guideKeys>0) return false;
+  const progress = lineProgress(SONG_ID,state.phrase);
+  // The first note in an unfamiliar line is given. A repeated note offers an
+  // immediate echo. Once she finds one, let her keep going at any pace.
+  const notes=SONGS[SONG_ID].phrases[state.phrase];
+  if (line?.phrase===state.phrase && line.guideRest) return false;
+  // After an unanswered invitation, keep demonstrating unfamiliar passages
+  // for this song. A fresh play offers a new chance; familiar lines stay open.
+  if (take?.offeredHelp && introductoryWait(state)) return false;
+  return state.stage>=3 || progress.ready || progress.best>0 ||
+    (state.note>0 && notes[state.note]===notes[state.note-1]);
+}
+
+export function askForGlow(state) {
+  markShown(state);
+  // Once she asks where a key is, the remainder of this bite is guided too.
+  // A new bite or line will offer her another turn.
+  const current=currentLine(state,todayKey());
+  current.guideRest=true;
+  if (introductoryWait(state)) {
+    current.requestedIntro=true;
+    if (take) take.offeredHelp=true;
+  }
+  saveCursor(state); persist();
+}
+function currentLine(state,day) {
+  if (!line || line.song!==SONG_ID || line.phrase!==state.phrase || line.stage!==state.stage || line.day!==day)
+    line={song:SONG_ID,phrase:state.phrase,stage:state.stage,day,next:state.note,found:0,matched:0};
+  return line;
 }
 export function abandonTake(clearSaved=true) {
-  line=take=run=null; shown.clear(); missed.clear(); waits.clear(); shownAt.clear();
+  line=take=lastShown=null; shown.clear(); missed.clear();
   if (clearSaved) { resume=null; delete data.pending; persist(); }
 }
 
@@ -133,42 +180,75 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
   resume=null;
   const completed=next.complete;
   const day=todayKey(), song=SONG_ID, record=recordFor(song);
-  const id=cursor(prior), firstTouch=!missed.has(id), fading=fadeOn(prior);
-  const since=shown.has(id)?(shownAt.has(id)?performance.now()-shownAt.get(id):Infinity):-1;
-  // Step 2: pressed before the glow lit, or so soon after that she was already reaching for the key.
-  // Steps 3 and 4: pressed before the friend called or the glow came.
-  const beforeCue=fading?(waits.get(id)||0)>0 && since<=FADE.grace:prior.stage>=3 && !shown.has(id);
-  const independent=!document.hidden && !document.body.matches('.choosing,[data-together="duet"]') && beforeCue;
+  const id=cursor(prior), firstTouch=!missed.has(id);
+  const eligible=prior.stage>=2 && !document.hidden && !document.body.matches('.choosing,[data-together="duet"]');
+  const independent=eligible && !shown.has(id);
   const correct=keyPlayed===SONGS[song].phrases[prior.phrase][prior.note];
-  if (!line || line.song!==song || line.phrase!==prior.phrase || line.stage!==prior.stage || line.day!==day)
-    line={song,phrase:prior.phrase,stage:prior.stage,day,next:prior.note,from:prior.note,found:0,matched:0,misses:0};
+  currentLine(prior,day);
   if (!take) take={full:prior.phrase===0 && prior.note===0, solo:true, notes:[], start:performance.now()};
+  if (line.requestedIntro) take.offeredHelp=true;
   if (!Array.isArray(record.days[day])) record.days[day]=[0,0];
   if (firstTouch) {
     record.days[day][0] += Number(correct);
     record.days[day][1]++;
   }
-  if (!correct) missed.add(id);
-  const info=lineProgress(song,prior.phrase), lead=lineLead(song,prior.phrase);
+  if (!correct) {
+    // Repeatedly sweeping for a note needs a demonstration. Keep offering
+    // real positions until she matches three notes on her first touch.
+    if (!firstTouch) take.guideKeys=3;
+    missed.add(id);
+  } else if (firstTouch && take.guideKeys) take.guideKeys--;
+  const info=lineProgress(song,prior.phrase);
   const entry=isObject(record.lines[prior.phrase])?record.lines[prior.phrase]:(record.lines[prior.phrase]={});
   let changed=false;
+  if (eligible && independent) entry.triedFind=true;
+  if (correct && lastShown?.id===id) take.responseMs=performance.now()-lastShown.at;
   if (advanced && line.next===prior.note) {
     line.next++;
-    // Guided mode only advances on the right key. Count first-touch matches
-    // here so searching every key cannot qualify every line for a long wait.
     if (correct && (firstTouch || independent)) line.matched++;
     if (independent && correct) {
       line.found++;
-      if (fading) emit('notefound',{...songDetail(),phrase:prior.phrase,note:prior.note,key:keyPlayed});
-      if (line.found>info.best) { entry.best=line.found; changed=true; }
+      emit('notefound',{...songDetail(),stage:prior.stage,phrase:prior.phrase,note:prior.note,key:keyPlayed});
+      if (line.found>(entry.best||0)) { entry.best=line.found; changed=true; }
       if (!firstTouch) {
         entry.recoveries=info.recoveries+1; entry.lastRecoveryDay=day; changed=true;
-        emit('recovered',{...songDetail(),phrase:prior.phrase});
+        emit('recovered',{...songDetail(),stage:prior.stage,phrase:prior.phrase,note:prior.note,key:keyPlayed});
       }
-    } else if (correct && !firstTouch) line.misses=(line.misses||0)+1;
-    // Inside the line: a note she found keeps the full wait; a note she waited for halves the next one.
-    if (fading && correct && run?.id===[song,prior.stage,prior.phrase].join('/'))
-      run.wait=independent?lead:run.wait/2<FADE.floor?0:Math.round(run.wait/2);
+    }
+    const ranges=biteRanges(song,prior.phrase);
+    const bite=ranges.findIndex(([,end])=>prior.note<end);
+    const [start,end]=ranges[bite];
+    // Observe the entire segment in sequence. Only the first note of a line
+    // can be a supplied starting pitch. A reload without its observations
+    // cannot manufacture an award for the missing prefix.
+    if (prior.note===start) line.biteRun=0;
+    if (prior.note===0) line.givenPickup=eligible && firstTouch && correct && !independent && !!openingPair(song,prior.phrase);
+    if (line.biteRun===prior.note-start && eligible && correct &&
+        (independent || (prior.note===0 && firstTouch && end-start>=3))) line.biteRun++;
+    if (prior.note===1 && openingPair(song,prior.phrase) && independent && correct) {
+      // After an earlier independent echo, a second one from a supplied
+      // starting pitch completes this pickup. A demonstrated second note
+      // never qualifies, and no credit is copied to the earlier line.
+      if (line.givenPickup && canEchoAgain(prior)) line.biteRun=2;
+      if (!isObject(record.echoes)) record.echoes={};
+      record.echoes[keyPlayed]=true;
+    }
+    if (prior.note+1===end) {
+      line.guideRest=false;
+      if (line.biteRun===end-start) {
+        (line.playedBites ||= [])[bite]=true;
+        if (!info.owned && !isDay(entry.biteDays?.[bite])) {
+          if (!isObject(entry.biteDays)) entry.biteDays={};
+          entry.biteDays[bite]=day;
+          changed=true;
+          emit('biteowned',{...songDetail(),stage:prior.stage,phrase:prior.phrase,note:prior.note,key:keyPlayed,bite,day});
+        }
+      }
+      if (!info.owned && ranges.every((_,i)=>isDay(entry.biteDays?.[i]))) {
+        record.gold[prior.phrase]=[day]; changed=true; line.newlyOwned=true;
+        emit('lineowned',{...songDetail(),phrase:prior.phrase,first:true});
+      }
+    }
   }
   if (advanced && (!independent || !correct)) take.solo=false;
   const elapsed=Math.round(performance.now()-take.start);
@@ -190,28 +270,10 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
         }
       }
     }
-    // Between plays: a clean line lets the glow wait half a second longer next time. Past 1.5 s that
-    // takes keys she found herself (a third of the line); waiting through a long wait brings it back,
-    // and two misses bring it a second sooner.
-    if (fading && line.from===0) {
-      const misses=line.misses||0;
-      let next=lead;
-      if (misses>=2) next=lead-1000;
-      // Finding a third of the line herself shows she knows it, even with one slip.
-      else if (line.found*3>=info.total || (!misses && lead<FADE.free)) next=lead+FADE.step;
-      else if (!misses && !line.found && lead>FADE.free) next=lead-FADE.step;
-      entry.lead=clampLead(next);
-      // "Jingle bells, jingle bells": an identical next line she has not tried yet starts at the same wait.
-      const melody=SONGS[song].phrases[prior.phrase], repeat=SONGS[song].phrases[prior.phrase+1];
-      if (!misses && repeat?.length===melody.length && repeat.every((n,j)=>n===melody[j]) &&
-          !Number.isFinite(record.lines[prior.phrase+1]?.lead))
-        record.lines[prior.phrase+1]={...record.lines[prior.phrase+1],lead:Math.max(lineLead(song,prior.phrase+1),entry.lead)};
-    }
-    if (line.found===info.total) {
-      const wins=record.gold[prior.phrase] ||= [];
-      const first=wins.length===0;
+    if (info.owned && !line.newlyOwned && biteRanges(song,prior.phrase).every((_,i)=>line.playedBites?.[i])) {
+      const wins=record.gold[prior.phrase];
       if (!wins.includes(day)) wins.push(day);
-      emit('lineowned',{...songDetail(),phrase:prior.phrase,first});
+      emit('lineowned',{...songDetail(),phrase:prior.phrase,first:false});
     }
     line=null;
   }

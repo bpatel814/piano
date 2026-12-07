@@ -1,9 +1,10 @@
-import { starChime } from './audio.mjs?v=783668f';
-import { PHRASES } from '../song.mjs?v=783668f';
-import { clearGiftRecord, giftParty } from './gift_party.mjs?v=783668f';
-import { personImage, setPersonArt } from './people.mjs?v=783668f';
-import { game } from './state.mjs?v=783668f';
-import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=783668f';
+import { earnedPhrases } from './shine.mjs?v=66437af';
+import { starChime } from './audio.mjs?v=66437af';
+import { PHRASES } from '../song.mjs?v=66437af';
+import { clearGiftRecord, giftParty } from './gift_party.mjs?v=66437af';
+import { personImage, setPersonArt } from './people.mjs?v=66437af';
+import { game } from './state.mjs?v=66437af';
+import { hotspot, image, particles, pulse, world } from './song_world.mjs?v=66437af';
 
 const pitches = [523.25, 587.33, 659.25, 783.99, 880];
 export const jingle = world('ride', el => {
@@ -78,7 +79,16 @@ export const jingle = world('ride', el => {
     }
   }
   function arrive() {
-    if (tree && !leaveParty) leaveParty=giftParty(el,who,earned);
+    const won=earnedPhrases('jingle');
+    for(const bell of harness.querySelectorAll('.bell-target'))
+      bell.classList.toggle('earned-bell',won.includes(Number(bell.dataset.bell)));
+    if (tree && !leaveParty) {
+      leaveParty=giftParty(el,who,earned);
+      if(won.length){
+        const bell=new Image();bell.src='./art/songs/bell.webp';bell.alt='';bell.className='sack-bell';
+        el.querySelector('.gift-sack')?.append(bell);
+      }
+    }
   }
   function season() {
     const active=document.body.dataset.season==='xmas';
@@ -102,7 +112,7 @@ export const jingle = world('ride', el => {
     poseTimer=setTimeout(()=>{rider.dataset.winterPose='sit';setPersonArt(rider,who,everydayPose);},event.type==='piano:lineowned'?2400:900);
   }
   document.addEventListener('piano:season',season,listen);
-  document.addEventListener('piano:lineowned',react,listen);
+  for (const event of ['notefound','biteowned','lineowned']) document.addEventListener('piano:'+event,react,listen);
   document.addEventListener('piano:recovered',react,listen);
   document.addEventListener('piano:songend',e=>{
     if (e.detail.song==='jingle' && e.detail.who===who) earned=(e.detail.unaided ?? e.detail.byHeart)===true;

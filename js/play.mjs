@@ -1,27 +1,26 @@
-import { emit, songDetail } from './events.mjs?v=783668f';
-import { observeTap } from './learn_progress.mjs?v=783668f';
+import { emit, songDetail } from './events.mjs?v=66437af';
+import { observeTap } from './learn_progress.mjs?v=66437af';
 import {
   JAR_FULL,
   SONG_ID,
   PHRASES,
 
-  autoStageAfterSong,
   magicIncentive,
   markStageCompleted,
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=783668f';
-import { silencePiano, sound } from './audio.mjs?v=783668f';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=783668f';
-import { guestHop, singNote } from './family.mjs?v=783668f';
-import { showCue } from './keyboard.mjs?v=783668f';
-import { consumeEchoKey } from './together.mjs?v=783668f';
-import { activity, copyAfterTap, glowAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=783668f';
-import { save, words } from './main.mjs?v=783668f';
-import { shootingStars } from './party.mjs?v=783668f';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=783668f';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=783668f';
+} from '../song.mjs?v=66437af';
+import { silencePiano, sound } from './audio.mjs?v=66437af';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=66437af';
+import { guestHop, singNote } from './family.mjs?v=66437af';
+import { showCue } from './keyboard.mjs?v=66437af';
+import { consumeEchoKey } from './together.mjs?v=66437af';
+import { activity, copyAfterTap, glowAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=66437af';
+import { save, words } from './main.mjs?v=66437af';
+import { shootingStars } from './party.mjs?v=66437af';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=66437af';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=66437af';
 
 let wrongStreak = 0;
 
@@ -198,25 +197,6 @@ function hit(key, keyboardOrigin) {
     }
     const playedByHeart = game.wholeSongEvidence && game.state.stage === 4 && helpLines.size === 0;
     if (playedByHeart) game.byHeart = todayKey();
-    if (game.wholeSongEvidence && game.autoMove && game.state.stage >= 1 && game.state.stage <= 4) {
-      const song =
-        game.state.stage === 1
-          ? game.songTapCount >= PHRASES.flat().length
-            ? { hitPercent: Math.round((100 * game.songHitCount) / game.songTapCount) }
-            : null
-          : {
-              wrong: game.songWrong,
-              maxGapMs: Math.round(game.songMaxGap),
-              rescuedLines: helpLines.size,
-              lines: PHRASES.length,
-              notes: PHRASES.flat().length,
-            };
-      if (song) {
-        const moved = autoStageAfterSong(game.state.stage, game.songHits, song);
-        game.songHits = moved.songHits;
-        game.nextStage = moved.stage !== game.state.stage ? moved.stage : null;
-      }
-    }
     let recorded;
     if (
       game.captureEligible &&

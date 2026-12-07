@@ -29,9 +29,17 @@ export function mountSettings() {
         <a href="./check.html" id="ipad-check" style="float:right;margin-inline-start:.75em">Check this iPad</a>
         <h3 id="coach-title">How she’s doing</h3>
         <p id="coach-summary" tabindex="-1"></p>
+        <div id="coach-songs" aria-label="Progress on the hill songs"></div>
         <p id="coach-tip"></p>
+        <div class="coach-actions">
+        <button id="line-then" type="button">Then</button>
+        <button id="line-now" type="button">Now</button>
+        <span id="line-listening" role="status"></span>
+          <button type="button" id="coach-copy">Copy her week</button>
+          <a href="./strip.html" class="ks-strip-link" target="_blank" rel="noopener noreferrer">Print piano key strip</a>
+        </div>
         <div id="coach-week" aria-label="Practice over the last seven days"></div>
-        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: the glow waits a moment on lines she knows; lines she plays herself turn gold</label>
+        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Let her find familiar keys from a picture. She can touch the picture for help.</label>
       <details id="line-progress">
         <summary>Lines, dates and recordings <span id="line-overview"></span></summary>
         <label>Song <select id="line-progress-song"></select></label>
@@ -41,18 +49,16 @@ export function mountSettings() {
           <ol id="line-dates"></ol><p id="line-days"></p>
         </details>
         <p>Listen to the keys she touched, including her timing and any extra notes.</p>
-        <button id="line-then" type="button">Then</button>
-        <button id="line-now" type="button">Now</button>
-        <span id="line-listening" role="status"></span>
       </details>
       </section>
+      <details id="instrument-settings"><summary>Step, sound and family settings</summary>
       <div class="panel-grid">
         <section aria-label="Step">
           <h3>Step</h3>
           <p id="parent-note" tabindex="-1">Progress will appear here.</p>
-          <label id="auto-move-row">
+          <label id="auto-move-row" hidden>
             <input type="checkbox" id="auto-move" disabled checked />
-            Automatic (recommended)
+            Automatic (previous setting)
           </label>
           <div id="stage-pictures" aria-label="Or choose a step"></div>
           <details id="how-to">
@@ -60,10 +66,10 @@ export function mountSettings() {
             <p>Pick a song and who to play it for, then tap the piano keys.</p>
             <p>Happy Birthday: light four candles as you play, then tap or swipe them out.</p>
             <p>Twinkle: wake six stars as you play. Tap all six at the end for a surprise.</p>
-            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key; on lines she knows, it waits a moment first.
-              Follow the friend: the next friend hops first, then its key glows if help is needed.
-              By heart: no cue at first. After a pause, the friend hops, then its key glows.
-              With Automatic on, two strong songs can move play up a step, and one song needing a lot of help can move it back. A change starts with the next song, not during play.</p>
+            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key; on familiar parts, match a friend or touch its picture for help.
+              On Follow the friend, find the pictured friend on the keyboard at your own pace. Touch the picture to light its key.
+              On By heart, play from memory. Touch the little piano picture whenever you want to see the key.
+              You choose her step. She keeps each part she plays herself.</p>
               <p>Finish a song to earn its step sticker, even with help. The progress note records By Heart separately, only after a full song without cues.</p>
           </details>
           <div class="panel-row">
@@ -100,6 +106,7 @@ export function mountSettings() {
           <div id="party-ticks" aria-label="Who comes to the party after the song"></div>
         </section>
       </div>
+      </details>
       <details id="christmas-settings">
         <summary>Christmas</summary>
         <label><input type="checkbox" id="christmas-on" /> Celebrate from December 1 through January 1</label>

@@ -25,3 +25,23 @@
 #line-progress select, #line-progress button {font:inherit;padding:.35em .55em;}
 #line-progress ol {padding-inline-start:1.6rem;}
 #coach-week[data-song="anthem"] [data-gold] i {width:1em;height:1em;border:0;background:transparent url('../art/songs/anthem-marigold.webp') center/contain no-repeat;}
+
+/* A picture on the music ledge. It stays in one place, above the keybed,
+   whether she is looking for the lowest or highest note. */
+#find-help {
+  position:fixed; z-index:45; left:50%; top:var(--band);
+  transform:translate(-50%, -104%); width:clamp(55px,8.5vh,78px);
+  height:clamp(52px,8vh,74px); padding:3px 7px;
+  border:3px solid #fff2be; border-radius:44% 44% 24% 24%;
+  background:#ffe9a8; box-shadow:0 3px 0 #956a43,0 4px 8px #402b2770;
+  touch-action:manipulation;
+}
+#find-help img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+#find-help[data-step="4"] img {object-fit:cover;object-position:left;}
+#find-help.inviting {border-color:#ffd069;}
+#find-help.inviting::after {
+  content:""; position:absolute; right:-28%; bottom:0; width:46%; aspect-ratio:1;
+  background:url('../art/valley/ui_hand.webp') center/contain no-repeat; pointer-events:none;
+}
+#find-help[hidden],body:is(.choosing,.free-play,.celebrating) #find-help,
+body:has(#settings[open]) #find-help {display:none;}

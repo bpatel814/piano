@@ -1,8 +1,9 @@
-import { PHRASES } from '../song.mjs?v=783668f';
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=783668f';
-import { personImage } from './people.mjs?v=783668f';
-import { particles, world } from './song_world.mjs?v=783668f';
-import { game } from './state.mjs?v=783668f';
+import { earnedPhrases } from './shine.mjs?v=66437af';
+import { PHRASES } from '../song.mjs?v=66437af';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=66437af';
+import { personImage } from './people.mjs?v=66437af';
+import { particles, world } from './song_world.mjs?v=66437af';
+import { game } from './state.mjs?v=66437af';
 
 export const anthem = world('still', el => {
   el.classList.add('anthem-world');
@@ -24,6 +25,13 @@ export const anthem = world('still', el => {
       el.style.setProperty('--raised', String(finishedLines / PHRASES.length));
     },
     toy() {
+      if (!mast.querySelector('.earned-marigolds')){
+        const flowers=document.createElement('span');flowers.className='earned-marigolds';flowers.setAttribute('aria-hidden','true');
+        for(const i of earnedPhrases('anthem')) {
+          const blossom=new Image();blossom.alt='';blossom.src='./art/songs/anthem-marigold.webp';blossom.dataset.line=i;flowers.append(blossom);
+        }
+        mast.append(flowers);
+      }
       if (!mast.querySelector('.anthem-petals')) particles(mast, 'anthem-petals', 'petal', 11);
     },
   };

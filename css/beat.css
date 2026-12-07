@@ -1,9 +1,16 @@
-#beat-along { position:fixed; z-index:48; pointer-events:auto; top:var(--edge); width:48px; height:48px; padding:4px; border:0; border-radius:50%; background:#fff6d9; box-shadow:0 2px 6px #30224545; touch-action:manipulation; }
-#beat-along { left:max(var(--ipad-corner-width,0px),calc(var(--edge) + var(--btn) + 8px)); top:var(--ipad-top,var(--edge)); }
-#beat-along img { width:100%; height:100%; object-fit:contain; }
-#beat-along[aria-pressed="true"] { outline:3px solid #b77c35; background:#fff1ae; }
-#beat-along[hidden],body:is(.free-play,.celebrating,.choosing) #beat-along { display:none; }
 .key.beat-long .beat-trail { z-index:4; pointer-events:none; position:absolute; inset:auto 14% 6%; height:4%; min-height:4px; border-radius:2em; background:#f5dc9d; opacity:.72; transform-origin:left; animation:beatLength var(--beat-length) linear both; }
 .key.beat-long.band-held .beat-trail { background:#f3c153; box-shadow:0 0 8px #f9dc8a; opacity:1; }
 @keyframes beatLength { from { transform:scaleX(.18); } to { transform:scaleX(1); } }
 @media(prefers-reduced-motion:reduce){ .key.beat-long .beat-trail { animation:none; } }
+.phrase-gift { position:fixed;z-index:49;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 5px #49342166); }
+.key.found-friend img.sing { opacity:1; }
+.key.found-friend img.idle { opacity:0; }
+body:has(#find-help:not([hidden])):not(.celebrating,.choosing,.free-play) #birthday-guest-art { rotate:4deg;transform-origin:50% 95%; }
+body:has(#find-help:not([hidden])):not(.celebrating,.choosing,.free-play) .sleigh-rider { rotate:3deg;transform-origin:50% 90%; }
+body[data-song-scene="anthem"] #birthday-guest-art { rotate:0deg; }
+.earned-bell img,.gift-sack .sack-bell { filter:drop-shadow(0 0 3px #fff2a9) saturate(1.15); }
+.gift-sack .sack-bell {position:absolute;left:51%;top:19%;width:33%;height:27%;object-fit:contain;pointer-events:none}
+.earned-marigolds { position:absolute;display:flex;align-items:end;bottom:-2%;left:-4%;height:12%;width:92%; }
+.anthem-mast .earned-marigolds img { position:static;flex:none;width:19%;height:auto;object-fit:contain; }
+#bedtime-room .blanket-stars {position:absolute;display:flex;justify-content:center;left:10%;right:10%;top:28%;height:20%;pointer-events:none}
+#bedtime-room .blanket-stars img {height:100%;width:auto;max-width:16%;object-fit:contain;}

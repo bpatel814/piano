@@ -1,11 +1,12 @@
-import './shop.mjs?v=783668f';
-import { displayName } from './people.mjs?v=783668f';
-import { abandonTake } from './learn_progress.mjs?v=783668f';
-import { initLineView } from './learn_view.mjs?v=783668f';
-import { initTogether } from './together.mjs?v=783668f';
-import { emit, songStart } from './events.mjs?v=783668f';
-import { initSeason } from './season.mjs?v=783668f';
-import { initGarden } from './garden.mjs?v=783668f';
+import './shop.mjs?v=66437af';
+import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=66437af';
+import { displayName } from './people.mjs?v=66437af';
+import { abandonTake } from './learn_progress.mjs?v=66437af';
+import { initLineView } from './learn_view.mjs?v=66437af';
+import { initTogether } from './together.mjs?v=66437af';
+import { emit, songStart } from './events.mjs?v=66437af';
+import { initSeason } from './season.mjs?v=66437af';
+import { initGarden } from './garden.mjs?v=66437af';
 import {
   FAMILY,
   JAR_FULL,
@@ -22,11 +23,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=783668f';
-import { initMute, sfx } from './audio.mjs?v=783668f';
-import { initCandles, renderCandles } from './candles.mjs?v=783668f';
-import { initFamily } from './family.mjs?v=783668f';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=783668f';
+} from '../song.mjs?v=66437af';
+import { initMute, sfx } from './audio.mjs?v=66437af';
+import { initCandles, renderCandles } from './candles.mjs?v=66437af';
+import { initFamily } from './family.mjs?v=66437af';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=66437af';
 import {
   activity,
   handCue,
@@ -39,13 +40,13 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=783668f';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=783668f';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=783668f';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=783668f';
-import { renderJar, showStickers } from './rewards.mjs?v=783668f';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=783668f';
-import { mountSettings } from './settings-view.mjs?v=783668f';
+} from './ladder.mjs?v=66437af';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=66437af';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=66437af';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=66437af';
+import { renderJar, showStickers } from './rewards.mjs?v=66437af';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=66437af';
+import { mountSettings } from './settings-view.mjs?v=66437af';
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -110,10 +111,6 @@ function reset(persist = true) {
     game.jarResetTimer = 0;
     document.querySelector('#firefly-jar')?.classList.remove('jar-full');
     if (game.incentive.fireflies >= JAR_FULL) game.incentive = { ...game.incentive, fireflies: 0 };
-  }
-  if (game.nextStage && game.autoMove) {
-    document.querySelector('#learning-stage').value = String(game.nextStage);
-    updateStagePictures?.();
   }
   game.nextStage = null;
   game.wholeSongEvidence = true;
@@ -187,9 +184,7 @@ function save() {
     return;
   }
   try {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({
+    writeKeyboardSave(localStorage, KEY, {
         v: 1,
         stage: Number(document.querySelector('#learning-stage').value),
         who: document.querySelector('#who').value,
@@ -212,8 +207,7 @@ function save() {
         ...(game.byHeart ? { byHeart: game.byHeart } : {}),
         ...(game.nextStage ? { nextStage: game.nextStage } : {}),
         ...(validFinalDraft(game.state, game.sessionNotes) ? { finalDraft: game.sessionNotes } : {}),
-      }),
-    );
+    });
   } catch {
     status.textContent = 'Saving is unavailable on this device.';
   }
@@ -272,7 +266,7 @@ function restoreSession() {
     let saved = null;
     if (raw != null && raw !== '') {
       try {
-        saved = JSON.parse(raw);
+        saved = readKeyboardSave(localStorage, JSON.parse(raw));
       } catch {
         saved = undefined;
       }
@@ -360,15 +354,8 @@ function restoreSession() {
         showStickers();
       }
     }
-    if (
-      writable &&
-      saved &&
-      game.autoMove &&
-      Number.isInteger(saved.nextStage) &&
-      saved.nextStage >= 1 &&
-      saved.nextStage <= 4
-    )
-      game.nextStage = saved.nextStage;
+    // A queued step from an older build is never applied without a grown-up.
+    game.nextStage = null;
   } catch {
     writable = false;
   }
