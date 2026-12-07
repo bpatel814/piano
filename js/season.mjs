@@ -23,7 +23,9 @@ export function currentSeason() {
 function publish() {
   const next = currentSeason(), body = document.body.dataset;
   if(body.season === next.season && body.seasonDay === next.day) return;
-  Object.assign(body, {season:next.season, seasonDay:next.day, seasonPhase:next.phase});
+  const month = Number(next.day.slice(5, 7));
+  const hill = ['winter', 'spring', 'summer', 'autumn'][Math.floor((month % 12) / 3)];
+  Object.assign(body, {season:next.season, seasonDay:next.day, seasonPhase:next.phase, hill});
   document.dispatchEvent(new CustomEvent('piano:season', {detail:next}));
 }
 

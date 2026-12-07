@@ -1,6 +1,6 @@
-import { layoutFamily } from './family.mjs?v=66437af';
-import { prefersStill, react } from './family_reactions.mjs?v=66437af';
-import { displayName } from './people.mjs?v=66437af';
+import { layoutFamily } from './family.mjs?v=a1a2212';
+import { prefersStill, react } from './family_reactions.mjs?v=a1a2212';
+import { displayName } from './people.mjs?v=a1a2212';
 
 let round = 0;
 const guests = () => [...document.querySelectorAll('#birthday-guest,#family-scene .fam')];

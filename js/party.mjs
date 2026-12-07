@@ -1,8 +1,8 @@
-import { clearPlates, setTable } from './party_serving.mjs?v=66437af';
-import { emit, songDetail, tuneBack } from './events.mjs?v=66437af';
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=66437af';
-import { sfx, sound } from './audio.mjs?v=66437af';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=66437af';
+import { clearPlates, setTable } from './party_serving.mjs?v=a1a2212';
+import { emit, songDetail, tuneBack } from './events.mjs?v=a1a2212';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=a1a2212';
+import { sfx, sound } from './audio.mjs?v=a1a2212';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=a1a2212';
 import {
   familyCheer,
   familyBeat,
@@ -12,9 +12,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=66437af';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=66437af';
-import { box, game } from './state.mjs?v=66437af';
+} from './family.mjs?v=a1a2212';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=a1a2212';
+import { box, game } from './state.mjs?v=a1a2212';
 
 const partyTimers = [];
 const candleCueTimers = new Set();
@@ -162,7 +162,10 @@ function shootingStars() {
 function startCelebration() {
   endCelebration({ keepCandleCues: true });
   game.candlesBlown = 0;
-  if (SONG_ID === 'birthday') later(inviteCandles, 6000);
+  if (SONG_ID === 'birthday') {
+    later(inviteCandles, 6000);
+    syncChildAgain();
+  }
   document.body.classList.add('celebrating');
   guestArt(true);
   if (SONG_ID !== 'anthem') {
@@ -247,6 +250,7 @@ function restoreFinale() {
   document.body.classList.add('celebrating');
   guestArt(true);
   if (SONG_ID === 'birthday' && game.cakeReady && game.candles.some(Boolean)) {
+    syncChildAgain();
     game.candlesBlown = game.candles.filter((lit) => !lit).length;
     showFamily(true);
     partySky(14);

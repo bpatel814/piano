@@ -42,7 +42,7 @@ body.cake-ready #family-scene .fam { rotate: calc(var(--toward,1) * 2deg); }
 body.cake-ready #birthday-guest-art { rotate: 3deg; }
 body.celebrating #candle-paw {
   --paw-size: clamp(42px,calc(var(--cake-h) * .32),96px);
-  width: var(--paw-size); height: var(--paw-size); margin-left: calc(var(--paw-size) / -2);
+  width: var(--paw-size); height: var(--paw-size); margin-left: calc(-1 * var(--paw-size)); translate:0 -55%; animation:none;
 }
 body.celebrating #candles .reward-flame { transform-origin: 50% 90%; }
 @media (prefers-reduced-motion: reduce) {
@@ -71,23 +71,15 @@ body:has(#settings[open]) .serving-float, body:has(#settings[open]) .serving-hea
 body.celebrating[data-song-scene]:not([data-song-scene="birthday"]) #birthday-guest {
   left:calc(50% - var(--guest-h)*.415);
 }
-body.celebrating #child-pick img {
+body.celebrating.party #child-pick img {
   transform-origin:50% 95%;
   filter:drop-shadow(0 0 6px #eab44b) drop-shadow(0 0 3px #ffd970);
   animation:partyNextStep .6s ease-out both, partyNextWave 3.8s .65s ease-in-out infinite;
 }
-body.celebrating #child-pick::after {
-  content:""; pointer-events:none; position:absolute; right:-4%; bottom:0;
-  width:47%; height:47%; background:url('../art/valley/ui_hand.webp') center/contain no-repeat;
-  animation:partyNextPaw 4s 4s ease-in-out infinite both;
-}
 @keyframes partyNextStep { from {transform:translateY(-8%) scale(.77);} to {transform:none;} }
 @keyframes partyNextWave { 15% {transform:rotate(-5deg) translateY(-3%);} 30% {transform:rotate(5deg);} 46% {transform:none;} }
-@keyframes partyNextPaw { 0%,95%,100% {opacity:0;} 12%,54% {opacity:1;} 42% {transform:translateY(-7%);} }
 @media (prefers-reduced-motion:reduce) {
-  body.celebrating #child-pick img {animation:none;}
-  body.celebrating #child-pick::after {animation:partyStillPaw 1ms 4s both;}
-  @keyframes partyStillPaw {from {opacity:0;} to {opacity:1;}}
+  body.celebrating.party #child-pick img {animation:none;}
 }
 body:not(.celebrating) #birthday-guest-art[data-person-pose*="dance-"] { animation:none; }
 @media (orientation:landscape) {
@@ -105,9 +97,10 @@ body:not(.celebrating) #birthday-guest-art[data-person-pose*="dance-"] { animati
   body.celebrating.party.twinkle #birthday-guest { top:calc(var(--band) - var(--guest-h) - 3px); }
   body.celebrating.party.twinkle[data-song-scene="twinkle"] #star-row { --star-size:clamp(50px,14.4vh,68px); }
 }
+body.celebrating #child-pick { width:var(--again); height:var(--again); }
 body.celebrating :is(#child-pick,#child-again) { min-width:64px; min-height:64px; }
 @media (orientation:landscape) {
-  body.celebrating:not(.twinkle) #child-pick { top:calc(var(--band) - max(64px,var(--again)*.8) - 2px); }
+  body.celebrating:not(.twinkle) #child-pick { top:calc(var(--band) - max(64px,var(--again)) - 2px); }
 }
 #family-scene[data-restored] .fam { animation:none; }
 body:has(#family-scene[data-restored]) .keyboard-window { transition:none; }

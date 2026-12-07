@@ -1,13 +1,12 @@
-import { emit } from './events.mjs?v=66437af';
-import { KEYS } from '../song.mjs?v=66437af';
-import { sfx, sound } from './audio.mjs?v=66437af';
-import { guestHop, singNote } from './family.mjs?v=66437af';
-import { save } from './main.mjs?v=66437af';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=66437af';
-import { setPersonArt, displayName } from './people.mjs?v=66437af';
-import { nextPerson } from './picker.mjs?v=66437af';
-import { game, status } from './state.mjs?v=66437af';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=66437af';
+import { emit } from './events.mjs?v=a1a2212';
+import { KEYS } from '../song.mjs?v=a1a2212';
+import { sfx, sound } from './audio.mjs?v=a1a2212';
+import { guestHop, singNote } from './family.mjs?v=a1a2212';
+import { save } from './main.mjs?v=a1a2212';
+import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=a1a2212';
+import { nextPerson } from './picker.mjs?v=a1a2212';
+import { game, status } from './state.mjs?v=a1a2212';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=a1a2212';
 
 let answerAt = 0;
 
@@ -89,15 +88,13 @@ function layoutCandles() {
   });
   const paw = document.querySelector('#candle-paw'),
     cake = document.querySelector('#cake')?.getBoundingClientRect?.(),
-    next = game.candles.findIndex(Boolean),
-    last = game.candles.lastIndexOf(true);
+    next = game.candles.findIndex(Boolean);
+
   if (paw && cake && next >= 0) {
-    const a = candleRect(next),
-      z = candleRect(last);
-    if (a) {
-      paw.style.left = `${a.left + a.width / 2 - cake.left}px`;
-      paw.style.setProperty('--paw-top', `${Math.max(0, a.top - cake.top - a.height * 0.25)}px`);
-      paw.style.setProperty('--swipe', `${Math.round(z ? z.left - a.left : 0)}px`);
+    const flame = row.children[next]?.querySelector('.reward-flame')?.getBoundingClientRect();
+    if (flame?.width) {
+      paw.style.left = `${flame.left - cake.left - 10}px`;
+      paw.style.setProperty('--paw-top', `${flame.top + flame.height / 2 - cake.top}px`);
     }
   }
 }
@@ -282,13 +279,8 @@ function syncChildAgain() {
   );
   const pick = document.querySelector('#child-pick');
   if (pick) {
-    const n = game.partyTime && !game.free ? nextPerson() : null;
-    if (n) {
-      setPersonArt(pick.querySelector('img'),n);
-      pick.dataset.who = n;
-      pick.setAttribute('aria-label', 'Choose '+displayName(n)+' next');
-    }
-    pick.hidden = !n;
+    pick.hidden = game.free || !(game.partyTime || (game.cakeReady && game.state.complete));
+    if (!pick.hidden) pick.dataset.who = nextPerson() || '';
   }
 }
 

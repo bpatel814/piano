@@ -1,10 +1,10 @@
-import { SONGS } from '../song.mjs?v=66437af';
-import { sound } from './audio.mjs?v=66437af';
-import { displayName, personImage } from './people.mjs?v=66437af';
-import { currentSeason } from './season.mjs?v=66437af';
-import { image, pictureButton } from './keepsake_scene.mjs?v=66437af';
-import { branches } from './tree_picture.mjs?v=66437af';
-import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=66437af';
+import { SONGS } from '../song.mjs?v=a1a2212';
+import { sound } from './audio.mjs?v=a1a2212';
+import { displayName, personImage } from './people.mjs?v=a1a2212';
+import { currentSeason } from './season.mjs?v=a1a2212';
+import { image, pictureButton } from './keepsake_scene.mjs?v=a1a2212';
+import { branches } from './tree_picture.mjs?v=a1a2212';
+import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=a1a2212';
 
 const home = './art/valley/ui_home.webp';
 const gold = './art/garden/buttercup.webp';
@@ -56,7 +56,7 @@ export function treeFrame(archive, album) {
 }
 
 export function initGarden() {
-  const door = pictureButton('Visit your practice garden', './art/garden/tulip.webp', 'garden-door');
+  const door = pictureButton('Visit your practice garden', './art/hill/greenhouse.webp', 'garden-door');
   const room = document.createElement('dialog');
   room.id = 'practice-garden';
   room.setAttribute('aria-label', 'Your practice garden');
