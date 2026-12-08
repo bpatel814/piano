@@ -1,6 +1,6 @@
-import { lightStar, starryFinale } from './party.mjs?v=a1a2212';
-import { makeBedroom } from './bedtime.mjs?v=a1a2212';
-import { game } from './state.mjs?v=a1a2212';
+import { lightStar, starryFinale } from './party.mjs?v=11d9309';
+import { makeBedroom } from './bedtime.mjs?v=11d9309';
+import { game } from './state.mjs?v=11d9309';
 
 let room;
 export const twinkle = {

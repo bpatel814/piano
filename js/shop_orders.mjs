@@ -1,4 +1,4 @@
-import {localDay} from './season.mjs?v=a1a2212';
+import {localDay} from './season.mjs?v=11d9309';
 const saveKey='birthday-piano-x-ice-cream-shop-v1';
 const customers=['Daddy','Ba','Hiralba','Chellar','Mommy','Bear','Grandpa','Rayna','Veer','Ishan','Valley friend','Unicorn Kitty'];
 const flavours=['strawberry','cocoa','vanilla','mint','mango'];

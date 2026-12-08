@@ -1,5 +1,5 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=a1a2212';
-import { soundWithTone } from './audio.mjs?v=a1a2212';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=11d9309';
+import { soundWithTone } from './audio.mjs?v=11d9309';
 
 let pendingSong;
 const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];

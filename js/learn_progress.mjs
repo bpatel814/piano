@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=a1a2212';
-import { emit, songDetail } from './events.mjs?v=a1a2212';
-import { todayKey } from './state.mjs?v=a1a2212';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=11d9309';
+import { emit, songDetail } from './events.mjs?v=11d9309';
+import { todayKey } from './state.mjs?v=11d9309';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -79,7 +79,7 @@ export function dailyLine(song) {
   return ready>=0?ready:Math.max(0,lines.findIndex(p=>!p.owned));
 }
 // Old diagnostics read this field. Preserve the recorded round-three wait verbatim
-// as historical data. Picture matching has no deadline.
+// as historical data.
 export function lineLead(song, phrase) {
   const saved = SONGS[song]?.phrases[phrase] && recordFor(song).lines[phrase]?.lead;
   return Number.isFinite(saved) ? Math.max(0,Math.min(3000,saved)) : 0;
@@ -125,44 +125,6 @@ function openingPair(song, phrase) {
 function canEchoAgain(state) {
   const pitch=state.note===1 && openingPair(SONG_ID,state.phrase);
   return pitch && recordFor(SONG_ID).echoes?.[pitch]===true;
-}
-// On Glow follow, a child who has never tried looking still gets a real glow.
-// Once she tries an unlit key in this phrase, there is no countdown. Choosing
-// Follow the friend or By heart asks for unhurried turns right from the start.
-export function introductoryWait(state) {
-  const progress=lineProgress(SONG_ID,state.phrase), entry=recordFor(SONG_ID).lines[state.phrase];
-  if (state.stage!==2 || progress.best || entry?.triedFind || canEchoAgain(state)) return 0;
-  return Math.max(2200,Math.min(5500,(take?.responseMs || 1200)+1500));
-}
-
-export function offerFind(state) {
-  if (!learningOn() || state.stage<2 || state.complete || document.body.matches('[data-together="duet"]')) return false;
-  restoreCursor(state);
-  if (shown.has(cursor(state))) return false;
-  if (take?.guideKeys>0) return false;
-  const progress = lineProgress(SONG_ID,state.phrase);
-  // The first note in an unfamiliar line is given. A repeated note offers an
-  // immediate echo. Once she finds one, let her keep going at any pace.
-  const notes=SONGS[SONG_ID].phrases[state.phrase];
-  if (line?.phrase===state.phrase && line.guideRest) return false;
-  // After an unanswered invitation, keep demonstrating unfamiliar passages
-  // for this song. A fresh play offers a new chance; familiar lines stay open.
-  if (take?.offeredHelp && introductoryWait(state)) return false;
-  return state.stage>=3 || progress.ready || progress.best>0 ||
-    (state.note>0 && notes[state.note]===notes[state.note-1]);
-}
-
-export function askForGlow(state) {
-  markShown(state);
-  // Once she asks where a key is, the remainder of this bite is guided too.
-  // A new bite or line will offer her another turn.
-  const current=currentLine(state,todayKey());
-  current.guideRest=true;
-  if (introductoryWait(state)) {
-    current.requestedIntro=true;
-    if (take) take.offeredHelp=true;
-  }
-  saveCursor(state); persist();
 }
 function currentLine(state,day) {
   if (!line || line.song!==SONG_ID || line.phrase!==state.phrase || line.stage!==state.stage || line.day!==day)
@@ -257,7 +219,8 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
   else take.full=false;
   if (endsLine) {
     // A line she has followed through mostly on the first touch is "ready" (Grown-ups and older saves read it).
-    if (!info.ready && line.matched>=Math.ceil(info.total*.7) && !document.body.matches('[data-together="duet"]')) {
+    // Magic play (step 1) plays the right note on any key, so it never marks a line.
+    if (prior.stage>=2 && !info.ready && line.matched>=Math.ceil(info.total*.7) && !document.body.matches('[data-together="duet"]')) {
       entry.ready=true; record.ready=true; changed=true;
       // "Jingle bells, jingle bells": the very next identical line is a natural
       // echo. Transfer an invitation to try it, never any notes or ownership.

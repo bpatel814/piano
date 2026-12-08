@@ -1,11 +1,11 @@
-import { anthemPose } from './anthem_art.mjs?v=a1a2212';
-import { initPartyTouches } from './party_moves.mjs?v=a1a2212';
-import { initDance } from './party_dance.mjs?v=a1a2212';
-import { seatFamily } from './party_layout.mjs?v=a1a2212';
-import { FAMILY } from '../song.mjs?v=a1a2212';
-import { game } from './state.mjs?v=a1a2212';
+import { anthemPose } from './anthem_art.mjs?v=11d9309';
+import { initPartyTouches } from './party_moves.mjs?v=11d9309';
+import { initDance } from './party_dance.mjs?v=11d9309';
+import { seatFamily } from './party_layout.mjs?v=11d9309';
+import { FAMILY } from '../song.mjs?v=11d9309';
+import { game } from './state.mjs?v=11d9309';
 
-import { personArt, setPersonArt } from './people.mjs?v=a1a2212';
+import { personArt, setPersonArt } from './people.mjs?v=11d9309';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;

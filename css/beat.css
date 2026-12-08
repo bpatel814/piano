@@ -5,8 +5,6 @@
 .phrase-gift { position:fixed;z-index:49;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 5px #49342166); }
 .key.found-friend img.sing { opacity:1; }
 .key.found-friend img.idle { opacity:0; }
-body:has(#find-help:not([hidden])):not(.celebrating,.choosing,.free-play) #birthday-guest-art { rotate:4deg;transform-origin:50% 95%; }
-body:has(#find-help:not([hidden])):not(.celebrating,.choosing,.free-play) .sleigh-rider { rotate:3deg;transform-origin:50% 90%; }
 body[data-song-scene="anthem"] #birthday-guest-art { rotate:0deg; }
 .earned-bell img,.gift-sack .sack-bell { filter:drop-shadow(0 0 3px #fff2a9) saturate(1.15); }
 .gift-sack .sack-bell {position:absolute;left:51%;top:19%;width:33%;height:27%;object-fit:contain;pointer-events:none}
