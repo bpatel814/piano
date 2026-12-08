@@ -33,6 +33,9 @@ body[data-season="xmas"][data-song-scene="jingle"]:has(#settings[open]) .jingle-
 .gift-party .gift-sack .sack-present { left:14%; top:-5%; width:72%; height:58%; }
 .gift-party .gift-sack[data-carrying="true"] .sack-present { top:-34%; transform:rotate(-7deg); }
 .gift-party .gift-sack[data-final="true"] .sack-present { top:16%; left:31%; width:38%; height:30%; }
+.gift-party .gift-sack[data-everyone="true"] { animation:sackInvite 1.5s ease-in-out infinite; transform-origin:50% 100%; }
+@keyframes sackInvite { 0%,60%,100% {transform:none;} 72% {transform:translateY(-5%) rotate(-3deg);} 86% {transform:translateY(-2%) rotate(3deg);} }
+.gift-party, .gift-party button { touch-action:none; }
 .gift-party .gift-sack[data-final="true"]:has(.sack-art[src$="gift-open.webp"]) .sack-present { top:-24%; left:16%; width:69%; height:74%; }
 .gift-party .gift-family { position:absolute; left:23%; right:4%; top:25%; bottom:5%; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:0 1%; align-content:end; }
 .gift-party button.gift-guest { position:relative; width:100%; height:100%; min-width:0; min-height:0; }
@@ -62,5 +65,5 @@ body[data-season="xmas"][data-song-scene="jingle"]:has(#settings[open]) .jingle-
 }
 @media (prefers-reduced-motion:reduce) {
   body[data-season="xmas"][data-song-scene="jingle"] #stage::before, .jingle-christmas .sleigh-team { transition:none; }
-  .gift-party .gift-hand { animation:none; }
+  .gift-party .gift-hand { animation:none; } .gift-party .gift-sack[data-everyone="true"] { animation:none; }
 }

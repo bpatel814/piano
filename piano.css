@@ -605,16 +605,19 @@ body.party #child-again::before {
 body.choosing #child-again {
   display: none !important;
 }
-/* During the candle moment only the candles, sound and keys can be touched. */
+/* During the candle moment only the candles, sound, full screen and keys can be touched.
+   Balk, Dec 8: "the full screen button should be visible on every screen". */
 body.cake-ready .topbar a,
 body.cake-ready #stages,
-body.cake-ready #fullscreen,
-body.party #fullscreen,
 body.cake-ready #child-free,
 body.party #child-free {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+}
+/* On short phone screens the candle moment has no room for it: the family would shrink below a comfortable size. */
+@media (max-height: 400px) {
+  body.cake-ready #fullscreen { visibility: hidden; opacity: 0; pointer-events: none; }
 }
 body.party #candle-paw {
   display: none !important;

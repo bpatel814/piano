@@ -1,11 +1,11 @@
-import { renderCoach } from './coach.mjs?v=23b85c3';
-import { initBeat } from './beat.mjs?v=23b85c3';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=23b85c3';
-import { game } from './state.mjs?v=23b85c3';
-import { replay } from './keepsake_voice.mjs?v=23b85c3';
-import { personArt, setPersonArt } from './people.mjs?v=23b85c3';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=23b85c3';
-import { enableLearning, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=23b85c3';
+import { renderCoach } from './coach.mjs?v=9500cb2';
+import { initBeat } from './beat.mjs?v=9500cb2';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=9500cb2';
+import { game } from './state.mjs?v=9500cb2';
+import { replay } from './keepsake_voice.mjs?v=9500cb2';
+import { personArt, setPersonArt } from './people.mjs?v=9500cb2';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=9500cb2';
+import { enableLearning, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=9500cb2';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',

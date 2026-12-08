@@ -1,15 +1,45 @@
-import { sound } from './audio.mjs?v=23b85c3';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=23b85c3';
-import { stillMotion } from './party_dance.mjs?v=23b85c3';
-import { react } from './family_reactions.mjs?v=23b85c3';
-import { offerBalloon } from './party_balloon.mjs?v=23b85c3';
+import { sound } from './audio.mjs?v=9500cb2';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=9500cb2';
+import { stillMotion } from './party_dance.mjs?v=9500cb2';
+import { react } from './family_reactions.mjs?v=9500cb2';
+import { offerBalloon } from './party_balloon.mjs?v=9500cb2';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
 const center = r => ({x:r.left+r.width/2,y:r.top+r.height/2});
 const pause = ms => new Promise(done=>setTimeout(done,ms));
 
+// Everyone who has had cake keeps a little plate beside them, so she can see who is still waiting.
+const kept=new Map();
+let keeper=null;
+function placeKept(person,mark) {
+  const r=person.getBoundingClientRect();
+  if (!r.width) { mark.hidden=true; return; }
+  mark.hidden=false;
+  const size=Math.max(20,Math.min(44,r.height*.2));
+  mark.style.width=mark.style.height=size+'px';
+  move(mark,{x:r.left+r.width*.8,y:r.bottom-size*.45});
+}
+const placeAllKept=()=>kept.forEach((mark,person)=>placeKept(person,mark));
+function keepPlate(person) {
+  if (kept.has(person)) return;
+  const mark=new Image();
+  mark.src=sprite('crumbs');mark.className='serving-kept';mark.alt='';mark.draggable=false;
+  document.body.append(mark);kept.set(person,mark);placeKept(person,mark);
+  if (!keeper) {
+    // The family re-arranges itself (rotation, a guest stepping out); the plates follow.
+    keeper=new MutationObserver(placeAllKept);
+    keeper.observe(document.querySelector('#family-scene'),{attributes:true,attributeFilter:['style'],subtree:true});
+    keeper.observe(document.querySelector('#birthday-guest'),{attributes:true,attributeFilter:['style']});
+    window.addEventListener('resize',placeAllKept);
+  }
+}
+let endStrokes=null;
+
 export function clearPlates() {
+  endStrokes?.();endStrokes=null;
+  keeper?.disconnect();keeper=null;window.removeEventListener('resize',placeAllKept);
+  kept.forEach(mark=>mark.remove());kept.clear();
   document.querySelector('#party-balloon')?.remove();
   document.querySelector('#party-plates')?.remove();
   document.querySelectorAll('.serving-float,.serving-heart').forEach(el=>el.remove());
@@ -63,6 +93,7 @@ async function feed(table,button,im,person) {
   await pause(540);
   if (!table.isConnected) return;
   person.dataset.fed='yes';
+  keepPlate(person);
   const heart=new Image();
   heart.src=sprite('heart');
   heart.className='serving-heart';
@@ -100,6 +131,7 @@ function setPlace(table) {
   button.onpointerdown=e=>{
     if (button.disabled||hold) return;
     e.preventDefault();
+    button.dataset.held='yes';
     button.setPointerCapture(e.pointerId);
     hold={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,im:floating(art.src,art.getBoundingClientRect())};
     art.style.opacity='0';
@@ -114,6 +146,7 @@ function setPlace(table) {
     if (hold?.id!==e.pointerId) return;
     const {im,drag}=hold;
     hold=null;
+    delete button.dataset.held;
     if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
     const point={x:e.clientX,y:e.clientY};
     const person=!cancel && recipient(point,drag);
@@ -136,6 +169,52 @@ function setPlace(table) {
   };
 }
 
+// Tap a guest, or drag a finger across the family: each person touched gets the next slice from the table.
+// Balk, Dec 7: "it's cool to tap it one by one too but maybe a swipe feature ... so that it can also be done fast".
+function serveTo(table,person) {
+  if (!person || person.dataset.fed || !table.isConnected) return false;
+  const button=Array.from(table.querySelectorAll('button:not(:disabled)')).find(b=>!b.dataset.held);
+  if (!button) return false;
+  const art=button.querySelector('img');
+  void feed(table,button,floating(art.src,art.getBoundingClientRect()),person);
+  return true;
+}
+function watchStrokes(table) {
+  let stroke=null;
+  const waiting=point=>recipient(point,true);
+  const down=e=>{
+    if (stroke || e.button>0 || !table.isConnected || document.querySelector('#settings')?.open) return;
+    if (e.target.closest?.('#party-plates,#child-again,#child-pick,.topbar,#settings,#keyboard-window,#party-balloon')) return;
+    stroke={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  };
+  const moveOver=e=>{
+    if (stroke?.id!==e.pointerId) return;
+    const point={x:e.clientX,y:e.clientY};
+    if (!stroke.moved && Math.hypot(point.x-stroke.x,point.y-stroke.y)<12) return;
+    // The swipe includes the guest it started on.
+    if (!stroke.moved) serveTo(table,waiting({x:stroke.x,y:stroke.y}));
+    stroke.moved=true;
+    serveTo(table,waiting(point));
+  };
+  const up=e=>{
+    if (stroke?.id!==e.pointerId) return;
+    const tapped=!stroke.moved;
+    stroke=null;
+    if (tapped) serveTo(table,waiting({x:e.clientX,y:e.clientY}));
+  };
+  const cancel=e=>{if (stroke?.id===e.pointerId) stroke=null;};
+  document.addEventListener('pointerdown',down);
+  document.addEventListener('pointermove',moveOver);
+  document.addEventListener('pointerup',up);
+  document.addEventListener('pointercancel',cancel);
+  return ()=>{
+    document.removeEventListener('pointerdown',down);
+    document.removeEventListener('pointermove',moveOver);
+    document.removeEventListener('pointerup',up);
+    document.removeEventListener('pointercancel',cancel);
+  };
+}
+
 export function setTable() {
   clearPlates();
   const table=document.createElement('div');
@@ -149,5 +228,6 @@ export function setTable() {
   const guests=actors();
   table.style.setProperty('--places',guests.length === 9 ? 3 : Math.min(4,guests.length));
   guests.forEach(()=>setPlace(table));
+  endStrokes=watchStrokes(table);
   layoutFamily();
 }

@@ -1,9 +1,9 @@
-import { FAMILY } from '../song.mjs?v=23b85c3';
-import { game } from './state.mjs?v=23b85c3';
-import { audioReady } from './audio.mjs?v=23b85c3';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=23b85c3';
-import { giftSound } from './gift_sound.mjs?v=23b85c3';
-import { pulse } from './song_world.mjs?v=23b85c3';
+import { FAMILY } from '../song.mjs?v=9500cb2';
+import { game } from './state.mjs?v=9500cb2';
+import { audioReady } from './audio.mjs?v=9500cb2';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=9500cb2';
+import { giftSound } from './gift_sound.mjs?v=9500cb2';
+import { pulse } from './song_world.mjs?v=9500cb2';
 
 const recordKey = 'birthday-piano-x-jingle-gifts';
 const seasonArt = name => './art/season/'+name+'.webp';
@@ -31,7 +31,9 @@ function sound(kind) {
 export function giftParty(world, who, clapping) {
   const familyOrder = ['Mommy','Daddy','Grandpa','Hiralba','Ba','Veer','Ishan','Valley friend','Rayna'];
   let order = [], others = [];
-  let opened = new Set(), wrapped = new Set(), carrying = false, lastOpen = false;
+  let opened = new Set(), wrapped = new Set(), lastOpen = false;
+  // One touch gives a whole present: it lands wrapped, then pops open a moment later.
+  const openTimers = new Map(), showerTimers = [];
   try {
     const record = JSON.parse(sessionStorage.getItem(recordKey));
     if (record?.who === who && Array.isArray(record.opened) && Array.isArray(record.wrapped)) {
@@ -58,6 +60,7 @@ export function giftParty(world, who, clapping) {
   };
   const family = document.createElement('div'); family.className='gift-family'; scene.append(family);
   const guests = new Map();
+  let swipe = null;
   const oneRow=matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:700px)');
   for (const name of familyOrder) {
     const button=document.createElement('button'); button.className='gift-guest'; button.type='button';
@@ -66,9 +69,9 @@ export function giftParty(world, who, clapping) {
     const parcel=art(button,'gift-in-hands',seasonArt('gift-closed'));
     guests.set(name,{button,person,parcel});
     let pressed;
-    button.onpointerdown=e=>{if(e.isPrimary)pressed={id:e.pointerId,x:e.clientX,y:e.clientY};};
+    button.onpointerdown=e=>{if(e.isPrimary){pressed={id:e.pointerId,x:e.clientX,y:e.clientY};swipe={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,press:pressed};}};
     button.onpointerup=e=>{
-      if(pressed?.id===e.pointerId && Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)<12)selectGuest(name);
+      if(pressed?.id===e.pointerId && !pressed.swiped && Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)<12)selectGuest(name);
       pressed=null;
     };
     button.onpointercancel=()=>{pressed=null;};
@@ -85,17 +88,19 @@ export function giftParty(world, who, clapping) {
   function refreshGuests() {
     order = familyOrder.filter(name => name === who || !game.away.includes(name));
     others = order.filter(name => name !== 'Rayna');
-    if (!hasUndeliveredGift()) carrying=false;
     family.replaceChildren(...order.map(name=>guests.get(name).button));
     update();
   }
   function update() {
     const last = allOpen();
     sack.disabled = !last && !hasUndeliveredGift();
-    sack.dataset.final=String(last); sack.dataset.carrying=String(carrying);
+    // After two presents by hand, the sack offers the rest all at once.
+    const everyone = !last && hasUndeliveredGift() && opened.size+wrapped.size>=2;
+    sack.dataset.final=String(last); sack.dataset.carrying='false'; sack.dataset.everyone=String(everyone);
     sackArt.src=last ? seasonArt(lastOpen?'gift-open':'gift-closed') : seasonArt('sack');
     topGift.src=last ? (lastOpen ? treasures.Rayna : './art/season/star.webp') : seasonArt('gift-closed');
-    sack.setAttribute('aria-label',last ? (lastOpen?'Hug your unicorn kitty':'Open Rayna’s last present') : 'Take a present from Santa’s sack');
+    sack.setAttribute('aria-label',last ? (lastOpen?'Hug your unicorn kitty':'Open Rayna’s last present') :
+      everyone ? 'Give everyone their presents' : 'Give the next present from Santa’s sack');
     let first, pending;
     for (const name of order) {
       const {button,person,parcel}=guests.get(name);
@@ -106,28 +111,59 @@ export function giftParty(world, who, clapping) {
       const seated = !oneRow.matches && order.indexOf(name)<5 && !(last && lastOpen);
       setPersonArt(person,name,seated?'sit':done?'cheer':waiting?'gift':'wave');
       button.dataset.seated=String(seated);
-      parcel.hidden=!waiting&&!done; parcel.src=done?treasures[name]:seasonArt('gift-closed');
+      // Rayna's unicorn kitty sits on her open box, where she can hug it; it is not drawn a second time in her hands.
+      parcel.hidden=name==='Rayna'||(!waiting&&!done); parcel.src=done?treasures[name]:seasonArt('gift-closed');
       if (!first && !done && !waiting && name!=='Rayna') first=button;
       if (!pending && waiting) pending=button;
     }
     // A slow painted hand points to the next useful touch; it never opens a gift.
-    const hostReady = who!=='Rayna' && !opened.has(who) && !wrapped.has(who);
-    const target = (carrying && (hostReady ? guests.get(who)?.button : first)) || pending || sack;
+    const target = pending || (everyone ? sack : nextWaiting() ? guests.get(nextWaiting()).button : sack);
     hand.hidden=last && lastOpen;
     target.append(hand);
   }
   function bounce(person) {
     pulse(person,[{transform:'none'},{transform:'translateY(-6%) rotate(-3deg)'},{transform:'none'}],520);
   }
-  function selectGuest(name) {
-    const {person}=guests.get(name);
-    if (wrapped.has(name)) {
-      wrapped.delete(name); opened.add(name); sound('unwrap'); bounce(person);
-    } else if (name!=='Rayna' && !opened.has(name) && carrying) {
-      wrapped.add(name); carrying=false; sound('parcel'); bounce(person);
-    } else { bounce(person); return; }
+  // The person the song was for comes first, then the family in their usual order.
+  function nextWaiting() {
+    const waiting = name => name!=='Rayna' && !opened.has(name) && !wrapped.has(name);
+    return who!=='Rayna' && order.includes(who) && waiting(who) ? who : order.find(waiting);
+  }
+  function unwrap(name) {
+    clearTimeout(openTimers.get(name)); openTimers.delete(name);
+    if (!wrapped.has(name) || !scene.isConnected) return;
+    wrapped.delete(name); opened.add(name); sound('unwrap'); bounce(guests.get(name).person);
     remember(); update();
   }
+  function give(name) {
+    if (name==='Rayna' || opened.has(name) || wrapped.has(name) || !order.includes(name)) return false;
+    wrapped.add(name); sound('parcel'); bounce(guests.get(name).person);
+    openTimers.set(name,setTimeout(()=>unwrap(name),620));
+    remember(); update();
+    return true;
+  }
+  function selectGuest(name) {
+    if (wrapped.has(name)) unwrap(name);
+    else if (!give(name)) bounce(guests.get(name).person);
+  }
+  // A finger dragged across the family gives a present to each person it crosses.
+  function swipeOver(e) {
+    if (swipe?.id!==e.pointerId) return;
+    if (!swipe.moved && Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)<12) return;
+    const under=(x,y)=>document.elementFromPoint(x,y)?.closest('.gift-guest')?.dataset.recipient;
+    // The swipe includes the guest it started on.
+    if (!swipe.moved && under(swipe.x,swipe.y)) give(under(swipe.x,swipe.y));
+    swipe.moved=true; if (swipe.press) swipe.press.swiped=true;
+    const name=under(e.clientX,e.clientY);
+    if (name) give(name);
+  }
+  const endSwipe=e=>{if (swipe?.id===e.pointerId) swipe=null;};
+  scene.addEventListener('pointerdown',e=>{
+    if (e.isPrimary && swipe?.id!==e.pointerId && !e.target.closest('.gift-sack,.hearth-santa')) swipe={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  });
+  scene.addEventListener('pointermove',swipeOver);
+  scene.addEventListener('pointerup',endSwipe);
+  scene.addEventListener('pointercancel',endSwipe);
   // When Rayna opens her own last present, the whole family thanks her in a gentle wave.
   let finaleTimers=[];
   function finale() {
@@ -142,34 +178,42 @@ export function giftParty(world, who, clapping) {
     if (allOpen()) {
       if (!lastOpen) {lastOpen=true; sound('unwrap'); remember(); update(); finale(); return;}
       bounce(topGift);
-    } else { carrying=true; bounce(topGift); }
+    } else if (sack.dataset.everyone==='true') {
+      // The rest fly out in a ripple, each still opening to its own surprise.
+      bounce(topGift);
+      order.filter(name=>name!=='Rayna' && !opened.has(name) && !wrapped.has(name))
+        .forEach((name,i)=>showerTimers.push(setTimeout(()=>{if (scene.isConnected) give(name);},170*i)));
+    } else {
+      bounce(topGift);
+      const next=nextWaiting(); if (next) give(next);
+    }
     update();
   }
+  // The sack answers on finger-up, like the guests: a click is not guaranteed after a swipe across the screen.
   let contact;
   sack.onpointerdown=e=>{
-    blockClick=false;
-    if (contact || sack.disabled || allOpen()) return;
-    contact={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
-    sack.setPointerCapture(e.pointerId);
+    if (contact || sack.disabled) return;
+    contact={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,carry:!allOpen()};
+    if (contact.carry) sack.setPointerCapture(e.pointerId);
   };
   sack.onpointermove=e=>{
-    if (contact?.id!==e.pointerId) return;
+    if (contact?.id!==e.pointerId || !contact.carry) return;
     contact.moved ||= Math.hypot(e.clientX-contact.x,e.clientY-contact.y)>9;
     if (!contact.moved) return;
     dragGift.hidden=false; dragGift.style.left=e.clientX+'px'; dragGift.style.top=e.clientY+'px';
+    // Carrying a present over the family hands one to each person it passes.
+    const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.gift-guest')?.dataset.recipient;
+    if (over) give(over);
   };
-  let blockClick = false;
   sack.onpointerup=e=>{
     if (contact?.id!==e.pointerId) return;
     const moved=contact.moved; contact=null; dragGift.hidden=true;
-    blockClick=moved;
-    if (moved) {
-      const name=document.elementFromPoint(e.clientX,e.clientY)?.closest('.gift-guest')?.dataset.recipient;
-      if (name && name!=='Rayna' && !opened.has(name) && !wrapped.has(name)) { carrying=true; selectGuest(name); }
-    }
+    if (!moved) { take(); return; }
+    const name=document.elementFromPoint(e.clientX,e.clientY)?.closest('.gift-guest')?.dataset.recipient;
+    if (name) give(name);
   };
   sack.onpointercancel=sack.onlostpointercapture=()=>{contact=null; dragGift.hidden=true;};
-  sack.onclick=e=>{if (!blockClick || e.detail===0) take(); blockClick=false;};
+  sack.onclick=e=>{if (e.detail===0) take();};
   const guestSettings=document.querySelector('#party-ticks');
   guestSettings.addEventListener('click',refreshGuests);
   refreshGuests();
@@ -180,6 +224,7 @@ export function giftParty(world, who, clapping) {
     clapTimer=setTimeout(()=>{delete scene.dataset.clapping; update();},1550);
   }
   return () => {
+    openTimers.forEach(clearTimeout); showerTimers.forEach(clearTimeout);
     clearTimeout(laughTimer);
     clearTimeout(clapTimer);
     finaleTimers.forEach(clearTimeout);

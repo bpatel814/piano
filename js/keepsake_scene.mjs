@@ -1,6 +1,6 @@
-import { SONGS, KEYS } from '../song.mjs?v=23b85c3';
-import { cardPeople } from './keepsake_carddata.mjs?v=23b85c3';
-import { personArt } from './people.mjs?v=23b85c3';
+import { SONGS, KEYS } from '../song.mjs?v=9500cb2';
+import { cardPeople } from './keepsake_carddata.mjs?v=9500cb2';
+import { personArt } from './people.mjs?v=9500cb2';
 
 
 export function image(src, className = '') {

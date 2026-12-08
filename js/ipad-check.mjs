@@ -1,5 +1,5 @@
-import { SONGS } from '../song.mjs?v=23b85c3';
-import { ownedLines, recordFor } from './learn_progress.mjs?v=23b85c3';
+import { SONGS } from '../song.mjs?v=9500cb2';
+import { ownedLines, recordFor } from './learn_progress.mjs?v=9500cb2';
 
 const $ = id => document.getElementById(id);
 const labels = ['The first key I tapped made a sound.', 'After I held a key for a second and lifted, it rang on.', 'In fullscreen, the Home house was clear of the system X.'];

@@ -1,5 +1,5 @@
-import { sound } from './audio.mjs?v=23b85c3';
-import { prefersStill, react } from './family_reactions.mjs?v=23b85c3';
+import { sound } from './audio.mjs?v=9500cb2';
+import { prefersStill, react } from './family_reactions.mjs?v=9500cb2';
 
 const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5','Valley friend':'G5',Rayna:'F5'};
 
@@ -23,6 +23,8 @@ export function initPartyTouches() {
     if (e.button !== 0 || !document.body.matches('.celebrating') || document.body.dataset.guestMood === 'sleepy' || document.querySelector('#settings').open) return;
     const actor = e.target.closest('#birthday-guest,#family-scene .fam');
     if (!actor || actor.dataset.moving || actor.dataset.fed === 'eating') return;
+    // While the cake is being shared, a guest who is still waiting gets a slice for that touch instead (party_serving.mjs).
+    if (document.body.dataset.serving === 'cake' && !actor.dataset.fed && document.querySelector('#party-plates button:not(:disabled)')) return;
     const img = actor.matches('img') ? actor : actor.querySelector('#birthday-guest-art');
     const who = img.dataset.personId;
     actor.dataset.moving = 'yes';
