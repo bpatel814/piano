@@ -1,5 +1,5 @@
-import { SONG_ID } from '../song.mjs?v=896654e';
-import { game } from './state.mjs?v=896654e';
+import { SONG_ID } from '../song.mjs?v=17ba9ee';
+import { game } from './state.mjs?v=17ba9ee';
 
 export function emit(name, detail) {
   document.dispatchEvent(new CustomEvent('piano:' + name, { detail }));

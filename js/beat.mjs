@@ -1,9 +1,9 @@
-import { sameKeyNext } from './shine.mjs?v=896654e';
-import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=896654e';
-import { learningOn } from './learn_progress.mjs?v=896654e';
-import { game, todayKey } from './state.mjs?v=896654e';
-import { beatSound } from './beat_sound.mjs?v=896654e';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=896654e';
+import { sameKeyNext } from './shine.mjs?v=17ba9ee';
+import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=17ba9ee';
+import { learningOn } from './learn_progress.mjs?v=17ba9ee';
+import { game, todayKey } from './state.mjs?v=17ba9ee';
+import { beatSound } from './beat_sound.mjs?v=17ba9ee';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=17ba9ee';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), panel=document.querySelector('#settings'), select=document.querySelector('#line-progress-song');
