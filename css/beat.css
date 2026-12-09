@@ -1,7 +1,13 @@
-.key.beat-long .beat-trail { z-index:4; pointer-events:none; position:absolute; inset:auto 14% 6%; height:4%; min-height:4px; border-radius:2em; background:#f5dc9d; opacity:.72; transform-origin:left; animation:beatLength var(--beat-length) linear both; }
-.key.beat-long.band-held .beat-trail { background:#f3c153; box-shadow:0 0 8px #f9dc8a; opacity:1; }
-@keyframes beatLength { from { transform:scaleX(.18); } to { transform:scaleX(1); } }
-@media(prefers-reduced-motion:reduce){ .key.beat-long .beat-trail { animation:none; } }
+/* A long note: a warm level rises up the key for as long as the note lasts. Balk, Dec 9: the old thin bar sat at the
+   bottom of the key, "always covered because that's where she would be pressing her finger". The level climbs past her
+   fingertip to the top of the key, where she can see it, and a note pops out above the key if she holds to the end. */
+.key.beat-long .beat-trail { z-index:1; pointer-events:none; position:absolute; inset:3% 7% 3%; border-radius:1.4em; overflow:hidden; }
+.key.beat-long .beat-trail::before { content:""; position:absolute; inset:0; border-top:6px solid #f2a516; background:linear-gradient(#ffcf5c99,#ffd97a4d 40%,#ffe3a040); box-shadow:inset 0 3px 0 #fff8; transform:translateY(100%); animation:beatRise var(--beat-length) linear both; }
+.key.beat-long.band-held .beat-trail::before { border-top-color:#e88d00; background:linear-gradient(#ffc23dcc,#ffcf5c80 40%,#ffdb8a66); }
+@keyframes beatRise { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.key .beat-done { position:absolute; z-index:5; left:50%; top:2%; width:58%; aspect-ratio:1; translate:-50% -60%; pointer-events:none; object-fit:contain; animation:beatDone .8s ease-out both; filter:drop-shadow(0 0 6px #ffd36a); }
+@keyframes beatDone { 0% { transform:scale(.4); opacity:0; } 30% { transform:scale(1.15); opacity:1; } 100% { transform:translateY(-55%) scale(.9); opacity:0; } }
+@media(prefers-reduced-motion:reduce){ .key.beat-long .beat-trail::before { animation:none; transform:none; } .key .beat-done { animation:none; opacity:0; } }
 .phrase-gift { position:fixed;z-index:49;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 5px #49342166); }
 .key.found-friend img.sing { opacity:1; }
 .key.found-friend img.idle { opacity:0; }

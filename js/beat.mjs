@@ -1,9 +1,9 @@
-import { sameKeyNext } from './shine.mjs?v=3cd65a5';
-import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=3cd65a5';
-import { learningOn } from './learn_progress.mjs?v=3cd65a5';
-import { game, todayKey } from './state.mjs?v=3cd65a5';
-import { beatSound } from './beat_sound.mjs?v=3cd65a5';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=3cd65a5';
+import { sameKeyNext } from './shine.mjs?v=f2761dd';
+import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=f2761dd';
+import { learningOn } from './learn_progress.mjs?v=f2761dd';
+import { game, todayKey } from './state.mjs?v=f2761dd';
+import { beatSound } from './beat_sound.mjs?v=f2761dd';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=f2761dd';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), panel=document.querySelector('#settings'), select=document.querySelector('#line-progress-song');
@@ -12,6 +12,11 @@ export function initBeat() {
   let tempo, track, bus, run=0, last, noteId=0;
   let longKey,lightTimer;
   function clearTrail(){clearTimeout(lightTimer);longKey?.classList.remove('beat-long');longKey=null;}
+  function held(key){
+    key.querySelector('.beat-done')?.remove();
+    const done=new Image();done.className='beat-done';done.src='./art/valley/music-note.png';done.alt='';done.draggable=false;
+    key.append(done);setTimeout(()=>done.remove(),850);
+  }
   function quiet(){
     run=0;delete stage.dataset.beatLevel;
     if(!bus)return;
@@ -30,7 +35,12 @@ export function initBeat() {
     }
     const duration=Math.min(2600,units*tempo);
     longKey=key;key.style.setProperty('--beat-length',duration+'ms');void key.offsetWidth;
-    key.classList.add('beat-long');lightTimer=setTimeout(clearTrail,duration);
+    key.classList.add('beat-long');
+    lightTimer=setTimeout(()=>{
+      // She held it to the end: a note pops out above the key, where her finger isn't.
+      if(key.classList.contains('band-held'))held(key);
+      clearTrail();
+    },duration);
   }
   function note({detail:d}){
     if(!learningOn()||document.hidden||panel.open||game.free||document.body.matches('.choosing,.celebrating'))return;

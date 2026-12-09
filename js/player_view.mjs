@@ -1,6 +1,6 @@
 // The grown-up's switch for who is learning on this iPad, and a small portrait that shows when it is not Rayna.
-import { PLAYERS, currentPlayer, playersWithSaves, switchPlayer } from './player_store.mjs?v=3cd65a5';
-import { displayName, personImage } from './people.mjs?v=3cd65a5';
+import { PLAYERS, currentPlayer, playersWithSaves, switchPlayer } from './player_store.mjs?v=f2761dd';
+import { displayName, personImage } from './people.mjs?v=f2761dd';
 
 export function initPlayers() {
   const player = currentPlayer(), row = document.querySelector('#player-choices'), started = playersWithSaves();

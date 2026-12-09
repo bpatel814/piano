@@ -1,11 +1,11 @@
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=3cd65a5';
-import { KEYS, SONGS } from '../song.mjs?v=3cd65a5';
-import { musicBox } from './keepsake_voice.mjs?v=3cd65a5';
-import { keepConcert } from './keepsake_store.mjs?v=3cd65a5';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=3cd65a5';
-import { displayName, personArt, personImage } from './people.mjs?v=3cd65a5';
-import { closeStageSettings } from './panel.mjs?v=3cd65a5';
-import { game } from './state.mjs?v=3cd65a5';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=f2761dd';
+import { KEYS, SONGS } from '../song.mjs?v=f2761dd';
+import { musicBox } from './keepsake_voice.mjs?v=f2761dd';
+import { keepConcert } from './keepsake_store.mjs?v=f2761dd';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=f2761dd';
+import { displayName, personArt, personImage } from './people.mjs?v=f2761dd';
+import { closeStageSettings } from './panel.mjs?v=f2761dd';
+import { game } from './state.mjs?v=f2761dd';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Valley friend'];
