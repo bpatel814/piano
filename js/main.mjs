@@ -1,15 +1,15 @@
 // Must stay first: it decides whose save every other module opens.
-import { ownSaveKeys } from './player_store.mjs?v=f2761dd';
-import { initPlayers } from './player_view.mjs?v=f2761dd';
-import { shopInPiano } from './shop_orders.mjs?v=f2761dd';
-import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=f2761dd';
-import { displayName } from './people.mjs?v=f2761dd';
-import { abandonTake } from './learn_progress.mjs?v=f2761dd';
-import { initLineView } from './learn_view.mjs?v=f2761dd';
-import { initTogether } from './together.mjs?v=f2761dd';
-import { emit, songStart } from './events.mjs?v=f2761dd';
-import { initSeason } from './season.mjs?v=f2761dd';
-import { initGarden } from './garden.mjs?v=f2761dd';
+import { ownSaveKeys } from './player_store.mjs?v=2d6d9f9';
+import { initPlayers } from './player_view.mjs?v=2d6d9f9';
+import { shopInPiano } from './shop_orders.mjs?v=2d6d9f9';
+import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=2d6d9f9';
+import { displayName } from './people.mjs?v=2d6d9f9';
+import { abandonTake } from './learn_progress.mjs?v=2d6d9f9';
+import { initLineView } from './learn_view.mjs?v=2d6d9f9';
+import { initTogether } from './together.mjs?v=2d6d9f9';
+import { emit, songStart } from './events.mjs?v=2d6d9f9';
+import { initSeason } from './season.mjs?v=2d6d9f9';
+import { initGarden } from './garden.mjs?v=2d6d9f9';
 import {
   FAMILY,
   JAR_FULL,
@@ -26,11 +26,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=f2761dd';
-import { initMute, sfx } from './audio.mjs?v=f2761dd';
-import { initCandles, renderCandles } from './candles.mjs?v=f2761dd';
-import { initFamily } from './family.mjs?v=f2761dd';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=f2761dd';
+} from '../song.mjs?v=2d6d9f9';
+import { initMute, sfx } from './audio.mjs?v=2d6d9f9';
+import { initCandles, renderCandles } from './candles.mjs?v=2d6d9f9';
+import { initFamily } from './family.mjs?v=2d6d9f9';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=2d6d9f9';
 import {
   activity,
   handCue,
@@ -43,15 +43,15 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=f2761dd';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=f2761dd';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=f2761dd';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=f2761dd';
-import { renderJar, showStickers } from './rewards.mjs?v=f2761dd';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=f2761dd';
-import { mountSettings } from './settings-view.mjs?v=f2761dd';
+} from './ladder.mjs?v=2d6d9f9';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=2d6d9f9';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=2d6d9f9';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=2d6d9f9';
+import { renderJar, showStickers } from './rewards.mjs?v=2d6d9f9';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=2d6d9f9';
+import { mountSettings } from './settings-view.mjs?v=2d6d9f9';
 // The Piano's ice cream shop is retired (see js/shop_orders.mjs). It loads only when switched back on.
-if (shopInPiano) import('./shop.mjs?v=f2761dd');
+if (shopInPiano) import('./shop.mjs?v=2d6d9f9');
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],

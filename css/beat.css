@@ -13,7 +13,9 @@
 .key.found-friend img.idle { opacity:0; }
 /* Her turn: on the part she is learning, her person leans in while the light holds back. */
 body[data-turn="hers"]:not(.celebrating,.choosing,.free-play) #birthday-guest-art { rotate:4deg;transform-origin:50% 95%; }
-body[data-turn="hers"]:not(.celebrating,.choosing,.free-play) .sleigh-rider { rotate:3deg;transform-origin:50% 90%; }
+body[data-turn="hers"]:not(.celebrating,.choosing,.free-play) :is(.sleigh-rider,.driver-seat .rider,.bedtime-host img) { rotate:3deg;transform-origin:50% 90%; }
+/* The anthem is played straight: the listener glows softly instead of leaning. */
+body[data-turn="hers"]:not(.celebrating,.choosing,.free-play) .anthem-listener { filter:drop-shadow(0 0 10px #ffd36a); }
 body[data-song-scene="anthem"] #birthday-guest-art { rotate:0deg; }
 .earned-bell img,.gift-sack .sack-bell { filter:drop-shadow(0 0 3px #fff2a9) saturate(1.15); }
 .gift-sack .sack-bell {position:absolute;left:51%;top:19%;width:33%;height:27%;object-fit:contain;pointer-events:none}

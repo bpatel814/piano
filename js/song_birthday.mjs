@@ -1,10 +1,10 @@
-import { flyFlame, focusNextCandle, renderCandles } from './candles.mjs?v=f2761dd';
-import { guestHop } from './family.mjs?v=f2761dd';
-import { startCelebration } from './party.mjs?v=f2761dd';
-import { game } from './state.mjs?v=f2761dd';
-import { FAMILY } from '../song.mjs?v=f2761dd';
-import { personImage } from './people.mjs?v=f2761dd';
-import { birthdayToday } from './today_invite.mjs?v=f2761dd';
+import { flyFlame, focusNextCandle, renderCandles } from './candles.mjs?v=2d6d9f9';
+import { guestHop } from './family.mjs?v=2d6d9f9';
+import { startCelebration } from './party.mjs?v=2d6d9f9';
+import { game } from './state.mjs?v=2d6d9f9';
+import { FAMILY } from '../song.mjs?v=2d6d9f9';
+import { personImage } from './people.mjs?v=2d6d9f9';
+import { birthdayToday } from './today_invite.mjs?v=2d6d9f9';
 
 let visitors;
 let sequence = 0;

@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=f2761dd';
-import { emit } from './events.mjs?v=f2761dd';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=f2761dd';
-import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=f2761dd';
-import { syncChildAgain } from './candles.mjs?v=f2761dd';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=2d6d9f9';
+import { emit } from './events.mjs?v=2d6d9f9';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=2d6d9f9';
+import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=2d6d9f9';
+import { syncChildAgain } from './candles.mjs?v=2d6d9f9';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=f2761dd';
-import { acceptTap } from './play.mjs?v=f2761dd';
-import { settleStarLights } from './stars.mjs?v=f2761dd';
-import { box, game, status } from './state.mjs?v=f2761dd';
+} from './ladder.mjs?v=2d6d9f9';
+import { acceptTap } from './play.mjs?v=2d6d9f9';
+import { settleStarLights } from './stars.mjs?v=2d6d9f9';
+import { box, game, status } from './state.mjs?v=2d6d9f9';
 
 const friendArt = [
   'characters_pip_idle',
@@ -277,7 +277,7 @@ function initKeyboard() {
     if (!active.size) game.pendingHintScroll = false;
   });
 
-  // Leaving the game drops the cue. When she comes back, the key she needs is lit at once.
+  // Leaving the game drops the cue. When she comes back the cue starts again: lit at once, or on her turn the wait restarts.
   window.addEventListener('blur', () => {
     game.glowNow = true;
     interruptPiano();

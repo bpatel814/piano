@@ -1,5 +1,5 @@
-import { initShine } from './shine.mjs?v=f2761dd';
-import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=f2761dd';
+import { initShine } from './shine.mjs?v=2d6d9f9';
+import { prefersStill, react, stopReaction, stopReactions, warmDance } from './family_reactions.mjs?v=2d6d9f9';
 export const stillMotion = prefersStill;
 
 // The window frames the driver's visible face. The sleigh rider travels with the team.

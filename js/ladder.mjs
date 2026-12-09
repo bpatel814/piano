@@ -1,10 +1,11 @@
-import { displayName } from './people.mjs?v=f2761dd';
-import { YOUR_TURN_WAIT_MS, holdGlow, markShown } from './learn_progress.mjs?v=f2761dd';
-import { KEYS, PHRASES, SONG_ID, visualDelay } from '../song.mjs?v=f2761dd';
-import { sfx, sound } from './audio.mjs?v=f2761dd';
-import { save } from './main.mjs?v=f2761dd';
-import { friendSings } from './play.mjs?v=f2761dd';
-import { box, game, helpLines, todayKey } from './state.mjs?v=f2761dd';
+import { displayName } from './people.mjs?v=2d6d9f9';
+import { holdGlow, markShown } from './learn_progress.mjs?v=2d6d9f9';
+import { currentPlayer } from './player_store.mjs?v=2d6d9f9';
+import { KEYS, PHRASES, SONG_ID, visualDelay } from '../song.mjs?v=2d6d9f9';
+import { sfx, sound } from './audio.mjs?v=2d6d9f9';
+import { save } from './main.mjs?v=2d6d9f9';
+import { friendSings } from './play.mjs?v=2d6d9f9';
+import { box, game, helpLines, todayKey } from './state.mjs?v=2d6d9f9';
 
 let hintTimer;
 
@@ -325,7 +326,8 @@ function refreshNextCue() {
   if (stage >= 3) key.classList.add('quiet-cue');
   if (stage !== 2) return;
   const cue = game.nextCue;
-  if (!holdGlow(game.state)) { revealGlow(cue); return; }
+  const wait = holdGlow(game.state);
+  if (!wait) { revealGlow(cue); return; }
   // Her turn first: on the part she is learning the light holds back one fixed moment, then always comes.
   cue.waiting = true;
   cue.held = true;
@@ -333,7 +335,7 @@ function refreshNextCue() {
   document.body.dataset.turn = 'hers';
   turnTimer = setTimeout(() => {
     if (game.nextCue === cue && cue.waiting) revealGlow(cue);
-  }, YOUR_TURN_WAIT_MS);
+  }, wait);
 }
 
 // Grown-up settings interrupt child guidance, not the song or the replay controls.
@@ -385,7 +387,8 @@ const STEP_WORDS = [
 function updateParentNote() {
   const pct = game.incentive.taps ? Math.round((100 * game.incentive.hits) / game.incentive.taps) : 0,
     who = document.querySelector('#who').value;
-  let t = `She's on step ${game.state.stage}: ${STEP_WORDS[game.state.stage]}.`;
+  const player = currentPlayer();
+  let t = `${player === 'Rayna' ? 'She' : displayName(player)}'s on step ${game.state.stage}: ${STEP_WORDS[game.state.stage]}.`;
   if (game.state.stage === 1 && game.incentive.taps)
     t += ` Across saved Magic play: ${game.incentive.hits} of ${game.incentive.taps} taps matched the glowing key (${pct}%).`;
   t += ' You choose when to change steps.';

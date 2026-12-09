@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=f2761dd';
-import { emit, songDetail } from './events.mjs?v=f2761dd';
-import { todayKey } from './state.mjs?v=f2761dd';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=2d6d9f9';
+import { emit, songDetail } from './events.mjs?v=2d6d9f9';
+import { todayKey } from './state.mjs?v=2d6d9f9';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -134,7 +134,12 @@ function saveCursor(state) {
 // On that part the light holds back for one fixed moment. Playing it before the light makes the part hers.
 // Tune this after watching her: it has to be long enough to remember and press, not so long that she stalls.
 export const YOUR_TURN_WAIT_MS = 2500;
+// The first note of a part waits longer: her hand may be at the other end of the keyboard, and at the start of a
+// song the keys are still sliding up after Play again (audit, Dec 9: a child needing 2.4 s never earned the opening).
+export const YOUR_TURN_FIRST_MS = 4000;
 const CLEAN_PLAYS = 2, MISSED_PLAYS = 2;
+// At most one part is her turn in each play, so a play never becomes a string of waits.
+const turnsThisPlay = new Set();
 // The part she is learning: the first one in the song that is not yet hers.
 export function learningPart(song) {
   const record=recordFor(song);
@@ -147,20 +152,23 @@ export function learningPart(song) {
   return null;
 }
 const triesFor = (entry,bite) => (isObject(entry.tries) ? entry.tries[bite] : null) || {clean:0,miss:0};
-// Should the light hold back for the note she is on?
+// How long the light holds back for the note she is on (0: it lights at once).
 export function holdGlow(state) {
-  if (!learningOn() || state.stage!==2 || state.complete || document.body.matches('.choosing,.free-play,[data-together="duet"]')) return false;
+  if (!learningOn() || state.stage!==2 || state.complete || document.body.matches('.choosing,.free-play,[data-together="duet"]')) return 0;
   const part=learningPart(SONG_ID);
-  if (!part || part.phrase!==state.phrase || state.note<part.start || state.note>=part.end) return false;
+  if (!part || part.phrase!==state.phrase || state.note<part.start || state.note>=part.end) return 0;
+  const id=part.phrase+'.'+part.bite;
+  if (turnsThisPlay.size && !turnsThisPlay.has(id)) return 0;
   restoreCursor(state);
-  if (shown.has(cursor(state))) return false;
+  if (shown.has(cursor(state))) return 0;
   const tries=triesFor(recordFor(SONG_ID).lines[state.phrase] || {},part.bite);
-  if (tries.clean<CLEAN_PLAYS || tries.miss>=MISSED_PLAYS) return false;
+  if (tries.clean<CLEAN_PLAYS || tries.miss>=MISSED_PLAYS) return 0;
   const current=currentLine(state,todayKey());
   // Once the light has had to show a note of this part, the rest of it lights at once on this play.
-  if (current.heldPart===part.bite && current.heldGiven) return false;
+  if (current.heldPart===part.bite && current.heldGiven) return 0;
   current.heldPart=part.bite;
-  return true;
+  turnsThisPlay.add(id);
+  return state.note===part.start ? YOUR_TURN_FIRST_MS : YOUR_TURN_WAIT_MS;
 }
 export function markShown(state) {
   if (!learningOn() || state.complete || document.body.matches('.choosing,.free-play')) return;
@@ -188,7 +196,7 @@ function currentLine(state,day) {
   return line;
 }
 export function abandonTake(clearSaved=true) {
-  line=take=lastShown=null; shown.clear(); missed.clear();
+  line=take=lastShown=null; shown.clear(); missed.clear(); turnsThisPlay.clear();
   if (clearSaved) { resume=null; delete data.pending; persist(); }
 }
 
@@ -264,11 +272,13 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
           emit('biteowned',{...songDetail(),stage:prior.stage,phrase:prior.phrase,note:prior.note,key:keyPlayed,bite,day});
         }
       }
-      // Step 2 keeps count for the part she is learning: two clean plays earn her a turn before the light,
-      // and two turns in a row that needed the light give her one easy play before the next turn.
+      // Step 2 keeps count for every part not yet hers: two clean follows earn that part a turn before the light
+      // (parts still come up one at a time, in order), and two turns in a row that needed the light give her
+      // one easy play before the next turn. Counting every part, not only the current one, means a child who
+      // remembers moves on as soon as a part is hers (audit, Dec 9: est. first gold line at play 5, not 7).
       if (prior.stage===2 && eligible) {
         if (isDay(entry.biteDays?.[bite])) { if (isObject(entry.tries)) delete entry.tries[bite]; }
-        else if (learningPart(song)?.phrase===prior.phrase && learningPart(song).bite===bite) {
+        else {
           const tries={...triesFor(entry,bite)};
           if (line.heldPart===bite) tries.miss++;
           else if (tries.miss>=MISSED_PLAYS) tries.miss=0;
