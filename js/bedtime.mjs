@@ -1,7 +1,7 @@
-import { earnedPhrases } from './shine.mjs?v=17ba9ee';
-import { FAMILY } from '../song.mjs?v=17ba9ee';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=17ba9ee';
-import { game } from './state.mjs?v=17ba9ee';
+import { earnedPhrases } from './shine.mjs?v=3cd65a5';
+import { FAMILY } from '../song.mjs?v=3cd65a5';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=3cd65a5';
+import { game } from './state.mjs?v=3cd65a5';
 
 const toys = [
   ['Bear','plush_bear_idle'], ['Unicorn Kitty','plush_unicorn_kitty_idle'], ['Chellar','stories_black-cat'],

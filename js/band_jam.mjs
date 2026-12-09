@@ -1,6 +1,6 @@
-import { selectedTone, audioReady, soundWithTone, sustainVoice, releaseJamVoice } from './audio.mjs?v=17ba9ee';
-import { game } from './state.mjs?v=17ba9ee';
-import { PARTS, STEP, playPart } from './band_score.mjs?v=17ba9ee';
+import { selectedTone, audioReady, soundWithTone, sustainVoice, releaseJamVoice } from './audio.mjs?v=3cd65a5';
+import { game } from './state.mjs?v=3cd65a5';
+import { PARTS, STEP, playPart } from './band_score.mjs?v=3cd65a5';
 
 const sprites = {rabbit:'stories_rabbit', bee:'stories_bee', fox:'fox-new'};
 const enabled = new Set(), buses = new Map(), buttons = new Map();

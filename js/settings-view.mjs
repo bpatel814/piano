@@ -44,7 +44,7 @@ export function mountSettings() {
           <a href="./strip.html" class="ks-strip-link" target="_blank" rel="noopener noreferrer">Print piano key strip</a>
         </div>
         <div id="coach-week" aria-label="Practice over the last seven days"></div>
-        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: lines she plays before any cue turn gold (only on By heart)</label>
+        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: short parts she plays before the light turn gold, one part at a time</label>
       <details id="line-progress">
         <summary>Lines, dates and recordings <span id="line-overview"></span></summary>
         <label>Song <select id="line-progress-song"></select></label>
@@ -71,7 +71,7 @@ export function mountSettings() {
             <p>Pick a song and who to play it for, then tap the piano keys.</p>
             <p>Happy Birthday: light four candles as you play, then tap or swipe them out.</p>
             <p>Twinkle: wake six stars as you play. Tap all six at the end for a surprise.</p>
-            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key. It lights at once on every note.
+            <p>Magic play: any key plays the next note. Glow follow: tap the glowing key; on the part she is learning it waits a moment.
               Follow the friend: the friend on the next key hops first, then its key lights if help is needed.
               By heart: no cue at first. After a pause the friend hops, then its key lights.
               You choose her step. She keeps each part she plays herself.</p>

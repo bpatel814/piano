@@ -1,11 +1,11 @@
-import { renderCoach } from './coach.mjs?v=17ba9ee';
-import { initBeat } from './beat.mjs?v=17ba9ee';
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=17ba9ee';
-import { game } from './state.mjs?v=17ba9ee';
-import { replay } from './keepsake_voice.mjs?v=17ba9ee';
-import { personArt, setPersonArt } from './people.mjs?v=17ba9ee';
-import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=17ba9ee';
-import { enableLearning, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=17ba9ee';
+import { renderCoach } from './coach.mjs?v=3cd65a5';
+import { initBeat } from './beat.mjs?v=3cd65a5';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=3cd65a5';
+import { game } from './state.mjs?v=3cd65a5';
+import { replay } from './keepsake_voice.mjs?v=3cd65a5';
+import { personArt, setPersonArt } from './people.mjs?v=3cd65a5';
+import { copyActive, hints, refreshNextCue, startPiece } from './ladder.mjs?v=3cd65a5';
+import { enableLearning, learningOn, lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=3cd65a5';
 
 const marker = {
   birthday:'./art/valley/candle-unlit.webp', twinkle:'./art/valley/star_hero.webp', jingle:'./art/songs/bell.webp',
@@ -94,7 +94,7 @@ function panel() {
   el('coach-week').dataset.song=song;
   renderCoach(song);
   const glow=learningOn()?
-    'On Glow follow the next key always lights. Lines turn gold on By heart, when she plays them before any help shows.':
+    'On Glow follow she learns one short part at a time: once she has followed it twice, the light waits a moment there. Parts she plays first turn gold.':
     'Line learning is off.';
   el('line-summary').textContent=SONGS[song].title+' has '+n+' of '+lines+' lines in gold'+
     (n===lines?', and she can try a whole concert. ':'. ')+glow;

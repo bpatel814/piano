@@ -1,10 +1,10 @@
-import { displayName } from './people.mjs?v=17ba9ee';
-import { markShown } from './learn_progress.mjs?v=17ba9ee';
-import { KEYS, PHRASES, SONG_ID, visualDelay } from '../song.mjs?v=17ba9ee';
-import { sfx, sound } from './audio.mjs?v=17ba9ee';
-import { save } from './main.mjs?v=17ba9ee';
-import { friendSings } from './play.mjs?v=17ba9ee';
-import { box, game, helpLines, todayKey } from './state.mjs?v=17ba9ee';
+import { displayName } from './people.mjs?v=3cd65a5';
+import { YOUR_TURN_WAIT_MS, holdGlow, markShown } from './learn_progress.mjs?v=3cd65a5';
+import { KEYS, PHRASES, SONG_ID, visualDelay } from '../song.mjs?v=3cd65a5';
+import { sfx, sound } from './audio.mjs?v=3cd65a5';
+import { save } from './main.mjs?v=3cd65a5';
+import { friendSings } from './play.mjs?v=3cd65a5';
+import { box, game, helpLines, todayKey } from './state.mjs?v=3cd65a5';
 
 let hintTimer;
 
@@ -219,8 +219,11 @@ function hints() {
 let glowWarmTimer;
 
 let glowStrongTimer;
+let turnTimer;
 
 function clearGlowRamp() {
+  clearTimeout(turnTimer);
+  delete document.body.dataset.turn;
   clearTimeout(glowWarmTimer);
   clearTimeout(glowStrongTimer);
   game.nextCue?.key.classList.remove('glow-warm', 'glow-strong');
@@ -231,7 +234,9 @@ function clearGlowRamp() {
 // The glow appears softly, warms at 1.5 s and is at full strength with the hand at 3 s.
 // After a wrong key it starts warm and is at full strength 1.5 s later.
 function revealGlow(cue, boosted = false) {
+  clearTimeout(turnTimer);
   if (game.nextCue !== cue) return;
+  delete document.body.dataset.turn;
   const { key } = cue;
   if (panelOpen() || document.hidden || phonePortrait.matches || document.body.matches('.choosing,.free-play')) {
     // Out of sight: keep it waiting. Coming back reveals it at once (initIdle).
@@ -269,10 +274,14 @@ function strongGlow(cue) {
   }
 }
 
-// A wrong key makes the glow stronger straight away.
+// A wrong key makes the glow stronger straight away. If the light was holding back for her turn, it comes now.
 function glowAfterMiss() {
   const cue = game.nextCue;
-  if (!cue || cue.stage !== 2 || game.state.complete || game.state.stage !== 2 || cue.waiting) return;
+  if (!cue || cue.stage !== 2 || game.state.complete || game.state.stage !== 2) return;
+  if (cue.waiting) {
+    if (cue.held && !panelOpen() && !document.hidden) revealGlow(cue, true);
+    return;
+  }
   if (cue.key.classList.contains('glow-strong')) return;
   if (cue.key.classList.contains('glow-warm')) {
     strongGlow(cue);
@@ -314,7 +323,17 @@ function refreshNextCue() {
   game.glowNow = false;
   key.classList.add('cue-active');
   if (stage >= 3) key.classList.add('quiet-cue');
-  if (stage === 2) revealGlow(game.nextCue);
+  if (stage !== 2) return;
+  const cue = game.nextCue;
+  if (!holdGlow(game.state)) { revealGlow(cue); return; }
+  // Her turn first: on the part she is learning the light holds back one fixed moment, then always comes.
+  cue.waiting = true;
+  cue.held = true;
+  key.classList.add('quiet-cue');
+  document.body.dataset.turn = 'hers';
+  turnTimer = setTimeout(() => {
+    if (game.nextCue === cue && cue.waiting) revealGlow(cue);
+  }, YOUR_TURN_WAIT_MS);
 }
 
 // Grown-up settings interrupt child guidance, not the song or the replay controls.
@@ -358,7 +377,7 @@ function pinStage() {
 const STEP_WORDS = [
   '',
   'any key plays the song',
-  'the next key lights at once and she follows it',
+  'the next key lights at once. On the one short part she is learning it waits a moment so she can play it first',
   'the friend on the next key calls her, and its key lights if she needs it',
   'by heart. After a pause the friend calls, then its key lights',
 ];

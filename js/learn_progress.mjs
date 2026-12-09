@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=17ba9ee';
-import { emit, songDetail } from './events.mjs?v=17ba9ee';
-import { todayKey } from './state.mjs?v=17ba9ee';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=3cd65a5';
+import { emit, songDetail } from './events.mjs?v=3cd65a5';
+import { todayKey } from './state.mjs?v=3cd65a5';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -25,6 +25,7 @@ function load() {
         }
         for (const name of ['first','latest'])
           if (!isDay(record[name]?.day) || !validPerformance(record[name]?.notes)) delete record[name];
+        migrateParts(song,record.lines);
       }
       return parsed;
     }
@@ -45,9 +46,29 @@ export function ownedLines(song) {
   const gold = recordFor(song).gold;
   return SONGS[song].phrases.flatMap((_,i) => Array.isArray(gold[i]) && gold[i].length ? [i] : []);
 }
-// A bite is a short, contiguous piece of a musical line. The nine-note anthem
-// lines have three three-note figures, including the three "Jaya he" phrases.
+// A part ("bite") is a short piece of a musical line: two or three notes, about what a child of three can
+// hold in mind. Until Dec 9 2026 parts could be four or five notes long; those older, longer parts are below.
 function biteRanges(song, phrase) {
+  return oldBiteRanges(song,phrase).flatMap(([start,end]) => {
+    const length=end-start, pieces=Math.ceil(length/3);
+    return Array.from({length:pieces}, (_,i) => [start+Math.ceil(length*i/pieces), start+Math.ceil(length*(i+1)/pieces)]);
+  });
+}
+// A part she earned under the longer scheme keeps every shorter part inside it.
+function migrateParts(song, lines) {
+  for (const [phrase,entry] of Object.entries(lines)) {
+    if (!isObject(entry) || !isObject(entry.biteDays) || entry.parts===2) continue;
+    const old=oldBiteRanges(song,Number(phrase)), now=biteRanges(song,Number(phrase)), days={};
+    for (const [index,day] of Object.entries(entry.biteDays)) {
+      const range=old[index];
+      if (!range || !isDay(day)) continue;
+      now.forEach(([start,end],i) => { if (start>=range[0] && end<=range[1]) days[i]=day; });
+    }
+    entry.biteDays=days; entry.parts=2;
+  }
+}
+// The nine-note anthem lines have three three-note figures, including the three "Jaya he" phrases.
+function oldBiteRanges(song, phrase) {
   const total = SONGS[song]?.phrases[phrase]?.length || 0;
   // The two-note pickup on "Hap-py" and the pairs in "Twin-kle, twin-kle"
   // are audible places to stop. Both notes of a pair must be found.
@@ -107,9 +128,44 @@ function saveCursor(state) {
     take:take?.full?{solo:take.solo,notes:take.notes,lastTouch:take.lastTouch,guideKeys:take.guideKeys||0,
       offeredHelp:take.offeredHelp===true,responseMs:take.responseMs||0}:null};
 }
+// Glow follow (step 2) teaches one short part of each song at a time. Balk, Dec 8-9 2026: he parks her on
+// step 2, and a wait on every note "feels like it's too long to be a default". So the next key lights at once
+// everywhere except on the part she is learning, and there only after she has followed it cleanly on two plays.
+// On that part the light holds back for one fixed moment. Playing it before the light makes the part hers.
+// Tune this after watching her: it has to be long enough to remember and press, not so long that she stalls.
+export const YOUR_TURN_WAIT_MS = 2500;
+const CLEAN_PLAYS = 2, MISSED_PLAYS = 2;
+// The part she is learning: the first one in the song that is not yet hers.
+export function learningPart(song) {
+  const record=recordFor(song);
+  for (const phrase of SONGS[song].phrases.keys()) {
+    if (record.gold[phrase]?.length) continue;
+    const ranges=biteRanges(song,phrase), days=record.lines[phrase]?.biteDays;
+    const bite=ranges.findIndex((_,i)=>!isDay(days?.[i]));
+    if (bite>=0) return {phrase,bite,start:ranges[bite][0],end:ranges[bite][1]};
+  }
+  return null;
+}
+const triesFor = (entry,bite) => (isObject(entry.tries) ? entry.tries[bite] : null) || {clean:0,miss:0};
+// Should the light hold back for the note she is on?
+export function holdGlow(state) {
+  if (!learningOn() || state.stage!==2 || state.complete || document.body.matches('.choosing,.free-play,[data-together="duet"]')) return false;
+  const part=learningPart(SONG_ID);
+  if (!part || part.phrase!==state.phrase || state.note<part.start || state.note>=part.end) return false;
+  restoreCursor(state);
+  if (shown.has(cursor(state))) return false;
+  const tries=triesFor(recordFor(SONG_ID).lines[state.phrase] || {},part.bite);
+  if (tries.clean<CLEAN_PLAYS || tries.miss>=MISSED_PLAYS) return false;
+  const current=currentLine(state,todayKey());
+  // Once the light has had to show a note of this part, the rest of it lights at once on this play.
+  if (current.heldPart===part.bite && current.heldGiven) return false;
+  current.heldPart=part.bite;
+  return true;
+}
 export function markShown(state) {
   if (!learningOn() || state.complete || document.body.matches('.choosing,.free-play')) return;
   restoreCursor(state);
+  if (line && line.song===SONG_ID && line.phrase===state.phrase && Number.isInteger(line.heldPart)) line.heldGiven=true;
   const id=cursor(state);
   if (!shown.has(id)) { shown.add(id); lastShown={id,at:performance.now()}; saveCursor(state); persist(); }
 }
@@ -183,7 +239,8 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
     // Observe the entire segment in sequence. Only the first note of a line
     // can be a supplied starting pitch. A reload without its observations
     // cannot manufacture an award for the missing prefix.
-    if (prior.note===start) line.biteRun=0;
+    if (prior.note===start) { line.biteRun=0; line.cleanRun=0; }
+    if (line.cleanRun===prior.note-start && eligible && correct && firstTouch) line.cleanRun++;
     if (prior.note===0) line.givenPickup=eligible && firstTouch && correct && !independent && !!openingPair(song,prior.phrase);
     if (line.biteRun===prior.note-start && eligible && correct &&
         (independent || (prior.note===0 && firstTouch && end-start>=3))) line.biteRun++;
@@ -201,10 +258,25 @@ export function observeTap(prior, keyPlayed, advanced, endsLine, next) {
         (line.playedBites ||= [])[bite]=true;
         if (!info.owned && !isDay(entry.biteDays?.[bite])) {
           if (!isObject(entry.biteDays)) entry.biteDays={};
+          entry.parts=2;
           entry.biteDays[bite]=day;
           changed=true;
           emit('biteowned',{...songDetail(),stage:prior.stage,phrase:prior.phrase,note:prior.note,key:keyPlayed,bite,day});
         }
+      }
+      // Step 2 keeps count for the part she is learning: two clean plays earn her a turn before the light,
+      // and two turns in a row that needed the light give her one easy play before the next turn.
+      if (prior.stage===2 && eligible) {
+        if (isDay(entry.biteDays?.[bite])) { if (isObject(entry.tries)) delete entry.tries[bite]; }
+        else if (learningPart(song)?.phrase===prior.phrase && learningPart(song).bite===bite) {
+          const tries={...triesFor(entry,bite)};
+          if (line.heldPart===bite) tries.miss++;
+          else if (tries.miss>=MISSED_PLAYS) tries.miss=0;
+          else if (line.cleanRun===end-start) tries.clean=Math.min(CLEAN_PLAYS,tries.clean+1);
+          if (!isObject(entry.tries)) entry.tries={};
+          entry.tries[bite]=tries; changed=true;
+        }
+        delete line.heldPart; delete line.heldGiven;
       }
       if (!info.owned && ranges.every((_,i)=>isDay(entry.biteDays?.[i]))) {
         record.gold[prior.phrase]=[day]; changed=true; line.newlyOwned=true;
@@ -257,4 +329,4 @@ document.addEventListener('piano:picker',abandonTake);
 document.addEventListener('piano:reset',()=>{
   abandonTake(); data.songs={}; persist();
 });
-window.pianoLearning = {ownedLines,lineProgress,lineLead};
+window.pianoLearning = {ownedLines,lineProgress,lineLead,learningPart};
