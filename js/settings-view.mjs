@@ -39,7 +39,7 @@ export function mountSettings() {
           <a href="./strip.html" class="ks-strip-link" target="_blank" rel="noopener noreferrer">Print piano key strip</a>
         </div>
         <div id="coach-week" aria-label="Practice over the last seven days"></div>
-        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: keep track of the lines she plays herself and turn them gold</label>
+        <label id="glow-wait-row"><input id="line-learning-on" type="checkbox"> Line learning: lines she plays before any cue turn gold (only on By heart)</label>
       <details id="line-progress">
         <summary>Lines, dates and recordings <span id="line-overview"></span></summary>
         <label>Song <select id="line-progress-song"></select></label>

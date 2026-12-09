@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=9500cb2';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=9500cb2';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=9500cb2';
-import { leaveOrPicker, reset, save } from './main.mjs?v=9500cb2';
-import { cancelCandleCues } from './party.mjs?v=9500cb2';
-import { openPicker } from './picker.mjs?v=9500cb2';
-import { renderJar, showStickers } from './rewards.mjs?v=9500cb2';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=9500cb2';
-import { game, todayKey } from './state.mjs?v=9500cb2';
+import { emit } from './events.mjs?v=896654e';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=896654e';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=896654e';
+import { leaveOrPicker, reset, save } from './main.mjs?v=896654e';
+import { cancelCandleCues } from './party.mjs?v=896654e';
+import { openPicker } from './picker.mjs?v=896654e';
+import { renderJar, showStickers } from './rewards.mjs?v=896654e';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=896654e';
+import { game, todayKey } from './state.mjs?v=896654e';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -79,9 +79,15 @@ const HOLD_MS = 1000;
 
 const pointersDown = new Set();
 
-function holdToActivate(el, action) {
+// Rooms close with a plain tap on the same house, so a short tap here plays the ring once (fill a little, drain)
+// to show the house wants a longer press. The hold itself is unchanged.
+const HINT_MS = 1100;
+
+function holdToActivate(el, action, { hint = false } = {}) {
   let start = 0,
     frame = 0,
+    hintFrame = 0,
+    reached = 0,
     pointer = null;
   const stop = () => {
     cancelAnimationFrame(frame);
@@ -89,12 +95,37 @@ function holdToActivate(el, action) {
     el.classList.remove('holding');
     el.style.setProperty('--hold', '0');
   };
+  const endHint = () => {
+    cancelAnimationFrame(hintFrame);
+    el.classList.remove('hold-hint');
+  };
+  function showHint(from) {
+    endHint();
+    const peak = Math.max(from, 0.35),
+      t0 = performance.now();
+    el.classList.add('holding', 'hold-hint');
+    const step = (now) => {
+      if (pointer !== null) return endHint();
+      const t = Math.min(1, (now - t0) / HINT_MS);
+      const v = t < 0.3 ? from + (peak - from) * (t / 0.3) : t < 0.55 ? peak : peak * (1 - (t - 0.55) / 0.45);
+      el.style.setProperty('--hold', v.toFixed(3));
+      if (t < 1) hintFrame = requestAnimationFrame(step);
+      else {
+        endHint();
+        el.classList.remove('holding');
+        el.style.setProperty('--hold', '0');
+      }
+    };
+    hintFrame = requestAnimationFrame(step);
+  }
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    endHint();
     if (pointersDown.size > 1) return;
     pointer = e.pointerId;
     start = performance.now();
+    reached = 0;
     el.classList.add('holding');
     const tick = (now) => {
       if (pointer === null) return;
@@ -103,6 +134,7 @@ function holdToActivate(el, action) {
         return;
       }
       const p = Math.min(1, (now - start) / HOLD_MS);
+      reached = p;
       el.style.setProperty('--hold', p.toFixed(3));
       if (p >= 1) {
         stop();
@@ -115,7 +147,9 @@ function holdToActivate(el, action) {
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) =>
     el.addEventListener(type, (e) => {
-      if (e.pointerId === pointer) stop();
+      if (e.pointerId !== pointer) return;
+      stop();
+      if (hint && type === 'pointerup' && reached < 1 && pointersDown.size <= 1) showHint(reached);
     }),
   );
   el.addEventListener('click', (e) => {
@@ -306,7 +340,7 @@ function initPanel() {
 
   window.addEventListener('blur', () => pointersDown.clear());
 
-  holdToActivate(home, leaveOrPicker);
+  holdToActivate(home, leaveOrPicker, { hint: true });
 
   home.setAttribute('aria-label', 'Home (press and hold): back to choosing, then hold again for the Valley');
 

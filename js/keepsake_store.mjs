@@ -1,5 +1,5 @@
-import { FAMILY, SONGS, validPerformance } from '../song.mjs?v=9500cb2';
-import { concertSongIds } from './keepsake_carddata.mjs?v=9500cb2';
+import { FAMILY, SONGS, validPerformance } from '../song.mjs?v=896654e';
+import { concertSongIds } from './keepsake_carddata.mjs?v=896654e';
 
 const storeKey = 'birthday-piano-x-keepsake';
 
@@ -24,4 +24,6 @@ export function keepConcert({ detail }) {
   try {
     localStorage.setItem(storeKey, JSON.stringify([entry, ...readConcerts().slice(0, 59)]));
   } catch { /* Storage may be unavailable in private browsing. The song can still finish. */ }
+  // The concert wall's door appears with her first kept concert, a song or a family concert.
+  document.dispatchEvent(new Event('piano:concertkept'));
 }

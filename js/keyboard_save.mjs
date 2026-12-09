@@ -1,4 +1,4 @@
-import { SONGS, validPerformance } from '../song.mjs?v=9500cb2';
+import { SONGS, validPerformance } from '../song.mjs?v=896654e';
 
 const extendedKey = 'birthday-piano-x-high-notes-v1';
 const lower = { A5:'A4', B5:'B4', C6:'C5' };

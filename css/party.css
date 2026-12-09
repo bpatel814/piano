@@ -183,6 +183,6 @@ body:has(#settings[open]) #party-balloon { visibility:hidden; }
 /* On a shallow bus stage the spaces below the wheels fit both invitations,
    leaving the side aisles tall enough for the guests. */
 @media (orientation:landscape) and (max-height:360px) {
-  body.celebrating.party[data-song-scene="bus"] #child-again { left:30vw; right:auto; }
-  body.celebrating.party[data-song-scene="bus"] #child-pick { left:62.5vw; right:auto; }
+  body.celebrating.party[data-song-scene="bus"] #child-pick { left:30vw; right:auto; }
+  body.celebrating.party[data-song-scene="bus"] #child-again { left:62.5vw; right:auto; }
 }

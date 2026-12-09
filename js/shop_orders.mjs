@@ -1,4 +1,4 @@
-import {localDay} from './season.mjs?v=9500cb2';
+import {localDay} from './season.mjs?v=896654e';
 const saveKey='birthday-piano-x-ice-cream-shop-v1';
 // Dec 8 2026, Balk: "keep valley. piano is no go". Rayna's Valley keeps the only ice cream shop.
 // Retired, not deleted: set this to true to bring the Piano's shop back (the full shop test is in

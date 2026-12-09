@@ -1,10 +1,10 @@
-import { SONGS } from '../song.mjs?v=9500cb2';
-import { pastTrees } from './garden_store.mjs?v=9500cb2';
-import { treeFrame } from './garden.mjs?v=9500cb2';
-import { readConcerts } from './keepsake_store.mjs?v=9500cb2';
-import { displayName } from './people.mjs?v=9500cb2';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=9500cb2';
-import { replay } from './keepsake_voice.mjs?v=9500cb2';
+import { SONGS } from '../song.mjs?v=896654e';
+import { pastTrees } from './garden_store.mjs?v=896654e';
+import { treeFrame } from './garden.mjs?v=896654e';
+import { readConcerts } from './keepsake_store.mjs?v=896654e';
+import { displayName } from './people.mjs?v=896654e';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=896654e';
+import { replay } from './keepsake_voice.mjs?v=896654e';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');
@@ -16,16 +16,21 @@ export function initWall(settings) {
   wall.append(back, row);
   document.body.append(open, wall);
   let stop;
+  // An empty wall is a dead frame: show the door once there is a concert or a past tree to hang on it.
+  const syncOpen = () => { open.hidden = !readConcerts().length && !pastTrees().length; };
+  syncOpen();
+  for (const event of ['picker', 'concertkept']) document.addEventListener('piano:' + event, syncOpen);
   function leaveConcert() {
     stop?.();
     stop = null;
     wall.querySelector('.ks-stage')?.remove();
     row.hidden = false;
-    back.hidden = false;
+    back.setAttribute('aria-label', 'Back to the family');
   }
   wall.addEventListener('close', leaveConcert);
   document.addEventListener('visibilitychange', () => { if (document.hidden && stop) leaveConcert(); });
-  back.onclick = () => wall.close();
+  // During a replay the house stays in its corner and goes back to the frames; on the wall it goes back to the family.
+  back.onclick = () => { if (wall.querySelector('.ks-stage')) leaveConcert(); else wall.close(); };
   open.onclick = () => {
     const concerts = readConcerts();
     row.replaceChildren();
@@ -42,7 +47,7 @@ export function initWall(settings) {
         const from = button.getBoundingClientRect();
         stage.style.transformOrigin = (from.left + from.width/2) + 'px ' + (from.top + from.height/2) + 'px';
         row.hidden = true;
-        back.hidden = true;
+        back.setAttribute('aria-label', 'Back to the concert wall');
         wall.append(stage);
         stage.onclick = leaveConcert;
         stop = replay(item.notes, sing, leaveConcert, settings());

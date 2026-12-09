@@ -17,6 +17,7 @@ body.choosing:not(.selecting) .ks-open {
   width: var(--ks-frame-size); height: var(--ks-frame-size);
 }
 body:has(#settings[open]) .ks-open {display:none;}
+.ks-open[hidden] {display:none !important;}
 .ks-open img, .ks-back img, .ks-play img {width:100%;height:100%;object-fit:contain;}
 .ks-wall, .ks-card {
   background: #f6deb7 url('../art/keepsake/wall.webp') center / cover no-repeat;

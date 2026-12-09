@@ -287,6 +287,20 @@ body.free-play #candle-paw {
 .topbar #stages.holding::before {
   opacity: 1;
 }
+/* A short tap on Home: the house dips like a button being pressed while its ring fills a little and drains. */
+.topbar a.hold-hint {
+  animation: homePressHint 0.5s ease-out;
+}
+@keyframes homePressHint {
+  35% {
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar a.hold-hint {
+    animation: none;
+  }
+}
 .topbar #stages.holding {
   opacity: 1;
 }

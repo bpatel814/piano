@@ -76,7 +76,8 @@ body:has(.song-world).party #child-again, body:has(.song-world).party #child-pic
   left: auto; right: 11vw; top: auto; bottom: calc(100% - var(--band) + 4px);
   width: min(8vw, 13vh); height: min(8vw, 13vh); z-index: 40;
 }
-body:has(.song-world).party #child-pick { right: 2vw; }
+/* Same order as the birthday cake: Replay in the corner, the family just left of it. */
+body:has(.song-world).party #child-again { right: 2vw; }
 body[data-guest-mood="ride"]:not(.celebrating) #birthday-guest { visibility: hidden; }
 .rainfall, .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .song-world .particle { top: -12%; width: 3%; height: 6%; animation: songFall var(--fall) linear var(--delay) infinite; }
@@ -165,7 +166,7 @@ body.twinkle #star-row .song-star, body.twinkle.night #star-row .song-star {
 }
 body.twinkle #firefly-jar { left: auto; right: 2vw; top: calc(var(--band) - var(--jar) - 6px); }
 body.twinkle.party #child-again, body.twinkle.party #child-pick { top: auto; bottom: calc(100% - var(--band) + 3px); left: auto; right: 11vw; width: min(8vw,13vh); height: min(8vw,13vh); }
-body.twinkle.party #child-pick { right: 2vw; }
+body.twinkle.party #child-again { right: 2vw; }
 body.twinkle .bedtime-moon, body.twinkle .dreaming-moon { position: fixed; top: calc(var(--edge) + var(--btn) + 6px); right: 12vw; width: min(8vw,10vh); height: min(8vw,10vh); z-index: 22; transition: opacity .7s; }
 .dreaming-moon, .moon-asleep .bedtime-moon { opacity: 0; }
 .moon-asleep .dreaming-moon { opacity: 1; }

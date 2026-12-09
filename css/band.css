@@ -84,7 +84,8 @@ body.free-play:not(.choosing) #band-stage {
   margin: 0 0 1.5%; background: transparent url('../art/valley/play-again.webp') center/contain no-repeat;
   border-radius: 50%;
 }
-#band-stage #band-again:disabled { opacity: .55; }
+/* Nothing to replay before her first jam: keep the slot (the band does not shift) but show no greyed button. */
+#band-stage #band-again:disabled { visibility: hidden; }
 #band-stage #band-again[aria-pressed=true] { filter: drop-shadow(0 0 3px #fff0b4); }
 #keys .key.band-echo-mouth img.sing {opacity:1;}
 #keys .key.band-echo-mouth img.idle {opacity:0;}
