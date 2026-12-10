@@ -468,7 +468,6 @@ const SHELL = [
   "./js/main.mjs",
   "./js/panel.mjs",
   "./js/party.mjs",
-  "./js/party_balloon.mjs",
   "./js/party_dance.mjs",
   "./js/party_layout.mjs",
   "./js/party_moves.mjs",

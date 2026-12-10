@@ -619,9 +619,8 @@ body.party #child-again::before {
 body.choosing #child-again {
   display: none !important;
 }
-/* During the candle moment only the candles, sound, full screen and keys can be touched.
+/* During the candle moment only Home, the candles, sound, full screen and keys can be touched.
    Balk, Dec 8: "the full screen button should be visible on every screen". */
-body.cake-ready .topbar a,
 body.cake-ready #stages,
 body.cake-ready #child-free,
 body.party #child-free {

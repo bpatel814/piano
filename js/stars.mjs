@@ -1,6 +1,6 @@
-import { PHRASES, SONG_ID } from '../song.mjs?v=2d6d9f9';
-import { silencePiano, sound, starChime } from './audio.mjs?v=2d6d9f9';
-import { game } from './state.mjs?v=2d6d9f9';
+import { PHRASES, SONG_ID } from '../song.mjs?v=e3f0024';
+import { silencePiano, sound, starChime } from './audio.mjs?v=e3f0024';
+import { game } from './state.mjs?v=e3f0024';
 
 const STAR_ART = [
   'star1_sleepy',
@@ -135,12 +135,9 @@ function react(star, keyboard = false) {
   starSing(i, 650, true);
   starChime(STAR_PITCHES[i]);
 
-  if (tapped.has(i)) {
-    tapped.delete(i);
-    star.classList.remove('asleep');
-    document.body.classList.remove('moon-asleep');
-    return;
-  }
+  // A sleeping star only sings when touched again; it never wakes back up, so every tap brings bedtime closer
+  // (a second tap used to wake it, and a child tapping all over never finished).
+  if (tapped.has(i)) return;
   tapped.add(i);
   star.classList.add('asleep');
   if (tapped.size !== STAR_ART.length) return;

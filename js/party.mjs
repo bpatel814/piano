@@ -1,8 +1,8 @@
-import { clearPlates, setTable } from './party_serving.mjs?v=2d6d9f9';
-import { emit, songDetail, tuneBack } from './events.mjs?v=2d6d9f9';
-import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=2d6d9f9';
-import { sfx, sound } from './audio.mjs?v=2d6d9f9';
-import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=2d6d9f9';
+import { clearPlates, setTable } from './party_serving.mjs?v=e3f0024';
+import { emit, songDetail, tuneBack } from './events.mjs?v=e3f0024';
+import { KEYS, PHRASES, SONGS, SONG_ID } from '../song.mjs?v=e3f0024';
+import { sfx, sound } from './audio.mjs?v=e3f0024';
+import { answerAt, inviteCandles, renderCandles, sparkBurst, syncChildAgain } from './candles.mjs?v=e3f0024';
 import {
   familyCheer,
   familyBeat,
@@ -12,9 +12,9 @@ import {
   layoutFamily,
   showFamily,
   singNote,
-} from './family.mjs?v=2d6d9f9';
-import { lightStar, renderStars, starSing } from './stars.mjs?v=2d6d9f9';
-import { box, game } from './state.mjs?v=2d6d9f9';
+} from './family.mjs?v=e3f0024';
+import { lightStar, renderStars, starSing } from './stars.mjs?v=e3f0024';
+import { box, game } from './state.mjs?v=e3f0024';
 
 const partyTimers = [];
 const candleCueTimers = new Set();
@@ -120,6 +120,31 @@ function playTuneBack() {
   );
 }
 
+// Her first candle ends the tune-back: she has moved on, and her candle answers should not play over it.
+function stopTuneBack() {
+  if (!game.tuningBack) return;
+  game.playback.forEach(clearTimeout);
+  game.playback = [];
+  box.querySelectorAll('.key.replay-note').forEach((key) => {
+    clearTimeout(game.lightTimers.get(key));
+    game.lightTimers.delete(key);
+    key.classList.remove('replay-note');
+  });
+  tuneBack(false);
+}
+
+// Once the song's own ending is under way, Play again grows into the big, obvious thing to touch.
+// Balk, Dec 10: "there's just too much activity and time being spent after she plays it".
+function offerAgain() {
+  later(() => {
+    document.body.classList.add('party-again');
+    syncChildAgain();
+    layoutFamily();
+  }, 1300);
+  // Seat the family again once Play again has finished growing, so nobody stands behind it.
+  later(layoutFamily, 1800);
+}
+
 function startSongParty() {
   startCelebration();
   game.partyTime = true;
@@ -127,6 +152,7 @@ function startSongParty() {
   syncChildAgain();
   layoutFamily();
   emit('party', songDetail());
+  offerAgain();
 }
 
 function starryFinale(keyboardOrigin = null) {
@@ -137,6 +163,7 @@ function starryFinale(keyboardOrigin = null) {
   emit('party',songDetail());
   renderStars();
   layoutFamily();
+  offerAgain();
   if (keyboardOrigin && document.activeElement === keyboardOrigin) {
     const firstStar = document.querySelector('#star-row .song-star:not(:disabled)');
     if (firstStar?.getClientRects().length) firstStar.focus({ preventScroll: true });
@@ -222,11 +249,7 @@ function startParty() {
     cheerDelay,
   );
   partySky(5);
-  later(() => {
-    document.body.classList.add('party-again');
-    syncChildAgain();
-    layoutFamily();
-  }, 1300);
+  offerAgain();
 }
 
 function endCelebration({ keepCandleCues = false } = {}) {
@@ -281,5 +304,6 @@ export {
   starryFinale,
   startCelebration,
   startParty,
+  stopTuneBack,
   startSongParty,
 };

@@ -1,12 +1,12 @@
-import { emit } from './events.mjs?v=2d6d9f9';
-import { KEYS } from '../song.mjs?v=2d6d9f9';
-import { sfx, sound } from './audio.mjs?v=2d6d9f9';
-import { guestHop, singNote } from './family.mjs?v=2d6d9f9';
-import { save } from './main.mjs?v=2d6d9f9';
-import { hopKey, later, laterCandleCue, startParty } from './party.mjs?v=2d6d9f9';
-import { nextPerson } from './picker.mjs?v=2d6d9f9';
-import { game, status } from './state.mjs?v=2d6d9f9';
-import { learningOn, ownedLines } from './learn_progress.mjs?v=2d6d9f9';
+import { emit } from './events.mjs?v=e3f0024';
+import { KEYS } from '../song.mjs?v=e3f0024';
+import { sfx, sound } from './audio.mjs?v=e3f0024';
+import { guestHop, singNote } from './family.mjs?v=e3f0024';
+import { save } from './main.mjs?v=e3f0024';
+import { hopKey, later, laterCandleCue, startParty, stopTuneBack } from './party.mjs?v=e3f0024';
+import { nextPerson } from './picker.mjs?v=e3f0024';
+import { game, status } from './state.mjs?v=e3f0024';
+import { learningOn, ownedLines } from './learn_progress.mjs?v=e3f0024';
 
 let answerAt = 0;
 
@@ -198,6 +198,7 @@ function blowCandle(i, lean) {
       setTimeout(() => w.remove(), 1900);
     });
   }
+  stopTuneBack();
   sfx('pff');
   try {
     navigator.vibrate?.(12);

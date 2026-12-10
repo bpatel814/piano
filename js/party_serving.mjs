@@ -1,8 +1,7 @@
-import { sound } from './audio.mjs?v=2d6d9f9';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=2d6d9f9';
-import { stillMotion } from './party_dance.mjs?v=2d6d9f9';
-import { react } from './family_reactions.mjs?v=2d6d9f9';
-import { offerBalloon } from './party_balloon.mjs?v=2d6d9f9';
+import { sound } from './audio.mjs?v=e3f0024';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=e3f0024';
+import { stillMotion } from './party_dance.mjs?v=e3f0024';
+import { react } from './family_reactions.mjs?v=e3f0024';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
@@ -40,7 +39,6 @@ export function clearPlates() {
   endStrokes?.();endStrokes=null;
   keeper?.disconnect();keeper=null;window.removeEventListener('resize',placeAllKept);
   kept.forEach(mark=>mark.remove());kept.clear();
-  document.querySelector('#party-balloon')?.remove();
   document.querySelector('#party-plates')?.remove();
   document.querySelectorAll('.serving-float,.serving-heart').forEach(el=>el.remove());
   delete document.querySelector('#birthday-guest').dataset.fed;
@@ -106,11 +104,12 @@ async function feed(table,button,im,person) {
   if (actors().every(el=>el.dataset.fed==='yes') && !table.dataset.shared) {
     table.dataset.shared='yes';
     // The child may start a new party during the cheer. Clear only this table.
+    // The cake is eaten: it stays away, and Play again is the thing left to touch.
     setTimeout(()=>{
       if (!table.isConnected) return;
       table.remove();
-      offerBalloon();
-    },2400);
+      document.body.dataset.serving='done';
+    },1800);
     await pause(680);
     if (table.isConnected) { familyCheer();guestHop(true); }
   }
@@ -153,6 +152,7 @@ function setPlace(table) {
     if (person) {
       art.style.opacity='';
       void feed(table,button,im,person);
+      serveRest(table,person);
     } else {
       button.disabled=true;
       im.style.transition=stillMotion()?'none':'left 250ms ease-out, top 250ms ease-out';
@@ -165,7 +165,10 @@ function setPlace(table) {
   button.onclick=e=>{
     if (e.detail!==0||button.disabled) return;
     const person=recipient(center(button.getBoundingClientRect()),false);
-    if (person) void feed(table,button,floating(art.src,art.getBoundingClientRect()),person);
+    if (person) {
+      void feed(table,button,floating(art.src,art.getBoundingClientRect()),person);
+      serveRest(table,person);
+    }
   };
 }
 
@@ -179,12 +182,29 @@ function serveTo(table,person) {
   void feed(table,button,floating(art.src,art.getBoundingClientRect()),person);
   return true;
 }
+// Her first slice serves everyone: the rest go out by themselves, nearest first, the way the Jingle sack sends the
+// rest of the presents. Balk, Dec 10: "there's just too much activity and time being spent after she plays it".
+function serveRest(table,first) {
+  if (table.dataset.everyone) return;
+  table.dataset.everyone='yes';
+  const from=center(first.getBoundingClientRect());
+  actors().filter(el=>!el.dataset.fed)
+    .map(el=>{const c=center(el.getBoundingClientRect());return {el,d:Math.hypot(c.x-from.x,c.y-from.y)};})
+    .sort((a,b)=>a.d-b.d)
+    .forEach(({el},k)=>setTimeout(()=>serveTo(table,el),170*(k+1)));
+}
+function serveHere(table,person) {
+  if (serveTo(table,person)) serveRest(table,person);
+}
 function watchStrokes(table) {
   let stroke=null;
+  // The tap that put out the last candle made this table and is still on its way through the page: it must not
+  // also serve a slice (it used to feed whoever stood nearest the last candle).
+  const birth=window.event;
   const waiting=point=>recipient(point,true);
   const down=e=>{
-    if (stroke || e.button>0 || !table.isConnected || document.querySelector('#settings')?.open) return;
-    if (e.target.closest?.('#party-plates,#child-again,#child-pick,.topbar,#settings,#keyboard-window,#party-balloon')) return;
+    if (e===birth || stroke || e.button>0 || !table.isConnected || document.querySelector('#settings')?.open) return;
+    if (e.target.closest?.('#party-plates,#child-again,#child-pick,.topbar,#settings,#keyboard-window,#fullscreen')) return;
     stroke={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
   };
   const moveOver=e=>{
@@ -192,15 +212,15 @@ function watchStrokes(table) {
     const point={x:e.clientX,y:e.clientY};
     if (!stroke.moved && Math.hypot(point.x-stroke.x,point.y-stroke.y)<12) return;
     // The swipe includes the guest it started on.
-    if (!stroke.moved) serveTo(table,waiting({x:stroke.x,y:stroke.y}));
+    if (!stroke.moved) serveHere(table,waiting({x:stroke.x,y:stroke.y}));
     stroke.moved=true;
-    serveTo(table,waiting(point));
+    serveHere(table,waiting(point));
   };
   const up=e=>{
     if (stroke?.id!==e.pointerId) return;
     const tapped=!stroke.moved;
     stroke=null;
-    if (tapped) serveTo(table,waiting({x:e.clientX,y:e.clientY}));
+    if (tapped) serveHere(table,waiting({x:e.clientX,y:e.clientY}));
   };
   const cancel=e=>{if (stroke?.id===e.pointerId) stroke=null;};
   document.addEventListener('pointerdown',down);
