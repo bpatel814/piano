@@ -1,7 +1,7 @@
-import { sound } from './audio.mjs?v=e3f0024';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=e3f0024';
-import { stillMotion } from './party_dance.mjs?v=e3f0024';
-import { react } from './family_reactions.mjs?v=e3f0024';
+import { sound } from './audio.mjs?v=9f22e0a';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=9f22e0a';
+import { stillMotion } from './party_dance.mjs?v=9f22e0a';
+import { react } from './family_reactions.mjs?v=9f22e0a';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];
@@ -103,6 +103,7 @@ async function feed(table,button,im,person) {
   setTimeout(()=>heart.remove(),1100);
   if (actors().every(el=>el.dataset.fed==='yes') && !table.dataset.shared) {
     table.dataset.shared='yes';
+    document.dispatchEvent(new CustomEvent('piano:partydone',{detail:{song:'birthday'}}));
     // The child may start a new party during the cheer. Clear only this table.
     // The cake is eaten: it stays away, and Play again is the thing left to touch.
     setTimeout(()=>{

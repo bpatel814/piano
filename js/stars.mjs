@@ -1,6 +1,6 @@
-import { PHRASES, SONG_ID } from '../song.mjs?v=e3f0024';
-import { silencePiano, sound, starChime } from './audio.mjs?v=e3f0024';
-import { game } from './state.mjs?v=e3f0024';
+import { PHRASES, SONG_ID } from '../song.mjs?v=9f22e0a';
+import { silencePiano, sound, starChime } from './audio.mjs?v=9f22e0a';
+import { game } from './state.mjs?v=9f22e0a';
 
 const STAR_ART = [
   'star1_sleepy',
@@ -145,6 +145,7 @@ function react(star, keyboard = false) {
   if (keyboard && document.activeElement === star && again && !again.hidden)
     again.focus({ preventScroll: true });
   document.body.classList.add('moon-asleep');
+  document.dispatchEvent(new CustomEvent('piano:partydone', { detail: { song: 'twinkle' } }));
   lullabyTimers.forEach(clearTimeout);
   lullabyTimers = PHRASES.at(-1).map((note, index) => setTimeout(() => {
     if (finaleVisible() && !document.querySelector('#settings').open && !document.hidden) sound(note, false, true);

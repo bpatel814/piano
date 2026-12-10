@@ -206,3 +206,44 @@ body[data-serving="done"] :is(#cake .cake-art,#candles) { visibility:hidden; }
   body.celebrating.party[data-song-scene="bus"] #child-pick { left:30vw; right:auto; }
   body.celebrating.party[data-song-scene="bus"] #child-again { left:62.5vw; right:auto; }
 }
+
+/* After the party Play again comes to the middle of the screen (js/again_takeover.mjs). Balk, Dec 10: "I want her
+   practicing it repeatedly faster so she can actually learn faster." The party stays visible under a light warm cover
+   that takes no touches; the top bar, Play again, the family picture and the grown-up hold button stay above it. */
+body.again-center #child-again {
+  position:fixed !important; left:var(--take-x) !important; top:var(--take-y) !important; right:auto !important; bottom:auto !important;
+  width:var(--take-size) !important; height:var(--take-size) !important; min-width:0 !important; min-height:0 !important;
+  translate:none !important; scale:none !important; transition:none !important; z-index:58 !important;
+}
+body.again-center #child-pick {
+  position:fixed !important; left:var(--take-pick-x) !important; top:var(--take-pick-y) !important; right:auto !important; bottom:auto !important;
+  width:var(--take-pick) !important; height:var(--take-pick) !important; min-width:0 !important; min-height:0 !important;
+  translate:none !important; scale:none !important; transition:none !important; z-index:58 !important;
+}
+#again-cover {
+  position:fixed; inset:0; z-index:55; touch-action:none; -webkit-tap-highlight-color:transparent;
+  background:radial-gradient(circle at 50% 50%, rgb(255 249 236 / .55), rgb(255 240 214 / .74) 75%);
+  animation:againCoverIn .45s ease-out both;
+}
+#again-cover[hidden], #again-hold[hidden] { display:none; }
+@keyframes againCoverIn { from { opacity:0; } }
+body.again-takeover #party-plates, body.again-takeover .serving-kept, body.again-takeover .serving-float { visibility:hidden; }
+body:has(#settings[open]) :is(#again-cover,#again-hold) { visibility:hidden; }
+/* Quiet on purpose: for a grown-up, not a target for her. Hold 2 s and the ring fills. */
+#again-hold {
+  position:fixed; z-index:58; left:var(--edge,10px); bottom:var(--edge,10px);
+  display:flex; align-items:center; gap:8px; height:44px; padding:0 14px 0 8px; border:0; border-radius:22px;
+  background:rgb(255 255 255 / .7); color:#6b5a4c; font:600 13px/1 system-ui,-apple-system,sans-serif; opacity:.78;
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:pointer;
+  box-shadow:0 1px 3px #4a3b3430;
+}
+@property --again-fill { syntax:'<percentage>'; inherits:false; initial-value:0%; }
+.again-hold-ring {
+  width:24px; height:24px; border-radius:50%;
+  background:conic-gradient(#c98a3c var(--again-fill), rgb(201 138 60 / .22) 0);
+  -webkit-mask:radial-gradient(circle, transparent 6px, #000 7px); mask:radial-gradient(circle, transparent 6px, #000 7px);
+}
+#again-hold[data-holding] { opacity:1; }
+#again-hold[data-holding] .again-hold-ring { animation:againHoldFill 2s linear forwards; }
+@keyframes againHoldFill { to { --again-fill:100%; } }
+@media (prefers-reduced-motion:reduce) { #again-cover { animation:none; } }

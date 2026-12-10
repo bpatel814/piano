@@ -433,6 +433,7 @@ const SHELL = [
   "./css/together.css",
   "./css/xmas.css",
   "./index.html",
+  "./js/again_takeover.mjs",
   "./js/anthem_art.mjs",
   "./js/audio.mjs",
   "./js/band_jam.mjs",

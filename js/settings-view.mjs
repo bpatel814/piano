@@ -109,6 +109,7 @@ export function mountSettings() {
           <div id="who-choices"></div>
           <h3>Coming to the party</h3>
           <div id="party-ticks" aria-label="Who comes to the party after the song"></div>
+          <label><input type="checkbox" id="again-takeover-on" checked /> After the party, Play again fills the screen (hold the grown-up button 2 s to keep playing)</label>
         </section>
       </div>
       </details>

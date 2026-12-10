@@ -2,9 +2,9 @@
 // an update reaches the family on the next open; the cached copy is used when offline, when the server errors, and
 // when a connected but slow network has not answered within SLOW_MS. Pictures are cache-first.
 // VERSION is stamped with the commit by the publish workflow, which also clears old caches.
-const VERSION = 'e3f0024';
+const VERSION = '9f22e0a';
 const CACHE = 'birthday-piano-' + VERSION;
-importScripts('./sw-shell.js?v=e3f0024');
+importScripts('./sw-shell.js?v=9f22e0a');
 // After an offline (or slow) navigation, let its boot imports use the same cached build
 // without waiting for Windows WebKit's connection retry, or a slow Wi-Fi, on each dependency.
 let offlineBootUntil = 0;

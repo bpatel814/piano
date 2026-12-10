@@ -1,11 +1,11 @@
-import './keepsake_sticker.mjs?v=e3f0024';
-import { initWall } from './keepsake_wall.mjs?v=e3f0024';
-import { renderConcertBook } from './keepsake_book.mjs?v=e3f0024';
-import { keepConcert } from './keepsake_store.mjs?v=e3f0024';
-import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=e3f0024';
-import { sfx, silencePiano, sound } from './audio.mjs?v=e3f0024';
-import { save } from './main.mjs?v=e3f0024';
-import { box, game, status } from './state.mjs?v=e3f0024';
+import './keepsake_sticker.mjs?v=9f22e0a';
+import { initWall } from './keepsake_wall.mjs?v=9f22e0a';
+import { renderConcertBook } from './keepsake_book.mjs?v=9f22e0a';
+import { keepConcert } from './keepsake_store.mjs?v=9f22e0a';
+import { JAR_FULL, SONGS, validPerformance } from '../song.mjs?v=9f22e0a';
+import { sfx, silencePiano, sound } from './audio.mjs?v=9f22e0a';
+import { save } from './main.mjs?v=9f22e0a';
+import { box, game, status } from './state.mjs?v=9f22e0a';
 
 // Keep the old reward and its saved count available for a future return.
 const showFireflyJar = false;

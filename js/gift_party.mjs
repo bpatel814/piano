@@ -1,9 +1,9 @@
-import { FAMILY } from '../song.mjs?v=e3f0024';
-import { game } from './state.mjs?v=e3f0024';
-import { audioReady } from './audio.mjs?v=e3f0024';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=e3f0024';
-import { giftSound } from './gift_sound.mjs?v=e3f0024';
-import { pulse } from './song_world.mjs?v=e3f0024';
+import { FAMILY } from '../song.mjs?v=9f22e0a';
+import { game } from './state.mjs?v=9f22e0a';
+import { audioReady } from './audio.mjs?v=9f22e0a';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=9f22e0a';
+import { giftSound } from './gift_sound.mjs?v=9f22e0a';
+import { pulse } from './song_world.mjs?v=9f22e0a';
 
 const recordKey = 'birthday-piano-x-jingle-gifts';
 const seasonArt = name => './art/season/'+name+'.webp';
@@ -169,6 +169,7 @@ export function giftParty(world, who, clapping) {
   function finale() {
     finaleTimers.forEach(clearTimeout); finaleTimers=[];
     sound('finale'); scene.dataset.finale='true';
+    document.dispatchEvent(new CustomEvent('piano:partydone',{detail:{song:'jingle'}}));
     order.forEach((name,i)=>finaleTimers.push(setTimeout(()=>{
       const {person}=guests.get(name); setPersonArt(person,name,'clap'); bounce(person);
     },180*i)));
