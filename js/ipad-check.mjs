@@ -1,7 +1,7 @@
 // First: read the save of whoever is playing on this iPad.
-import './player_store.mjs?v=9f22e0a';
-import { SONGS } from '../song.mjs?v=9f22e0a';
-import { ownedLines, recordFor } from './learn_progress.mjs?v=9f22e0a';
+import './player_store.mjs?v=5f02658';
+import { SONGS } from '../song.mjs?v=5f02658';
+import { ownedLines, recordFor } from './learn_progress.mjs?v=5f02658';
 
 const $ = id => document.getElementById(id);
 const labels = ['The first key I tapped made a sound.', 'After I held a key for a second and lifted, it rang on.', 'In fullscreen, the Home house was clear of the system X.'];

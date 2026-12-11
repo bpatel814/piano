@@ -1,7 +1,7 @@
-import { sound } from './audio.mjs?v=9f22e0a';
-import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=9f22e0a';
-import { stillMotion } from './party_dance.mjs?v=9f22e0a';
-import { react } from './family_reactions.mjs?v=9f22e0a';
+import { sound } from './audio.mjs?v=5f02658';
+import { familyCheer, guestHop, layoutFamily } from './family.mjs?v=5f02658';
+import { stillMotion } from './party_dance.mjs?v=5f02658';
+import { react } from './family_reactions.mjs?v=5f02658';
 
 const sprite = name => './art/party/' + name + '.webp';
 const actors = () => [document.querySelector('#birthday-guest'), ...document.querySelectorAll('#family-scene .fam')];

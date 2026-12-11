@@ -81,3 +81,45 @@ export function switchPlayer(name) {
   location.reload();
   return true;
 }
+
+// Carrying the Piano to a Home Screen copy (js/home_screen.mjs). Every player's Piano save on this device, read as
+// stored (Rayna's 'birthday-piano…' keys and everyone else's 'piano-player:<name>:birthday-piano…' keys). Who is
+// playing right now and this tab's previews are not carried: the copy opens as Rayna.
+const carried = key => typeof key === 'string' && key !== FAMILY_KEYS + '-x-christmas-preview' &&
+  (key.startsWith(FAMILY_KEYS) || (key.startsWith('piano-player:') && key.includes(':' + FAMILY_KEYS)));
+export const isCarriedKey = carried;
+
+// Whether this device had no Piano save at all when the page opened (a brand-new Home Screen copy).
+export const startedEmpty = (() => {
+  try {
+    for (let i = 0; i < localStorage.length; i++) if (carried(localStorage.key(i))) return false;
+    return true;
+  } catch { return false; }
+})();
+
+export function pianoSaves() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (carried(key)) out[key] = read(localStorage, key);
+    }
+  } catch {}
+  return out;
+}
+
+// Replace every Piano save here with the carried ones. What was here before is kept once under 'piano-carry-before'.
+// If the device runs out of room part way, everything that was here is put back and the error is passed on.
+export function replacePianoSaves(saves) {
+  const before = pianoSaves();
+  if (Object.keys(before).length) raw.set.call(localStorage, 'piano-carry-before', JSON.stringify(before));
+  try {
+    for (const key of Object.keys(before)) raw.remove.call(localStorage, key);
+    for (const [key, value] of Object.entries(saves)) raw.set.call(localStorage, key, value);
+  } catch (error) {
+    for (const key of Object.keys(saves)) try { raw.remove.call(localStorage, key); } catch {}
+    for (const [key, value] of Object.entries(before)) try { raw.set.call(localStorage, key, value); } catch {}
+    throw error;
+  }
+  raw.remove.call(localStorage, ACTIVE);
+}

@@ -452,6 +452,7 @@ const SHELL = [
   "./js/garden_store.mjs",
   "./js/gift_party.mjs",
   "./js/gift_sound.mjs",
+  "./js/home_screen.mjs",
   "./js/ipad-check.mjs",
   "./js/keepsake_book.mjs",
   "./js/keepsake_card.mjs",

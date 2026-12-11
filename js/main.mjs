@@ -1,16 +1,17 @@
 // Must stay first: it decides whose save every other module opens.
-import { ownSaveKeys } from './player_store.mjs?v=9f22e0a';
-import { initPlayers } from './player_view.mjs?v=9f22e0a';
-import { shopInPiano } from './shop_orders.mjs?v=9f22e0a';
-import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=9f22e0a';
-import { displayName } from './people.mjs?v=9f22e0a';
-import { abandonTake } from './learn_progress.mjs?v=9f22e0a';
-import { initLineView } from './learn_view.mjs?v=9f22e0a';
-import { initTogether } from './together.mjs?v=9f22e0a';
-import { emit, songStart } from './events.mjs?v=9f22e0a';
-import { initSeason } from './season.mjs?v=9f22e0a';
-import { initAgainTakeover } from './again_takeover.mjs?v=9f22e0a';
-import { initGarden } from './garden.mjs?v=9f22e0a';
+import { ownSaveKeys } from './player_store.mjs?v=5f02658';
+import { initPlayers } from './player_view.mjs?v=5f02658';
+import { shopInPiano } from './shop_orders.mjs?v=5f02658';
+import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=5f02658';
+import { displayName } from './people.mjs?v=5f02658';
+import { abandonTake } from './learn_progress.mjs?v=5f02658';
+import { initLineView } from './learn_view.mjs?v=5f02658';
+import { initTogether } from './together.mjs?v=5f02658';
+import { emit, songStart } from './events.mjs?v=5f02658';
+import { initSeason } from './season.mjs?v=5f02658';
+import { initAgainTakeover } from './again_takeover.mjs?v=5f02658';
+import { appleTouch, initHomeScreen, installedApp } from './home_screen.mjs?v=5f02658';
+import { initGarden } from './garden.mjs?v=5f02658';
 import {
   FAMILY,
   JAR_FULL,
@@ -27,11 +28,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=9f22e0a';
-import { initMute, sfx } from './audio.mjs?v=9f22e0a';
-import { initCandles, renderCandles } from './candles.mjs?v=9f22e0a';
-import { initFamily } from './family.mjs?v=9f22e0a';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=9f22e0a';
+} from '../song.mjs?v=5f02658';
+import { initMute, sfx } from './audio.mjs?v=5f02658';
+import { initCandles, renderCandles } from './candles.mjs?v=5f02658';
+import { initFamily } from './family.mjs?v=5f02658';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=5f02658';
 import {
   activity,
   handCue,
@@ -44,15 +45,15 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=9f22e0a';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=9f22e0a';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=9f22e0a';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=9f22e0a';
-import { renderJar, showStickers } from './rewards.mjs?v=9f22e0a';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=9f22e0a';
-import { mountSettings } from './settings-view.mjs?v=9f22e0a';
+} from './ladder.mjs?v=5f02658';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=5f02658';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=5f02658';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=5f02658';
+import { renderJar, showStickers } from './rewards.mjs?v=5f02658';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=5f02658';
+import { mountSettings } from './settings-view.mjs?v=5f02658';
 // The Piano's ice cream shop is retired (see js/shop_orders.mjs). It loads only when switched back on.
-if (shopInPiano) import('./shop.mjs?v=9f22e0a');
+if (shopInPiano) import('./shop.mjs?v=5f02658');
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -101,6 +102,9 @@ homeDoor.href = valley.href;
 
 function leaveOrPicker() {
   if (document.body.matches('.choosing:not(.selecting)')) {
+    // The Home Screen Piano on iPad keeps its own saves; the Valley opened from inside it may not show hers, so she
+    // stays on the song hill there. She leaves with the iPad's own Home gesture.
+    if (appleTouch() && installedApp()) return;
     interruptPiano();
     window.location?.assign(homeDoor.href);
     return;
@@ -427,6 +431,7 @@ initStages();
 initProgress();
 restoreSession();
 initFullscreen();
+initHomeScreen();
 initPicker();
 initLineView();
 initGarden();

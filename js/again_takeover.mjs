@@ -5,7 +5,8 @@
 // When (settled with Neon High): 4 s after the song's own ending is done (everyone has cake, the last present is open,
 // the stars are asleep), or 25 s after the last note if she has touched anything, 35 s if she has touched nothing.
 // Never within 5 s of her putting out a candle, and the candles are never put out for her (Balk, Nov 16).
-// The party stays visible under a light warm cover but takes no touches; one tap on Play again starts the song.
+// The party stays visible under a light warm cover but takes no touches; one tap on Play again starts the song, and
+// one tap on the family tile beside it opens the picker to play for someone new.
 // Grown-ups: hold the small pill for 2 s to keep this party going, or turn the takeover off in Grown-ups.
 // The anthem has nothing to play with afterwards: Play again comes to the middle at once, with no cover.
 
@@ -29,20 +30,25 @@ function grownUpTarget(target) {
 }
 
 function place(mode = shown) {
-  // The middle of the screen, as large as fits comfortably; the family picture waits beside it. With no cover (the
-  // anthem) it sits higher, above the family standing in the middle, and clear of the top bar.
+  // The middle of the screen, as large as fits comfortably. With no cover (the anthem) it sits higher, above the
+  // family standing in the middle, and clear of the top bar.
+  // Balk, Dec 10: "when the replay button comes up in the middle, allow her to pick a new person also if she wants."
+  // The family picture becomes a second tile beside Play again, framed the same way and a little smaller, and the two
+  // are centred together. Play again's picture is a tile about two thirds as wide as its square button.
   const size = Math.round(Math.max(96, Math.min(innerHeight * 0.38, innerWidth * 0.3, 260)));
   const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
   const middle = mode === 'center' ? Math.max(bar + 8 + size / 2, innerHeight * 0.34) : innerHeight / 2;
-  const left = Math.round(innerWidth / 2 - size / 2), top = Math.round(middle - size / 2);
-  const small = Math.round(Math.max(56, size * 0.42));
+  const tile = size * 0.66, small = Math.round(Math.max(64, size * 0.6)), gap = Math.round(Math.max(16, size * 0.16));
+  const p = pick(), group = p && !p.hidden ? tile + gap + small : tile;
+  const tileLeft = innerWidth / 2 - group / 2;
+  const left = Math.round(tileLeft - size * 0.17), top = Math.round(middle - size / 2);
   const style = body().style;
   style.setProperty('--take-size', size + 'px');
   style.setProperty('--take-x', left + 'px');
   style.setProperty('--take-y', top + 'px');
   style.setProperty('--take-pick', small + 'px');
-  style.setProperty('--take-pick-x', Math.min(innerWidth - small - 8, left + size + 14) + 'px');
-  style.setProperty('--take-pick-y', top + size - small + 'px');
+  style.setProperty('--take-pick-x', Math.round(tileLeft + tile + gap) + 'px');
+  style.setProperty('--take-pick-y', Math.round(middle - small / 2) + 'px');
 }
 
 // Glide an element from where it is now to where the new class puts it (first, last, invert, play).
@@ -166,6 +172,9 @@ function nudge() {
   const button = again();
   if (!button || still()) return;
   button.animate([{ rotate: '0deg' }, { rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '-3deg' }, { rotate: '0deg' }], { duration: 480, easing: 'ease-out' });
+  // Then the family gives a little hop: the other thing she can touch.
+  const p = pick();
+  if (p && !p.hidden) p.animate([{ transform: 'none' }, { transform: 'translateY(-9%)' }, { transform: 'none' }], { duration: 380, delay: 260, easing: 'ease-out' });
 }
 
 export function initAgainTakeover() {

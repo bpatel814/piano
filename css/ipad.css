@@ -52,3 +52,27 @@ html[data-ipad-chrome] #settings[open] {
   top: calc(50% + var(--ipad-home-top) / 2);
   max-height: calc(100% - var(--ipad-home-top) - 12px);
 }
+
+/* Full screen on iPad and iPhone comes from the Home Screen Piano (js/home_screen.mjs). */
+#home-screen { margin-bottom:.5em; grid-column:1 / -1; column-span:all; width:100%; max-width:none; }
+#home-screen > summary { cursor:pointer; font-weight:650; }
+#home-screen ol { margin:.4em 0; padding-inline-start:1.4em; }
+#home-screen li { margin:.45em 0; }
+#home-screen li button { margin-inline-end:.4em; }
+#settings .carry-box, #carry-welcome .carry-box { display:block; width:100%; box-sizing:border-box; margin-top:.3em; font:14px system-ui,sans-serif; }
+.carry-status:empty, #carry-copy-status:empty { display:none; }
+#carry-welcome {
+  max-width:min(440px,90vw); padding:20px 22px; border:0; border-radius:18px;
+  background:#fffaf1; color:#3b2a20; font:16px/1.4 system-ui,-apple-system,sans-serif; box-shadow:0 8px 30px #2a1d1640;
+}
+#carry-welcome::backdrop { background:rgb(40 28 20 / .45); }
+#carry-welcome h2 { margin:0 0 .4em; font-size:20px; }
+#carry-welcome button { min-height:48px; padding:8px 18px; border:1px solid #c9a98c; border-radius:14px; background:#fff; color:#3b2a20; font:600 16px system-ui,sans-serif; }
+#carry-welcome .carry-paste-button { background:#7a4fc9; border-color:#7a4fc9; color:#fff; }
+#carry-welcome .carry-skip { margin-top:.6em; background:none; }
+#carry-welcome .carry-status { min-height:1.2em; }
+@media (prefers-color-scheme:dark) {
+  #carry-welcome { background:#2b2733; color:#f3eefa; }
+  #carry-welcome button { background:#3d3747; color:#f3eefa; border-color:#544b62; }
+  #carry-welcome .carry-paste-button { background:#9b72e0; border-color:#9b72e0; color:#fff; }
+}

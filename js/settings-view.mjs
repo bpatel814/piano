@@ -30,6 +30,10 @@ export function mountSettings() {
         <div id="player-choices" role="group" aria-label="Who is playing on this iPad"></div>
         <p id="player-note"></p>
       </details>
+      <details id="home-screen" hidden>
+        <summary>Full screen on this iPad</summary>
+        <div class="home-screen-body"></div>
+      </details>
       <section id="coach" aria-labelledby="coach-title">
         <a href="./check.html" id="ipad-check" style="float:right;margin-inline-start:.75em">Check this iPad</a>
         <h3 id="coach-title">How she’s doing</h3>

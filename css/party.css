@@ -219,6 +219,9 @@ body.again-center #child-pick {
   position:fixed !important; left:var(--take-pick-x) !important; top:var(--take-pick-y) !important; right:auto !important; bottom:auto !important;
   width:var(--take-pick) !important; height:var(--take-pick) !important; min-width:0 !important; min-height:0 !important;
   translate:none !important; scale:none !important; transition:none !important; z-index:58 !important;
+  /* Framed like Play again's tile (Balk, Dec 10: "allow her to pick a new person also"), so it reads as a second choice. */
+  padding:calc(var(--take-pick) * .07) !important; background:#fffaf1 !important; border:max(3px,calc(var(--take-pick) * .028)) solid #4b2b1c !important;
+  border-radius:24% !important; filter:none !important; box-shadow:0 3px 8px #4a3b3438;
 }
 #again-cover {
   position:fixed; inset:0; z-index:55; touch-action:none; -webkit-tap-highlight-color:transparent;

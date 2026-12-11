@@ -1,12 +1,13 @@
-import { emit } from './events.mjs?v=9f22e0a';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=9f22e0a';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=9f22e0a';
-import { leaveOrPicker, reset, save } from './main.mjs?v=9f22e0a';
-import { cancelCandleCues } from './party.mjs?v=9f22e0a';
-import { openPicker } from './picker.mjs?v=9f22e0a';
-import { renderJar, showStickers } from './rewards.mjs?v=9f22e0a';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=9f22e0a';
-import { game, todayKey } from './state.mjs?v=9f22e0a';
+import { emit } from './events.mjs?v=5f02658';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=5f02658';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=5f02658';
+import { leaveOrPicker, reset, save } from './main.mjs?v=5f02658';
+import { cancelCandleCues } from './party.mjs?v=5f02658';
+import { openPicker } from './picker.mjs?v=5f02658';
+import { renderJar, showStickers } from './rewards.mjs?v=5f02658';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=5f02658';
+import { game, todayKey } from './state.mjs?v=5f02658';
+import { appleTouch, homeScreenRoute, installedApp, showHomeScreenSteps } from './home_screen.mjs?v=5f02658';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -249,6 +250,8 @@ function updateStagePictures() {
 }
 
 function requestImmersive() {
+  // iPad and iPhone: Safari's full screen brings its "typing while in full screen" alert (js/home_screen.mjs).
+  if (appleTouch()) return;
   game.fullscreenPreference = true;
   save();
   const message = document.querySelector('#fullscreen-status');
@@ -295,16 +298,19 @@ function canFullscreen() {
       navigator.standalone === true;
   return (
     !app &&
+    !appleTouch() &&
     !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
     typeof (el?.requestFullscreen || el?.webkitRequestFullscreen) === 'function'
   );
 }
 
+// On an iPad or iPhone in Safari the same button stays, but holding it opens the Home Screen steps for grown-ups.
 function syncFullscreenButton() {
-  const on = fullscreenOn();
-  fullscreenButton.hidden = !on && !canFullscreen();
+  const on = fullscreenOn(), route = homeScreenRoute();
+  fullscreenButton.hidden = !on && !canFullscreen() && !route;
   fullscreenButton.setAttribute('aria-pressed', String(on));
-  fullscreenButton.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
+  fullscreenButton.setAttribute('aria-label', on ? 'Leave fullscreen'
+    : route ? 'Full screen (press and hold): Home Screen steps for grown-ups' : 'Fullscreen');
 }
 
 function answerGate(digit) {
@@ -496,18 +502,32 @@ function initFullscreen() {
   const ipad = /iPad/i.test(navigator.userAgent) ||
     (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
   const displayMode = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)');
-  document.querySelector('#fullscreen-retry').onclick = requestImmersive;
-
-  fullscreenButton.onclick = () => {
-    if (!fullscreenOn()) {
-      requestImmersive();
-      return;
-    }
-    const leave = document.exitFullscreen || document.webkitExitFullscreen;
-    try {
-      leave?.call(document)?.catch?.(() => {});
-    } catch {}
-  };
+  const retry = document.querySelector('#fullscreen-retry');
+  if (appleTouch()) {
+    // The Home Screen Piano is already full screen; in Safari both buttons lead to the steps that get there.
+    retry.hidden = installedApp();
+    retry.onclick = showHomeScreenSteps;
+    let stepsAfterGate = false;
+    holdToActivate(fullscreenButton, () => { openStageSettings(); stepsAfterGate = true; }, { hint: true });
+    document.addEventListener('piano:coachopen', () => {
+      if (!stepsAfterGate) return;
+      stepsAfterGate = false;
+      requestAnimationFrame(showHomeScreenSteps);
+    });
+    document.querySelector('#settings').addEventListener('toggle', (e) => { if (!e.target.open) stepsAfterGate = false; });
+  } else {
+    retry.onclick = requestImmersive;
+    fullscreenButton.onclick = () => {
+      if (!fullscreenOn()) {
+        requestImmersive();
+        return;
+      }
+      const leave = document.exitFullscreen || document.webkitExitFullscreen;
+      try {
+        leave?.call(document)?.catch?.(() => {});
+      } catch {}
+    };
+  }
 
   function syncFullscreenStatus() {
     const mode = fullscreenOn() ? 'fullscreen' : displayMode.matches || navigator.standalone ? 'installed' : '';
