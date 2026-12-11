@@ -27,7 +27,7 @@ html[data-ipad-chrome] #line-markers {
 }
 html[data-ipad-chrome] body.twinkle[data-song-scene="twinkle"]:has(#bedtime-room) #star-row {
   top: calc(var(--ipad-top) + var(--ipad-star-offset, 40px));
-  left: max(var(--ipad-corner-width), 10.3%, calc(var(--edge) + var(--btn) + 7px));
+  left: max(var(--ipad-corner-width), 10.3%, calc(var(--edge) + var(--home-w) + 7px));
 }
 html[data-ipad-chrome] body.twinkle:has(#beat-along:not([hidden])) {
   --ipad-star-offset: 62px;

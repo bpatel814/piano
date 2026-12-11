@@ -66,7 +66,7 @@ body.free-play #bedtime-room,body:has(#settings[open]) #bedtime-room { visibilit
 body.lights-out #bedtime-room :is(.bedtime-host,.tuck-blanket,.bedtime-toys,.bedtime-buddy) { filter:brightness(.72); }
 body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #star-row {
   --star-size:clamp(52px,min(8.7vw,calc(var(--band)*.176)),98px);
-  left:max(10.3%,calc(var(--edge) + var(--btn) + 7px)); right:auto; top:3%; translate:none;
+  left:max(10.3%,calc(var(--edge) + var(--home-w) + 7px)); right:auto; top:3%; translate:none;
   width:calc(var(--star-size)*3 + 6px); height:calc(var(--star-size)*2 + 3px);
   grid-template-columns:repeat(3,var(--star-size)); grid-template-rows:repeat(2,var(--star-size)); gap:2px 3px;
 }
@@ -112,7 +112,7 @@ body.twinkle.lights-out .keyboard-window {
 }
 @media (orientation:landscape) and (min-height:501px) and (max-aspect-ratio:7/5) {
   body.twinkle[data-song-scene="twinkle"]:not(.choosing,.free-play):has(#bedtime-room) #star-row {
-    left:max(8%,calc(var(--edge) + var(--btn) + 7px)); --star-size:96px;
+    left:max(8%,calc(var(--edge) + var(--home-w) + 7px)); --star-size:96px;
     width:calc(var(--star-size)*2 + 3px); height:calc(var(--star-size)*3 + 4px);
     grid-template-columns:repeat(2,var(--star-size)); grid-template-rows:repeat(3,var(--star-size));
   }

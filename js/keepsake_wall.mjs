@@ -1,16 +1,18 @@
-import { SONGS } from '../song.mjs?v=5f02658';
-import { pastTrees } from './garden_store.mjs?v=5f02658';
-import { treeFrame } from './garden.mjs?v=5f02658';
-import { readConcerts } from './keepsake_store.mjs?v=5f02658';
-import { displayName } from './people.mjs?v=5f02658';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=5f02658';
-import { replay } from './keepsake_voice.mjs?v=5f02658';
+import { SONGS } from '../song.mjs?v=40b2fc9';
+import { pastTrees } from './garden_store.mjs?v=40b2fc9';
+import { treeFrame } from './garden.mjs?v=40b2fc9';
+import { readConcerts } from './keepsake_store.mjs?v=40b2fc9';
+import { displayName } from './people.mjs?v=40b2fc9';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=40b2fc9';
+import { replay } from './keepsake_voice.mjs?v=40b2fc9';
+import { roomDoor, setWayTo } from './way_back.mjs?v=40b2fc9';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');
   wall.className = 'ks-wall';
   wall.setAttribute('aria-label', 'Concert wall');
-  const back = pictureButton('Back to the family', './art/valley/ui_home.webp', 'ks-back');
+  // The Valley's doorway (js/way_back.mjs): the song hill through it on the wall, the wall itself during a concert.
+  const back = roomDoor(pictureButton('Back to the family', './art/valley/ui_home.webp', 'ks-back'), 'hill');
   const row = document.createElement('div');
   row.className = 'ks-frames';
   wall.append(back, row);
@@ -26,6 +28,7 @@ export function initWall(settings) {
     wall.querySelector('.ks-stage')?.remove();
     row.hidden = false;
     back.setAttribute('aria-label', 'Back to the family');
+    setWayTo(back, 'hill');
   }
   wall.addEventListener('close', leaveConcert);
   document.addEventListener('visibilitychange', () => { if (document.hidden && stop) leaveConcert(); });
@@ -48,6 +51,7 @@ export function initWall(settings) {
         stage.style.transformOrigin = (from.left + from.width/2) + 'px ' + (from.top + from.height/2) + 'px';
         row.hidden = true;
         back.setAttribute('aria-label', 'Back to the concert wall');
+        setWayTo(back, 'wall');
         wall.append(stage);
         stage.onclick = leaveConcert;
         stop = replay(item.notes, sing, leaveConcert, settings());

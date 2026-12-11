@@ -1,10 +1,11 @@
-import {branches,ornamentArt} from './tree_picture.mjs?v=5f02658';
-import {rememberTreePicture} from './garden_store.mjs?v=5f02658';
-import {initTreeConcert} from './tree_concert.mjs?v=5f02658';
-import {currentSeason} from './season.mjs?v=5f02658';
-import {displayName,personImage} from './people.mjs?v=5f02658';
-import {sound} from './audio.mjs?v=5f02658';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=5f02658';
+import {branches,ornamentArt} from './tree_picture.mjs?v=40b2fc9';
+import {rememberTreePicture} from './garden_store.mjs?v=40b2fc9';
+import {initTreeConcert} from './tree_concert.mjs?v=40b2fc9';
+import {currentSeason} from './season.mjs?v=40b2fc9';
+import {displayName,personImage} from './people.mjs?v=40b2fc9';
+import {sound} from './audio.mjs?v=40b2fc9';
+import {roomDoor} from './way_back.mjs?v=40b2fc9';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=40b2fc9';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';
@@ -95,7 +96,7 @@ export function initChristmasHill() {
   }
   function renderRoom(data,phase) {
     room.dataset.phase=phase;
-    const close=button('Back to the family',()=>room.close(),null,'tree-close');
+    const close=roomDoor(button('Back to the family',()=>room.close(),null,'tree-close'),'hill');
     const tree=button('Hang your ornament on a branch',putOrnament,null,'tree-branches');
     tree.append(branches(data,true));
     const pending=data.ornaments.find(o=>!o.at);

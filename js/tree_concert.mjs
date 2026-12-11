@@ -1,11 +1,12 @@
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=5f02658';
-import { KEYS, SONGS } from '../song.mjs?v=5f02658';
-import { musicBox } from './keepsake_voice.mjs?v=5f02658';
-import { keepConcert } from './keepsake_store.mjs?v=5f02658';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=5f02658';
-import { displayName, personArt, personImage } from './people.mjs?v=5f02658';
-import { closeStageSettings } from './panel.mjs?v=5f02658';
-import { game } from './state.mjs?v=5f02658';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=40b2fc9';
+import { KEYS, SONGS } from '../song.mjs?v=40b2fc9';
+import { musicBox } from './keepsake_voice.mjs?v=40b2fc9';
+import { keepConcert } from './keepsake_store.mjs?v=40b2fc9';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=40b2fc9';
+import { displayName, personArt, personImage } from './people.mjs?v=40b2fc9';
+import { closeStageSettings } from './panel.mjs?v=40b2fc9';
+import { game } from './state.mjs?v=40b2fc9';
+import { roomDoor } from './way_back.mjs?v=40b2fc9';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Valley friend'];
@@ -164,7 +165,8 @@ function concert(dialog, song, lines) {
   const nav = document.createElement('nav');
   nav.className = 'encore-nav';
   nav.setAttribute('aria-label', 'Concert controls');
-  const exit = control('Back from the concert','encore-close', () => { clean(); dialog.close(); }, valley('ui_home.webp'));
+  // The Valley's doorway back to the song hill (js/way_back.mjs).
+  const exit = roomDoor(control('Back from the concert','encore-close', () => { clean(); dialog.close(); }), 'hill');
   const pauseButton = control('Pause concert','encore-pause', () => paused ? resume() : pause());
   const muteButton = control('Mute concert','encore-mute', () => { muted = !muted; muteIcon(); if (muted) quiet(); else unlock(); });
   nav.append(exit,pauseButton,muteButton);

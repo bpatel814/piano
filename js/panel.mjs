@@ -1,13 +1,14 @@
-import { emit } from './events.mjs?v=5f02658';
-import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=5f02658';
-import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=5f02658';
-import { leaveOrPicker, reset, save } from './main.mjs?v=5f02658';
-import { cancelCandleCues } from './party.mjs?v=5f02658';
-import { openPicker } from './picker.mjs?v=5f02658';
-import { renderJar, showStickers } from './rewards.mjs?v=5f02658';
-import { clearStarSinging, settleStarLights } from './stars.mjs?v=5f02658';
-import { game, todayKey } from './state.mjs?v=5f02658';
-import { appleTouch, homeScreenRoute, installedApp, showHomeScreenSteps } from './home_screen.mjs?v=5f02658';
+import { emit } from './events.mjs?v=40b2fc9';
+import { applyVolume, selectTone, silencePiano, sound } from './audio.mjs?v=40b2fc9';
+import { pinStage, syncAutoSwitch, syncChildCuesForPanel, updateParentNote } from './ladder.mjs?v=40b2fc9';
+import { leaveOrPicker, reset, save } from './main.mjs?v=40b2fc9';
+import { cancelCandleCues } from './party.mjs?v=40b2fc9';
+import { openPicker } from './picker.mjs?v=40b2fc9';
+import { renderJar, showStickers } from './rewards.mjs?v=40b2fc9';
+import { clearStarSinging, settleStarLights } from './stars.mjs?v=40b2fc9';
+import { game, todayKey } from './state.mjs?v=40b2fc9';
+import { appleTouch, homeScreenRoute, installedApp, showHomeScreenSteps } from './home_screen.mjs?v=40b2fc9';
+import { doorSound, paintWayBack, setWayTo } from './way_back.mjs?v=40b2fc9';
 
 // Keep the child surface out of pointer and keyboard navigation during a grown-up visit.
 const pausedControls = new Set();
@@ -346,9 +347,14 @@ function initPanel() {
 
   window.addEventListener('blur', () => pointersDown.clear());
 
-  holdToActivate(home, leaveOrPicker, { hint: true });
+  holdToActivate(home, () => { doorSound(); leaveOrPicker(); }, { hint: true });
 
   home.setAttribute('aria-label', 'Home (press and hold): back to choosing, then hold again for the Valley');
+
+  // Home is the Valley's doorway (js/way_back.mjs): through it, the song hill during a song, the valley from the hill.
+  const homeWay = () => (document.body.matches('.choosing:not(.selecting)') ? 'valley' : 'hill');
+  paintWayBack(home, homeWay());
+  new MutationObserver(() => setWayTo(home, homeWay())).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   holdToActivate(document.querySelector('#stages'), openStageSettings);
 

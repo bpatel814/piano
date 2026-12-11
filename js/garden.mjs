@@ -1,10 +1,11 @@
-import { SONGS } from '../song.mjs?v=5f02658';
-import { sound } from './audio.mjs?v=5f02658';
-import { displayName, personImage } from './people.mjs?v=5f02658';
-import { currentSeason } from './season.mjs?v=5f02658';
-import { image, pictureButton } from './keepsake_scene.mjs?v=5f02658';
-import { branches } from './tree_picture.mjs?v=5f02658';
-import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=5f02658';
+import { SONGS } from '../song.mjs?v=40b2fc9';
+import { sound } from './audio.mjs?v=40b2fc9';
+import { displayName, personImage } from './people.mjs?v=40b2fc9';
+import { currentSeason } from './season.mjs?v=40b2fc9';
+import { image, pictureButton } from './keepsake_scene.mjs?v=40b2fc9';
+import { branches } from './tree_picture.mjs?v=40b2fc9';
+import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=40b2fc9';
+import { roomDoor } from './way_back.mjs?v=40b2fc9';
 
 const home = './art/valley/ui_home.webp';
 const gold = './art/garden/buttercup.webp';
@@ -31,7 +32,9 @@ export function treeFrame(archive, album) {
     const view = document.createElement('dialog');
     view.className = 'garden-tree-view';
     view.setAttribute('aria-label', frame.getAttribute('aria-label'));
-    const close = pictureButton('Back from your Christmas picture', home, 'garden-home');
+    // The doorway shows where the picture was opened: the practice garden or the concert wall.
+    const close = roomDoor(pictureButton('Back from your Christmas picture', home, 'garden-home'),
+      frame.closest('#practice-garden') ? 'garden' : 'wall');
     close.onclick = () => view.close();
     const pictures = Array.isArray(album) ? album : [archive];
     let index = 0;
@@ -60,7 +63,7 @@ export function initGarden() {
   const room = document.createElement('dialog');
   room.id = 'practice-garden';
   room.setAttribute('aria-label', 'Your practice garden');
-  const back = pictureButton('Back to the family', home, 'garden-home');
+  const back = roomDoor(pictureButton('Back to the family', home, 'garden-home'), 'hill');
   back.onclick = () => room.close();
   const bed = document.createElement('div');
   bed.className = 'garden-bed';

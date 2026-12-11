@@ -6,7 +6,7 @@
 //
 // A Home Screen copy keeps its own saves, apart from Safari's, so a grown-up carries hers across: Copy her Piano in
 // Safari, Add to Home Screen, then Paste her Piano in the new copy. Safari's copy is never changed by any of this.
-import { isCarriedKey, pianoSaves, replacePianoSaves, startedEmpty } from './player_store.mjs?v=5f02658';
+import { isCarriedKey, pianoSaves, replacePianoSaves, startedEmpty } from './player_store.mjs?v=40b2fc9';
 
 const HEAD = 'Rayna Piano saves v1';
 const OUT = 'piano-carry-out', IN = 'piano-carry-in', SKIP = 'piano-carry-skip';
@@ -197,6 +197,7 @@ export function showHomeScreenSteps() {
 export function initHomeScreen() {
   const section = document.querySelector('#home-screen');
   if (!section || !appleTouch()) return;
+  if (installedApp()) document.documentElement.dataset.homeScreenApp = '';
   section.hidden = false;
   renderSection(section);
   if (installedApp() && startedEmpty && !localStorage.getItem(SKIP) && !localStorage.getItem(IN)) welcome();

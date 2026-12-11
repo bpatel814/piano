@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=5f02658';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=5f02658';
-import { save } from './main.mjs?v=5f02658';
-import { box, game, status } from './state.mjs?v=5f02658';
+import { tuneBack } from './events.mjs?v=40b2fc9';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=40b2fc9';
+import { save } from './main.mjs?v=40b2fc9';
+import { box, game, status } from './state.mjs?v=40b2fc9';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.50 };
 
@@ -388,6 +388,13 @@ function sfx(kind) {
       });
     } else if (kind === 'jarfull') {
       (songSfx?.jarfull || [523.25, 659.25, 783.99, 1046.5]).forEach((f, k) => tone(f, k * 0.07, 1.3, 0.035));
+    } else if (kind === 'door') {
+      // Going through the doorway back: two soft, low wooden taps, like the Valley's door.
+      [0, 0.22].forEach((at, k) => {
+        tone(196 - k * 20, at, 0.16, 0.08 - k * 0.012);
+        tone(311, at, 0.1, 0.022);
+        noise(at, 0.05, 0.05, 1000, 450, 1.2);
+      });
     }
   } catch {}
 }

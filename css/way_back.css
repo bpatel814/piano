@@ -1,0 +1,81 @@
+/* The way back: the Valley's painted doorway (js/way_back.mjs). Balk, Dec 10: "make the back buttons almost
+   everywhere a lot more easy to notice ... she never knows like what it is." Same art, size and place as the Valley
+   (its css/way-back.css): the frame is 360 x 420 with its transparent doorway at x 104-316, y 64-368; the view sits in
+   that box and the opening mask trims it to the arch. No caption, no circle, no ring. */
+:root { --home-w: clamp(64px, 11.4vmin, 96px); }
+
+:where(.way-back) { position: relative; }
+.way-back {
+  box-sizing: border-box;
+  width: var(--home-w);
+  height: calc(var(--home-w) * 7 / 6);
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 40% 40% 8% 8% / 34% 34% 6% 6%;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* A thin cream edge and a soft ground shadow keep it clear on snow, the wall's wood and the tree room alike. */
+  filter: drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
+}
+.way-back > .way-back-view {
+  position: absolute;
+  left: 28.89%;
+  top: 15.24%;
+  width: 58.89%;
+  height: 72.38%;
+  overflow: hidden;
+  background-color: #cfe6ff;
+  background-repeat: no-repeat;
+  -webkit-mask: url('../art/doorway/opening.webp') 70.27% 55.17% / 169.81% 138.16% no-repeat;
+  mask: url('../art/doorway/opening.webp') 70.27% 55.17% / 169.81% 138.16% no-repeat;
+  pointer-events: none;
+}
+.way-back > .way-back-view.is-sky { background: linear-gradient(#a9d4ff, #e8f3ff 70%, #fffaf2); }
+.way-back > .way-back-view.is-wall { background: #f3d6a6 url('../art/keepsake/wall.webp') center / cover no-repeat; }
+.way-back > .way-back-frame {
+  position: absolute;
+  inset: 0;
+  background: url('../art/doorway/frame.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.way-back-view > .way-back-place { position: absolute; display: block; left: -12%; top: 14%; width: 124%; height: auto; pointer-events: none; }
+/* Holding Home: warm light fills the doorway from the ground up as the hold ring used to fill. */
+.way-back-glow {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--hold, 0) * 100%);
+  background: linear-gradient(rgb(255 226 120 / .35), rgb(255 205 70 / .85));
+  pointer-events: none;
+}
+.way-back:active { transform: translateY(2px) scale(.96); }
+.way-back:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 5px #ffcf4d) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
+}
+.way-back img:not(.way-back-place) { display: none; }
+
+/* ---- Home: top left, a doorway to the song hill during a song, to the valley from the hill ---- */
+.topbar a.way-back { width: var(--home-w); height: calc(var(--home-w) * 7 / 6); border-radius: 40% 40% 8% 8% / 34% 34% 6% 6%; background: none; }
+.topbar a.way-back::before { display: none; }
+/* The top bar hides its spans as screen-reader text; the doorway's two layers are pictures, not text. */
+.topbar a.way-back > :is(.way-back-view, .way-back-frame) { margin: 0; clip-path: none; white-space: normal; }
+.topbar a.way-back > .way-back-frame { width: 100%; height: 100%; }
+.topbar a.way-back > .way-back-view { width: 58.89%; height: 72.38%; }
+.topbar a.way-back .way-back-glow { position: absolute !important; width: auto; height: calc(var(--hold, 0) * 100%); margin: 0; clip-path: none; }
+.topbar a.way-back.holding { filter: drop-shadow(0 0 6px #ffd25c) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 4px 0 rgba(58, 34, 20, .28)); }
+/* The Home Screen Piano on iPad keeps her on the hill (js/main.mjs): no doorway there that goes nowhere. */
+html[data-home-screen-app] body.choosing:not(.selecting) .topbar a.way-back { visibility: hidden; }
+/* The player badge stood just right of the 64 px house; it stands right of the doorway now. */
+#player-badge { left: calc(var(--edge) + var(--home-w) + 8px); }
+
+/* ---- Rooms: the same doorway in the same corner, back to where she came from ---- */
+.ks-wall .ks-back.way-back, .garden-home.way-back, #tree-room .tree-close.way-back {
+  width: var(--home-w); height: calc(var(--home-w) * 7 / 6); aspect-ratio: auto; background: none;
+}
+.encore-nav .encore-close.way-back { width: var(--home-w); height: calc(var(--home-w) * 7 / 6); display: block; }
+/* The tree room's family photo hung just right of the 66 px house; it hangs clear of the doorway now. */
+#tree-room .tree-family-photo { left: max(8.4%, calc(max(12px, env(safe-area-inset-left)) + var(--home-w) + 10px)); }
