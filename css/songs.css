@@ -39,8 +39,7 @@ body[data-shelf-song="lamb"], body[data-shelf-song="spider"] { --shelf-land: url
 #song-library::backdrop { background:rgb(31 33 40 / 52%); }
 #song-library header { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
 #song-library h2 { margin:0; font:700 clamp(21px,3.8vh,30px)/1.2 Georgia,serif; }
-#close-song-library { width:48px; height:48px; padding:0; color:var(--ink); background:var(--card);
-  border:1px solid var(--edge-color); border-radius:50%; font-size:32px; line-height:1; }
+/* #close-song-library is the Valley's painted cross: css/way_back.css. */
 .library-covers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1.5vw,15px); }
 .library-covers .song-choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:8px; width:100%; color:inherit; background:var(--card); border:2px solid var(--edge-color); border-radius:15px;

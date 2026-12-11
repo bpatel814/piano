@@ -1,5 +1,6 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=40b2fc9';
-import { soundWithTone } from './audio.mjs?v=40b2fc9';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=8e79ccd';
+import { soundWithTone } from './audio.mjs?v=8e79ccd';
+import { noteCardClosed, paintClose } from './way_back.mjs?v=8e79ccd';
 
 let pendingSong;
 const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];
@@ -108,10 +109,15 @@ function initShelf() {
     library.showModal();
     (covers.querySelector('[aria-pressed="true"]') || covers.firstElementChild).focus();
   });
-  document.querySelector('#close-song-library').onclick = () => library.close();
+  // The Valley's painted cross puts the book away (js/way_back.mjs); a tap beside the book does too, with the same
+  // short guard, so the second tap of a double tap cannot start a song on the hill underneath.
+  paintClose(document.querySelector('#close-song-library')).onclick = () => library.close();
   library.addEventListener('click', e => {
     const r = library.getBoundingClientRect();
-    if (e.target === library && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) library.close();
+    if (e.target === library && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+      noteCardClosed();
+      library.close();
+    }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   document.addEventListener('piano:concertopen', stopPreview);

@@ -1,6 +1,6 @@
-import {displayName,personArt} from './people.mjs?v=40b2fc9';
-import {sound} from './audio.mjs?v=40b2fc9';
-import {earnShopVisit,ingredients,nextOrder,serveOrder,shopOpen,shopRecord} from './shop_orders.mjs?v=40b2fc9';
+import {displayName,personArt} from './people.mjs?v=8e79ccd';
+import {sound} from './audio.mjs?v=8e79ccd';
+import {earnShopVisit,ingredients,nextOrder,serveOrder,shopOpen,shopRecord} from './shop_orders.mjs?v=8e79ccd';
 
 const art=name=>'./art/shop/'+name+'.webp';
 const pets={Chellar:'stories_black-cat',Bear:'plush_bear_idle','Unicorn Kitty':'plush_unicorn_kitty_idle'};

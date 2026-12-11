@@ -1,11 +1,11 @@
-import {branches,ornamentArt} from './tree_picture.mjs?v=40b2fc9';
-import {rememberTreePicture} from './garden_store.mjs?v=40b2fc9';
-import {initTreeConcert} from './tree_concert.mjs?v=40b2fc9';
-import {currentSeason} from './season.mjs?v=40b2fc9';
-import {displayName,personImage} from './people.mjs?v=40b2fc9';
-import {sound} from './audio.mjs?v=40b2fc9';
-import {roomDoor} from './way_back.mjs?v=40b2fc9';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=40b2fc9';
+import {branches,ornamentArt} from './tree_picture.mjs?v=8e79ccd';
+import {rememberTreePicture} from './garden_store.mjs?v=8e79ccd';
+import {initTreeConcert} from './tree_concert.mjs?v=8e79ccd';
+import {currentSeason} from './season.mjs?v=8e79ccd';
+import {displayName,personImage} from './people.mjs?v=8e79ccd';
+import {sound} from './audio.mjs?v=8e79ccd';
+import {roomDoor} from './way_back.mjs?v=8e79ccd';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=8e79ccd';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';

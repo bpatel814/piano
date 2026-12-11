@@ -1,11 +1,11 @@
-import { SONGS } from '../song.mjs?v=40b2fc9';
-import { sound } from './audio.mjs?v=40b2fc9';
-import { displayName, personImage } from './people.mjs?v=40b2fc9';
-import { currentSeason } from './season.mjs?v=40b2fc9';
-import { image, pictureButton } from './keepsake_scene.mjs?v=40b2fc9';
-import { branches } from './tree_picture.mjs?v=40b2fc9';
-import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=40b2fc9';
-import { roomDoor } from './way_back.mjs?v=40b2fc9';
+import { SONGS } from '../song.mjs?v=8e79ccd';
+import { sound } from './audio.mjs?v=8e79ccd';
+import { displayName, personImage } from './people.mjs?v=8e79ccd';
+import { currentSeason } from './season.mjs?v=8e79ccd';
+import { image, pictureButton } from './keepsake_scene.mjs?v=8e79ccd';
+import { branches } from './tree_picture.mjs?v=8e79ccd';
+import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=8e79ccd';
+import { paintArrow, paintClose, roomDoor } from './way_back.mjs?v=8e79ccd';
 
 const home = './art/valley/ui_home.webp';
 const gold = './art/garden/buttercup.webp';
@@ -13,11 +13,12 @@ function bloom(flower, index) {
   return Number.isInteger(flower.line) ? gold : './art/garden/' + (index % 2 ? 'tulip' : 'daisy') + '.webp';
 }
 
+// The Valley's painted arrow disc (js/way_back.mjs): left for the page before, right for the next.
 function nextPage(label, direction, action) {
   const button = document.createElement('button');
   button.type = 'button';
   button.setAttribute('aria-label', label);
-  button.textContent = direction < 0 ? '‹' : '›';
+  paintArrow(button, direction < 0 ? 'back' : 'next');
   button.onclick = action;
   return button;
 }
@@ -32,10 +33,12 @@ export function treeFrame(archive, album) {
     const view = document.createElement('dialog');
     view.className = 'garden-tree-view';
     view.setAttribute('aria-label', frame.getAttribute('aria-label'));
-    // The doorway shows where the picture was opened: the practice garden or the concert wall.
-    const close = roomDoor(pictureButton('Back from your Christmas picture', home, 'garden-home'),
-      frame.closest('#practice-garden') ? 'garden' : 'wall');
-    close.onclick = () => view.close();
+    // A picture put away, not a place left: the Valley's painted cross on its top-right corner (its "see my
+    // picture" does the same), and she is back in the garden or at the wall she opened it from.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Put your Christmas picture away');
+    paintClose(close).onclick = () => view.close();
     const pictures = Array.isArray(album) ? album : [archive];
     let index = 0;
     function show() {

@@ -2,7 +2,13 @@
    everywhere a lot more easy to notice ... she never knows like what it is." Same art, size and place as the Valley
    (its css/way-back.css): the frame is 360 x 420 with its transparent doorway at x 104-316, y 64-368; the view sits in
    that box and the opening mask trims it to the arch. No caption, no circle, no ring. */
-:root { --home-w: clamp(64px, 11.4vmin, 96px); }
+:root {
+  --home-w: clamp(64px, 11.4vmin, 96px);
+  /* The Valley's sticker edge (Dec 11): a crisp cream rim and a soft warm glow around every painted control
+     (doorway, arrows, cross), so each stands off snow, the wall's wood and the tree room alike. */
+  --wb-halo: drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 0 1px #fffaf0) drop-shadow(0 0 7px rgba(255, 246, 226, .95));
+  --disc-w: clamp(64px, 8.4vmin, 72px);
+}
 
 :where(.way-back) { position: relative; }
 .way-back {
@@ -19,8 +25,7 @@
   box-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  /* A thin cream edge and a soft ground shadow keep it clear on snow, the wall's wood and the tree room alike. */
-  filter: drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
+  filter: var(--wb-halo) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
 }
 .way-back > .way-back-view {
   position: absolute;
@@ -35,7 +40,6 @@
   mask: url('../art/doorway/opening.webp') 70.27% 55.17% / 169.81% 138.16% no-repeat;
   pointer-events: none;
 }
-.way-back > .way-back-view.is-sky { background: linear-gradient(#a9d4ff, #e8f3ff 70%, #fffaf2); }
 .way-back > .way-back-view.is-wall { background: #f3d6a6 url('../art/keepsake/wall.webp') center / cover no-repeat; }
 .way-back > .way-back-frame {
   position: absolute;
@@ -54,7 +58,7 @@
 .way-back:active { transform: translateY(2px) scale(.96); }
 .way-back:focus-visible {
   outline: none;
-  filter: drop-shadow(0 0 5px #ffcf4d) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
+  filter: drop-shadow(0 0 5px #ffcf4d) var(--wb-halo) drop-shadow(0 4px 0 rgba(58, 34, 20, .28));
 }
 .way-back img:not(.way-back-place) { display: none; }
 
@@ -79,3 +83,52 @@ html[data-home-screen-app] body.choosing:not(.selecting) .topbar a.way-back { vi
 .encore-nav .encore-close.way-back { width: var(--home-w); height: calc(var(--home-w) * 7 / 6); display: block; }
 /* The tree room's family photo hung just right of the 66 px house; it hangs clear of the doorway now. */
 #tree-room .tree-family-photo { left: max(8.4%, calc(max(12px, env(safe-area-inset-left)) + var(--home-w) + 10px)); }
+
+/* ---- The rest of the family (Dec 11): the painted cross and the painted arrows (js/way_back.mjs) ----
+   One whole painting filling a round button, 64-72 px: no frame, fill or glyph of its own to sit off centre in. */
+.control-disc {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--disc-w);
+  height: var(--disc-w);
+  min-width: 64px;
+  min-height: 64px;
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: var(--wb-halo) drop-shadow(0 3px 0 rgba(58, 34, 20, .26));
+}
+.control-disc[hidden] { display: none; }
+.control-disc::before, .control-disc::after { content: none; display: none; }
+.control-disc > .control-disc-art {
+  display: block; width: 100%; height: 100%; margin: 0; padding: 0;
+  object-fit: contain; transform: none; pointer-events: none;
+}
+.control-disc:active { transform: translateY(2px) scale(.96); }
+.control-disc:focus-visible { outline: none; filter: drop-shadow(0 0 5px #ffcf4d) var(--wb-halo) drop-shadow(0 3px 0 rgba(58, 34, 20, .26)); }
+
+/* The song book: the cross on the card's own top-right corner, 10 px in; its title lines up with it. While the book
+   is open, Home's doorway steps away, so only one way on shows. */
+#song-library { --pad: clamp(15px, 3vw, 28px); padding: var(--pad); }
+#song-library header { position: static; min-height: var(--disc-w); margin: calc(10px - var(--pad)) 0 12px;
+  padding-right: calc(var(--disc-w) + 10px - var(--pad)); }
+#song-library > header > #close-song-library { position: absolute; top: 10px; right: 10px; z-index: 2; }
+body:has(#song-library[open]) .topbar a.way-back { visibility: hidden; }
+
+/* The practice garden's flower beds and the Christmas pictures: the painted arrows, bottom right. */
+.garden-pages { align-items: center; gap: 10px; }
+.garden-pages > .control-disc { width: var(--disc-w); height: var(--disc-w); border: 0; background: none; font-size: 0; }
+/* A Christmas picture: the cross on its top-right corner puts it away, back to the garden or the wall. */
+.garden-tree-view > .card-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 2; }

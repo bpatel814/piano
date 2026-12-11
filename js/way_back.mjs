@@ -5,11 +5,11 @@
 // the Valley's way back knows this one:
 //   valley - the path into her valley under its sun (snowy Dec to Feb), from the song hill;
 //   hill   - the song hill's rainbow bridge in this season's painting, from a song or any room on the hill;
-//   wall   - the concert wall's frame, from a concert or a Christmas picture opened on the wall;
-//   garden - the practice garden's greenhouse, from a Christmas picture opened in the garden.
+//   wall   - the concert wall's frame, from a concert replaying on the wall.
+// (A Christmas picture is put away with the painted cross below, not a doorway: Dec 11.)
 // One doorway per view. The Valley's palm guard is for drawing; nothing here is drawn, so the Piano keeps its own
 // rule instead: Home needs a 1 s hold (P09), the room doorways a tap.
-import { sfx } from './audio.mjs?v=40b2fc9';
+import { sfx } from './audio.mjs?v=8e79ccd';
 
 const hillArt = () => {
   const body = document.body.dataset;
@@ -20,7 +20,6 @@ const VIEWS = {
   // The bridge under its rainbow, in the middle of every season's hill painting.
   hill: () => ({ land: [hillArt(), '440% auto', '49% 31%'] }),
   wall: () => ({ backdrop: 'wall', thing: './art/keepsake/open.webp' }),
-  garden: () => ({ backdrop: 'sky', thing: './art/hill/greenhouse.webp' }),
 };
 
 function span(cls) {
@@ -67,6 +66,56 @@ export function roomDoor(button, to = 'hill') {
   paintWayBack(button, to);
   button.addEventListener('click', doorSound);
   return button;
+}
+
+// ---- The rest of the Valley's family (Dec 11): the painted cross and the painted arrows ----
+// Balk, Dec 11: "she understands the arrow and stuff. It's just like weirdly off center". The Valley's builder
+// painted one honey-wood disc (Astra, Dec 11, copied into art/doorway/) in two kinds, each exactly centred:
+//   - put a pop-up card or picture away and stay here: the disc with a coral cross, on the card's top-right corner;
+//   - turn a page: the disc with a green arrow, left = the page before, right = the next one.
+// The painting is the whole button: no frame, fill or glyph of the button's own, so nothing sits off centre.
+const DISC = {
+  back: './art/doorway/page-arrow-left.webp',
+  next: './art/doorway/page-arrow-right.webp',
+  close: './art/doorway/close-x.webp',
+};
+function paintDisc(button, kind, cls) {
+  if (!button) return button;
+  const img = Object.assign(document.createElement('img'), { src: DISC[kind], alt: '', draggable: false, className: 'control-disc-art' });
+  img.setAttribute('aria-hidden', 'true');
+  button.replaceChildren(img);
+  button.classList.add('control-disc', cls);
+  button.dataset.disc = kind;
+  if (kind === 'close') installCloseGuard();
+  return button;
+}
+// A page turner: dir 'back' (the page before) or 'next'.
+export function paintArrow(button, dir = 'next') { return paintDisc(button, dir === 'back' ? 'back' : 'next', 'page-arrow'); }
+// Put a pop-up card away: the painted cross, for the card's top-right corner.
+export function paintClose(button) { return paintDisc(button, 'close', 'card-close'); }
+
+// A five-year-old double-taps. When the cross puts the card away, the second tap of the pair must not land on what
+// was under it (a song cover on the hill, a piano key, the picture frame it came from). For 450 ms after a cross is
+// tapped, other touches are let go (the Valley's closeEchoBlocked, js/world/way-back.js).
+const AFTER_CLOSE_MS = 450;
+let shieldUntil = -Infinity, guarded = false;
+const onCross = target => Boolean(target?.closest?.('.card-close'));
+export function closeEchoBlocked(target, at = performance.now()) { return at < shieldUntil && !onCross(target); }
+// A card put away some other way (a tap beside it): the same short guard.
+export function noteCardClosed(at = performance.now()) { installCloseGuard(); shieldUntil = at + AFTER_CLOSE_MS; }
+function installCloseGuard() {
+  if (guarded) return;
+  guarded = true;
+  const shield = event => {
+    if (!closeEchoBlocked(event.target)) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+  };
+  for (const type of ['pointerdown', 'pointerup', 'touchstart', 'mousedown']) document.addEventListener(type, shield, { capture: true, passive: false });
+  document.addEventListener('click', event => {
+    if (onCross(event.target)) { noteCardClosed(); return; }
+    shield(event);
+  }, true);
 }
 
 // The season can change the painting behind a doorway (Christmas, a new month): repaint what shows.
