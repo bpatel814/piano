@@ -1,9 +1,9 @@
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=8e79ccd';
-import { audioReady, sound, sfx } from './audio.mjs?v=8e79ccd';
-import { beatSound } from './beat_sound.mjs?v=8e79ccd';
-import { personArt, displayName } from './people.mjs?v=8e79ccd';
-import { game } from './state.mjs?v=8e79ccd';
-import { observeForTip, clearTips, showTeachingTip } from './together_tip.mjs?v=8e79ccd';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=557fa72';
+import { audioReady, sound, sfx } from './audio.mjs?v=557fa72';
+import { beatSound } from './beat_sound.mjs?v=557fa72';
+import { personArt, displayName } from './people.mjs?v=557fa72';
+import { game } from './state.mjs?v=557fa72';
+import { observeForTip, clearTips, showTeachingTip } from './together_tip.mjs?v=557fa72';
 
 const preference = 'birthday-piano-x-together-mode';
 const modes = ['solo','duet','echo'];

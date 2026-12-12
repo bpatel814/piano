@@ -1,11 +1,11 @@
-import { SONGS } from '../song.mjs?v=8e79ccd';
-import { pastTrees } from './garden_store.mjs?v=8e79ccd';
-import { treeFrame } from './garden.mjs?v=8e79ccd';
-import { readConcerts } from './keepsake_store.mjs?v=8e79ccd';
-import { displayName } from './people.mjs?v=8e79ccd';
-import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=8e79ccd';
-import { replay } from './keepsake_voice.mjs?v=8e79ccd';
-import { roomDoor, setWayTo } from './way_back.mjs?v=8e79ccd';
+import { SONGS } from '../song.mjs?v=557fa72';
+import { pastTrees } from './garden_store.mjs?v=557fa72';
+import { treeFrame } from './garden.mjs?v=557fa72';
+import { readConcerts } from './keepsake_store.mjs?v=557fa72';
+import { displayName } from './people.mjs?v=557fa72';
+import { concertScene, image, pictureButton, picturePerson, pictureSong } from './keepsake_scene.mjs?v=557fa72';
+import { replay } from './keepsake_voice.mjs?v=557fa72';
+import { roomDoor, setWayTo } from './way_back.mjs?v=557fa72';
 export function initWall(settings) {
   const open = pictureButton('Concert wall', './art/keepsake/open.webp', 'ks-open');
   const wall = document.createElement('dialog');

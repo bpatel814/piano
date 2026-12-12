@@ -1,4 +1,4 @@
-import { familyPoses } from './family_pose_catalog.mjs?v=8e79ccd';
+import { familyPoses } from './family_pose_catalog.mjs?v=557fa72';
 
 export function anthemPose(who, applauding = false) {
   const poses = familyPoses[who.toLowerCase()];

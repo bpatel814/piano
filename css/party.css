@@ -1,4 +1,25 @@
 #birthday-guest-art { transform-origin: 50% 96%; }
+.toy-costume {
+  position:absolute; left:50%; bottom:0; translate:-50% 0;
+  width:min(100%, calc(var(--guest-h) * var(--pose-ratio)));
+  pointer-events:none; visibility:hidden; transform-origin:50% 96%;
+}
+.toy-costume.dressed { visibility:visible; }
+#birthday-guest:has(.toy-costume.dressed) #birthday-guest-art { opacity:0; }
+.toy-costume > img:first-child { display:block; width:100%; height:auto; }
+.worn-toy { position:absolute; width:40%; height:auto; translate:-50% -50%; }
+.worn-toy.mirror { scale:-1 1; }
+[data-costume="hat"] .worn-toy { width:55%; translate:-50% -77%; }
+[data-costume="slippers"] .worn-toy { height:28%; object-fit:contain; }
+[data-costume="ears"] .worn-toy { width:29%; }
+@media (prefers-reduced-motion:no-preference) {
+  .dressed[data-costume="slippers"] { animation:slipperWaddle .72s ease-in-out; }
+  .dressed[data-costume="ears"] { animation:bearWiggle .65s ease-in-out; }
+  .dressed[data-costume="hat"] .worn-toy { animation:spiderLands .42s ease-out; }
+  @keyframes slipperWaddle { 25% {transform:rotate(-8deg);} 65% {transform:rotate(8deg);} }
+  @keyframes bearWiggle { 25%,70% {transform:rotate(-5deg);} 47% {transform:rotate(6deg);} }
+  @keyframes spiderLands { from {transform:translateY(-45%);} 68% {transform:scale(1.09,.92);} }
+}
 body:not(.celebrating) #birthday-guest { animation: none; transform: none; }
 body:not(.celebrating) #birthday-guest-art { animation: partyBreath 3.4s ease-in-out infinite; }
 body[data-guest-mood="sleepy"]:not(.celebrating) #birthday-guest-art { animation-duration: 5s; }

@@ -509,6 +509,7 @@ const SHELL = [
   "./js/today_motion.mjs",
   "./js/together.mjs",
   "./js/together_tip.mjs",
+  "./js/toy_costume.mjs",
   "./js/tree_concert.mjs",
   "./js/tree_picture.mjs",
   "./js/way_back.mjs",
