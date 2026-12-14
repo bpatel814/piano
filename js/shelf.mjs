@@ -1,6 +1,6 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=557fa72';
-import { soundWithTone } from './audio.mjs?v=557fa72';
-import { noteCardClosed, paintClose } from './way_back.mjs?v=557fa72';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=cf50a0b';
+import { soundWithTone } from './audio.mjs?v=cf50a0b';
+import { noteCardClosed, paintClose } from './way_back.mjs?v=cf50a0b';
 
 let pendingSong;
 const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];

@@ -1,6 +1,6 @@
-import { selectedTone, audioReady, soundWithTone, sustainVoice, releaseJamVoice } from './audio.mjs?v=557fa72';
-import { game } from './state.mjs?v=557fa72';
-import { PARTS, STEP, playPart } from './band_score.mjs?v=557fa72';
+import { selectedTone, audioReady, soundWithTone, sustainVoice, releaseJamVoice } from './audio.mjs?v=cf50a0b';
+import { game } from './state.mjs?v=cf50a0b';
+import { PARTS, STEP, playPart } from './band_score.mjs?v=cf50a0b';
 
 const sprites = {rabbit:'stories_rabbit', bee:'stories_bee', fox:'fox-new'};
 const enabled = new Set(), buses = new Map(), buttons = new Map();
@@ -169,6 +169,14 @@ export function initJam() {
   document.addEventListener('piano:free',e=>{ if (!e.detail.on) { stopJam(); resetTake(); } });
   document.addEventListener('piano:picker',()=>{stopJam();resetTake();});
   document.addEventListener('piano:reset',()=>{stopJam();resetTake();});
+  // Nodes and scheduled times belong to one audio clock. Preserve the take
+  // and selected players across an in-place audio restart.
+  document.addEventListener('piano:audioclose',()=>{
+    cancelReplay();
+    buses.clear();
+    next=0;
+  });
+  window.addEventListener('pagehide',()=>{cancelReplay();stopJam();});
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) { cancelReplay(); stopJam(); } });
   window.addEventListener('blur',()=>{cancelReplay();stopJam();});
   document.querySelector('#mute').addEventListener('click',()=>{ if (game.muted) { cancelReplay(); for (const part of buses.keys()) hush(part); } });

@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=557fa72';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=557fa72';
-import { save } from './main.mjs?v=557fa72';
-import { box, game, status } from './state.mjs?v=557fa72';
+import { tuneBack } from './events.mjs?v=cf50a0b';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=cf50a0b';
+import { save } from './main.mjs?v=cf50a0b';
+import { box, game, status } from './state.mjs?v=cf50a0b';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.50 };
 
@@ -21,15 +21,91 @@ function setSoundFault(fault) {
   );
 }
 
+// A returning WebKit context can report "running" even when its output has
+// gone silent. Retire the entire graph, including already scheduled effects.
+// Rebuild inside the next gesture, never by replaying the child's last key.
+let needsTouch = false;
+let clock, startupTimer;
+
+function retireAudio() {
+  const ctx = game.audio;
+  if (!ctx) return;
+  clearTimeout(startupTimer);
+  clock = null;
+  document.dispatchEvent(new Event('piano:audioclose'));
+  try { game.master?.disconnect(); } catch {}
+  game.audio = game.master = undefined;
+  game.voices = [];
+  game.fadingVoices = [];
+  game.lastPadKey = null;
+  game.padUntil = 0;
+  noiseBuf = null;
+  try { ctx.close()?.catch(() => {}); } catch {}
+}
+
+function restAudio() {
+  needsTouch = true;
+  retireAudio();
+}
+
+function stalled(ctx) {
+  if (!clock || ctx !== clock.ctx) return false;
+  if (ctx.currentTime !== clock.time) {
+    clock.time = ctx.currentTime;
+    clock.at = performance.now();
+  }
+  return performance.now() - clock.at > 400;
+}
+
+function watchStartup(ctx) {
+  clock = {ctx, time:ctx.currentTime, at:performance.now()};
+  // A blocked resume can stay pending forever. Don't let a later tap
+  // release a backlog of notes, or let a retired context change the UI.
+  function checkStartup() {
+    if (ctx !== game.audio) return;
+    // The very first key after a return may be a long press. Keep its
+    // scheduled attack until lift gives Safari a chance to grant activation.
+    if (ctx.state === 'suspended' && document.querySelector('.key.band-held')) {
+      startupTimer = setTimeout(checkStartup, 250);
+      return;
+    }
+    if (ctx.state !== 'running' || stalled(ctx)) {
+      restAudio();
+      if (!game.muted && !document.hidden) setSoundFault(true);
+    }
+  }
+  startupTimer = setTimeout(checkStartup, 750);
+  ctx.addEventListener('statechange', () => {
+    if (ctx !== game.audio) return;
+    if (ctx.state === 'running') {
+      if (!clock.playing) clock.at = performance.now();
+      clock.playing = true;
+      setSoundFault(false);
+    } else if (ctx.state === 'interrupted' || ctx.state === 'closed' || clock.playing) restAudio();
+  });
+}
+
+function resumeAudio(ctx) {
+  const failed = () => {
+    if (ctx === game.audio && ctx.state !== 'running' && !game.muted && !document.hidden)
+      setSoundFault(true);
+  };
+  try { ctx.resume()?.catch(failed); } catch { failed(); }
+}
+
 // P04: a warm instrument instead of a bare oscillator. Each note is a few sine partials, each with its own attack and
 // decay, so it rings like a music box, a soft piano or bells. Gain structure: the voice itself is loud enough
 // (melody peaks about -4 dBFS); a gentle glue compressor and a -1 dB limiter are only a safety net for mashing.
 // Off-target notes in Magic play are about 8 dB softer, never harsh. At most 6 melody notes and 4 pad notes ring at once.
 // One audio engine for notes and effects; created on the first touch (audio unlock), resumed if the device suspended it.
 function audioReady() {
+  if (needsTouch || document.hidden) return false;
+  if (game.audio?.state === 'closed') retireAudio();
   if (!game.audio) {
-    try { game.audio = new AudioContext(); }
-    catch {
+    try {
+      game.audio = new AudioContext();
+      watchStartup(game.audio);
+    } catch {
       setSoundFault(true);
       status.textContent = 'Sound is unavailable in this browser.';
       return false;
@@ -52,15 +128,10 @@ function audioReady() {
     limiter.release.value = 0.1;
     game.master.connect(glue).connect(limiter).connect(game.audio.destination);
   }
-  if (game.audio.state === 'suspended' || game.audio.state === 'interrupted') {
-    game.audio
-      .resume()
-      ?.then(() => setSoundFault(false))
-      .catch(() => {
-        setSoundFault(true);
-        status.textContent = 'Tap a key to turn on sound.';
-      });
-  } else setSoundFault(false);
+  if (game.audio.state === 'running') {
+    if (clock) clock.playing = true;
+    setSoundFault(false);
+  } else resumeAudio(game.audio);
   return true;
 }
 
@@ -449,14 +520,40 @@ function selectTone(tone) {
 }
 
 function initMute() {
-  // A restored song can receive its first key on pointerdown, before Safari
-  // grants activation on touchend. Resume the already-scheduled note there.
+  window.addEventListener('blur', restAudio);
+  window.addEventListener('pagehide', restAudio);
+  window.addEventListener('pageshow', e => { if (e.persisted) restAudio(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) restAudio(); });
+  // Use capture so a key's own listener schedules its attack exactly once
+  // on the new graph. On iPad activation can be deferred until touchend.
+  function wake(event) {
+    if (!event.isTrusted || document.hidden) return;
+    const returning = needsTouch;
+    needsTouch = false;
+    if (game.muted || event.target.closest?.('#mute')) return;
+    const ctx = game.audio;
+    // A *new* primary contact supersedes a key which still hasn't started.
+    // A second finger or the click generated by this contact doesn't.
+    const newPress = (event.type === 'pointerdown' && event.isPrimary) ||
+      (event.type === 'keydown' && !event.repeat);
+    if (ctx && (ctx.state === 'closed' || ctx.state === 'interrupted' ||
+        (ctx.state !== 'running' && (clock?.playing || newPress)) || (newPress && stalled(ctx)))) retireAudio();
+    if (returning || (ctx && ctx !== game.audio)) audioReady();
+    else if (ctx && ctx.state !== 'running') resumeAudio(ctx);
+  }
+  for (const type of ['pointerdown', 'keydown', 'click'])
+    document.addEventListener(type, wake, {capture:true, passive:true});
   document.addEventListener('touchend', () => {
-    if (!game.muted && game.audio && game.audio.state !== 'running') audioReady();
+    if (!needsTouch && !document.hidden && !game.muted && game.audio && game.audio.state !== 'running')
+      resumeAudio(game.audio);
   }, {capture:true, passive:true});
   document.querySelector('#mute').onclick = () => {
     game.muted = !game.muted;
-    if (game.muted) silencePiano(game.playback.length > 0 && !game.songbookPlaying);
+    if (game.muted) {
+      silencePiano(game.playback.length > 0 && !game.songbookPlaying);
+      retireAudio();
+      setSoundFault(false);
+    } else audioReady();
     const b = document.querySelector('#mute');
     b.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="${game.muted ? 'm44 24 13 16m0-16L44 40' : 'M43 22q12 10 0 20M51 14q21 18 0 36'}"/></svg><span>${game.muted ? 'Muted' : 'Sound'}</span>`;
     b.setAttribute('aria-pressed', String(game.muted));

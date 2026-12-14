@@ -1,7 +1,7 @@
-import { SONGS, SONG_ID } from '../song.mjs?v=557fa72';
-import { lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=557fa72';
-import { teachingTip } from './together_tip.mjs?v=557fa72';
-import { localDay } from './season.mjs?v=557fa72';
+import { SONGS, SONG_ID } from '../song.mjs?v=cf50a0b';
+import { lineProgress, ownedLines, recordFor } from './learn_progress.mjs?v=cf50a0b';
+import { teachingTip } from './together_tip.mjs?v=cf50a0b';
+import { localDay } from './season.mjs?v=cf50a0b';
 
 const hill = ['birthday','jingle','twinkle','anthem'];
 const names = {birthday:'Happy Birthday',jingle:'Jingle Bells',twinkle:'Twinkle',anthem:'Jana Gana Mana'};

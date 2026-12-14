@@ -1,9 +1,9 @@
-import { sameKeyNext } from './shine.mjs?v=557fa72';
-import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=557fa72';
-import { learningOn } from './learn_progress.mjs?v=557fa72';
-import { game, todayKey } from './state.mjs?v=557fa72';
-import { beatSound } from './beat_sound.mjs?v=557fa72';
-import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=557fa72';
+import { sameKeyNext } from './shine.mjs?v=cf50a0b';
+import { chordFor, SONGS, SONG_ID } from '../song.mjs?v=cf50a0b';
+import { learningOn } from './learn_progress.mjs?v=cf50a0b';
+import { game, todayKey } from './state.mjs?v=cf50a0b';
+import { beatSound } from './beat_sound.mjs?v=cf50a0b';
+import { deleteBeatHistory, recordSpacing, rhythmTracker, timingSummary } from './beat_timing.mjs?v=cf50a0b';
 
 export function initBeat() {
   const stage=document.querySelector('#stage'), panel=document.querySelector('#settings'), select=document.querySelector('#line-progress-song');
@@ -71,6 +71,7 @@ export function initBeat() {
   document.addEventListener('piano:tuneback',e=>{if(e.detail.state==='start')reset();});
   document.addEventListener('piano:reset',()=>{deleteBeatHistory();reset();panelText();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+  document.addEventListener('piano:audioclose',()=>{bus=null;});
   window.addEventListener('blur',reset);
   document.querySelector('#mute').addEventListener('click',()=>{if(game.muted)quiet();});
   panel.addEventListener('toggle',()=>{reset();panelText();});
