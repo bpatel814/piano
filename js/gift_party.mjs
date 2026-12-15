@@ -1,9 +1,9 @@
-import { FAMILY } from '../song.mjs?v=cf50a0b';
-import { game } from './state.mjs?v=cf50a0b';
-import { audioReady } from './audio.mjs?v=cf50a0b';
-import { displayName, personImage, setPersonArt } from './people.mjs?v=cf50a0b';
-import { giftSound } from './gift_sound.mjs?v=cf50a0b';
-import { pulse } from './song_world.mjs?v=cf50a0b';
+import { FAMILY } from '../song.mjs?v=48a8dc7';
+import { game } from './state.mjs?v=48a8dc7';
+import { audioReady } from './audio.mjs?v=48a8dc7';
+import { displayName, personImage, setPersonArt } from './people.mjs?v=48a8dc7';
+import { giftSound } from './gift_sound.mjs?v=48a8dc7';
+import { pulse } from './song_world.mjs?v=48a8dc7';
 
 const recordKey = 'birthday-piano-x-jingle-gifts';
 const seasonArt = name => './art/season/'+name+'.webp';
@@ -11,7 +11,7 @@ const treasures = {
   Mommy:'./art/season/ornament-heart.webp', Daddy:'./art/season/reindeer.webp',
   Grandpa:'./art/season/stocking.webp', Hiralba:'./art/season/star.webp', Ba:'./art/season/cookie.webp',
   Veer:'./art/valley/fox-new.webp', Ishan:'./art/valley/stories_rabbit.webp',
-  'Valley friend':'./art/season/ornament-blue.webp', Rayna:'./art/valley/plush_unicorn_kitty_idle.webp',
+  Fia:'./art/season/ornament-gold.webp', 'Valley friend':'./art/season/ornament-blue.webp', Rayna:'./art/valley/plush_unicorn_kitty_idle.webp',
 };
 
 function art(parent, name, src) {
@@ -29,7 +29,7 @@ function sound(kind) {
 }
 
 export function giftParty(world, who, clapping) {
-  const familyOrder = ['Mommy','Daddy','Grandpa','Hiralba','Ba','Veer','Ishan','Valley friend','Rayna'];
+  const familyOrder = ['Mommy','Daddy','Grandpa','Hiralba','Ba','Veer','Ishan','Fia','Valley friend','Rayna'];
   let order = [], others = [];
   let opened = new Set(), wrapped = new Set(), lastOpen = false;
   // One touch gives a whole present: it lands wrapped, then pops open a moment later.

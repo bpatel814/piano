@@ -1,5 +1,5 @@
-import { SONGS, SONG_ID } from '../song.mjs?v=cf50a0b';
-import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=cf50a0b';
+import { SONGS, SONG_ID } from '../song.mjs?v=48a8dc7';
+import { dailyLine, learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=48a8dc7';
 
 const store = 'birthday-piano-x-teaching-v1';
 function load() {

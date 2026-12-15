@@ -35,9 +35,12 @@ function place(mode = shown) {
   // Balk, Dec 10: "when the replay button comes up in the middle, allow her to pick a new person also if she wants."
   // The family picture becomes a second tile beside Play again, framed the same way and a little smaller, and the two
   // are centred together. Play again's picture is a tile about two thirds as wide as its square button.
-  const size = Math.round(Math.max(96, Math.min(innerHeight * 0.38, innerWidth * 0.3, 260)));
+  const aboveFamily = mode === 'center' && innerWidth >= innerHeight;
+  const size = aboveFamily ? Math.round(Math.max(96, Math.min(innerHeight * .27, innerWidth * .18, 240))) :
+    Math.round(Math.max(96, Math.min(innerHeight * 0.38, innerWidth * 0.3, 260)));
   const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
-  const middle = mode === 'center' ? Math.max(bar + 8 + size / 2, innerHeight * 0.34) : innerHeight / 2;
+  const middle = aboveFamily ? size / 2 + Math.max(4, innerHeight * .02) :
+    mode === 'center' ? Math.max(bar + 8 + size / 2, innerHeight * 0.34) : innerHeight / 2;
   const tile = size * 0.66, small = Math.round(Math.max(64, size * 0.6)), gap = Math.round(Math.max(16, size * 0.16));
   const p = pick(), group = p && !p.hidden ? tile + gap + small : tile;
   const tileLeft = innerWidth / 2 - group / 2;

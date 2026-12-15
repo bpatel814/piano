@@ -22,6 +22,8 @@ export function seatFamily(layer, floor, obstacles, sizes) {
   // Seat from either aisle before reducing the size of everyone on stage.
   const from = x => [...order].sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
   const seatOrders = [order, from(0), from(1), from(.5), from(.25), from(.75)];
+  // On shallow stages try packing from the aisle before shrinking the guests.
+  if (isPhone) seatOrders.push(order.map(actor => ({...actor, x:1, y:1})));
   for (const height of heights) for (const seating of seatOrders) {
     const blocked = [...obstacles], plan=[];
     for (const actor of seating) {

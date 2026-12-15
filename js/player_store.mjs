@@ -8,7 +8,7 @@
 // This module must be the first import of main.mjs: every other module reads its save as it loads.
 const ACTIVE = 'piano-player-v1';
 const FAMILY_KEYS = 'birthday-piano';
-export const PLAYERS = Object.freeze(['Rayna', 'Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba', 'Veer', 'Ishan']);
+export const PLAYERS = Object.freeze(['Rayna', 'Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba', 'Veer', 'Ishan', 'Fia']);
 
 const proto = Object.getPrototypeOf(localStorage);
 const raw = { get: proto.getItem, set: proto.setItem, remove: proto.removeItem };

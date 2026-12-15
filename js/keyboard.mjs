@@ -1,8 +1,8 @@
-import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=cf50a0b';
-import { emit } from './events.mjs?v=cf50a0b';
-import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=cf50a0b';
-import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=cf50a0b';
-import { syncChildAgain } from './candles.mjs?v=cf50a0b';
+import { initJam, recordJamKey, releaseJamKey } from './band_jam.mjs?v=48a8dc7';
+import { emit } from './events.mjs?v=48a8dc7';
+import { KEYS, PHRASES, SONGS, SONG_ID, keyDirection } from '../song.mjs?v=48a8dc7';
+import { selectedTone, sustainVoice, releaseJamVoice, selectTone, silencePiano } from './audio.mjs?v=48a8dc7';
+import { syncChildAgain } from './candles.mjs?v=48a8dc7';
 import {
   activity,
   clearGlowRamp,
@@ -17,10 +17,10 @@ import {
   refreshNextCue,
   scheduleIdleCue,
   startPiece,
-} from './ladder.mjs?v=cf50a0b';
-import { acceptTap } from './play.mjs?v=cf50a0b';
-import { settleStarLights } from './stars.mjs?v=cf50a0b';
-import { box, game, status } from './state.mjs?v=cf50a0b';
+} from './ladder.mjs?v=48a8dc7';
+import { acceptTap } from './play.mjs?v=48a8dc7';
+import { settleStarLights } from './stars.mjs?v=48a8dc7';
+import { box, game, status } from './state.mjs?v=48a8dc7';
 
 const friendArt = [
   'characters_pip_idle',

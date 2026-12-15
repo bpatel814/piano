@@ -1,8 +1,9 @@
-import { sound } from './audio.mjs?v=cf50a0b';
+import { sound } from './audio.mjs?v=48a8dc7';
 
 const calls = {
   Rayna:['G4','A4','C5'], Mommy:['C5','B4','G4'], Daddy:['G4','B4','D5'], Ba:['E5','D5','C5'],
   Grandpa:['C5','G4','A4'], Veer:['A4','C5','D5'], Ishan:['D5','B4','G4'], 'Valley friend':['C5','E5','G5'],
+  Fia:['B4','D5','G5'],
   Hiralba:['E5','C5','A4'],
 };
 

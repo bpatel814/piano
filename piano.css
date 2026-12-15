@@ -1001,7 +1001,7 @@ html.boot-failed main {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(94vw, 880px);
+  width: min(94vw, 940px);
   max-height: 94vh;
   box-sizing: border-box;
   overflow-y: auto;

@@ -1,4 +1,4 @@
-import { personArt } from './people.mjs?v=cf50a0b';
+import { personArt } from './people.mjs?v=48a8dc7';
 
 // The toes and hair move in the winter paintings. Coordinates are percentages
 // of the painted figure, independent of the size of the guest's place on stage.
@@ -11,6 +11,7 @@ const fittings = {
   Hiralba:        ['hat',     [50,24,26,36,64], [49,27,27,35,65]],
   Veer:           ['ears',    [52,27,31,32,64], [48,32,35,34,66]],
   Ishan:          ['hat',     [47,34,35,20,80], [47,39,35,21,79]],
+  Fia:            ['slippers',[50,26,35,27,69], [50,30,35,28,70]],
   Rayna:          ['ears',    [51,28,26,37,63], [48,31,26,36,62]],
   'Valley friend':['slippers',[50,47,30,39,61], [50,47,30,39,61]],
 };

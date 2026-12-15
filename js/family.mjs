@@ -1,11 +1,11 @@
-import { anthemPose } from './anthem_art.mjs?v=cf50a0b';
-import { initPartyTouches } from './party_moves.mjs?v=cf50a0b';
-import { initDance } from './party_dance.mjs?v=cf50a0b';
-import { seatFamily } from './party_layout.mjs?v=cf50a0b';
-import { FAMILY } from '../song.mjs?v=cf50a0b';
-import { game } from './state.mjs?v=cf50a0b';
+import { anthemPose } from './anthem_art.mjs?v=48a8dc7';
+import { initPartyTouches } from './party_moves.mjs?v=48a8dc7';
+import { initDance } from './party_dance.mjs?v=48a8dc7';
+import { seatFamily } from './party_layout.mjs?v=48a8dc7';
+import { FAMILY } from '../song.mjs?v=48a8dc7';
+import { game } from './state.mjs?v=48a8dc7';
 
-import { personArt, setPersonArt } from './people.mjs?v=cf50a0b';
+import { personArt, setPersonArt } from './people.mjs?v=48a8dc7';
 
 function guestArt(party) {
   const who = document.querySelector('#who').value;
@@ -27,6 +27,7 @@ const FAMILY_ART = {
   Hiralba: [285, 440],
   Veer: [275, 440],
   Ishan: [252, 330],
+  Fia: [273, 666],
   'Valley friend': [422, 440],
 };
 
@@ -101,7 +102,8 @@ function familyObstacles(kbTop) {
       const r = drawnRect(e);
       if (!r.width || !r.height || r.top >= kbTop || r.width > innerWidth * 0.7) return;
       const cs = getComputedStyle(e);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return;
+      // A toy briefly replaces the portrait, but the guest still needs the same seat.
+      if (cs.visibility === 'hidden' || cs.display === 'none' || (cs.opacity === '0' && e.id !== 'birthday-guest-art')) return;
       const pad = e.matches('.song-star,[data-party-obstacle]') ? 12 : 6;
       out.push({ l:r.left-pad, r:r.right+pad, t:r.top-pad, b:r.bottom+pad });
     });
@@ -120,7 +122,8 @@ function layoutFamily() {
   const people = [...layer.children]
     .map((img) => {
       const [width, height] = FAMILY_ART[img.dataset.who];
-      return { img, width: width / 440, height: height / 440 };
+      const scale = Math.max(440, height);
+      return { img, width: width / scale, height: height / scale };
     })
     .sort((a, b) => b.width - a.width);
   const gaps = (top, bottom, blocked) => {

@@ -185,12 +185,12 @@ body[data-song-scene="birthday"]:not(.celebrating,.free-play) #cake::before {
 .garden-visitor:nth-child(2) { left:71%; width:13%; height:37%; bottom:33%; }
 .garden-visitor:nth-child(3) { left:90%; width:10%; height:34%; bottom:38%; }
 .celebrating #garden-visitors, .free-play #garden-visitors { visibility:hidden; }
-body.birthday-today #birthday-guest::before, body.birthday-today #birthday-guest::after {
+body.birthday-today:not(.celebrating) #birthday-guest::before, body.birthday-today:not(.celebrating) #birthday-guest::after {
   content:''; position:absolute; width:25%; height:44%; bottom:47%; left:-8%;
   background:url('../art/today/balloon.webp') center / contain no-repeat;
   rotate:-10deg; transform-origin:bottom;
 }
-body.birthday-today #birthday-guest::after { left:-12%; bottom:43%; rotate:-24deg; filter:hue-rotate(185deg); }
+body.birthday-today:not(.celebrating) #birthday-guest::after { left:-12%; bottom:43%; rotate:-24deg; filter:hue-rotate(185deg); }
 body[data-song-scene="birthday"] #candles .candle>img:first-child {
   filter:hue-rotate(132deg) saturate(.52);
 }

@@ -1,5 +1,5 @@
-import { displayName } from './people.mjs?v=cf50a0b';
-import { todayKey } from './state.mjs?v=cf50a0b';
+import { displayName } from './people.mjs?v=48a8dc7';
+import { todayKey } from './state.mjs?v=48a8dc7';
 
 const key = 'birthday-piano-x-today';
 const dayFormat = /^\d{4}-\d\d-\d\d$/;
@@ -58,7 +58,7 @@ function takeHatMoment(day, everyone) {
 }
 
 function birthdayDate(data, who) {
-  return data.birthdays?.[who] ?? (who === 'Rayna' ? [4, 4] : null);
+  return data.birthdays?.[who] ?? (who === 'Rayna' ? [4, 4] : who === 'Fia' ? [12, 15] : null);
 }
 
 export function birthdayToday(who, data = read(), now = new Date()) {
@@ -120,7 +120,9 @@ function decorateInvite(picker, who, birthday) {
     if (!sprite.naturalWidth || !card.clientWidth) return;
     const ratio = sprite.naturalWidth / sprite.naturalHeight;
     const w = Math.min(sprite.clientWidth, sprite.clientHeight * ratio), h = w / ratio;
-    props.style.left = (card.clientWidth / 2 + (card.offsetLeft + card.clientWidth * .5 > innerWidth * .84 ? -1 : 1) * w * .49) + 'px';
+    const side = card.getBoundingClientRect().left + card.clientWidth / 2 > innerWidth * .84 ? -1 : 1;
+    const offset = birthday ? Math.min(card.clientWidth * .39, w * .49 + h * .2) : w * .49;
+    props.style.left = (card.clientWidth / 2 + side * offset) + 'px';
     props.style.bottom = h * .53 + 'px';
     props.style.height = Math.max(32,Math.min(91,h*.48)) + 'px';
   };
@@ -162,7 +164,7 @@ function buildBirthdays(names, onChange) {
       const data = read();
       data.birthdays = {...data.birthdays};
       if (month.value) data.birthdays[who] = [Number(month.value), Number(day.value)];
-      else if (who === 'Rayna') data.birthdays[who] = [];
+      else if (who === 'Rayna' || who === 'Fia') data.birthdays[who] = [];
       else delete data.birthdays[who];
       write(data);
       onChange();

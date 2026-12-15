@@ -1,4 +1,4 @@
-import { SONG_ID, newSong } from '../song.mjs?v=cf50a0b';
+import { SONG_ID, newSong } from '../song.mjs?v=48a8dc7';
 
 // Item 6: who she has played for today, so the picker can show them in their party hat.
 const todayKey = () => {

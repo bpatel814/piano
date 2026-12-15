@@ -50,8 +50,12 @@ body[data-season="xmas"][data-song-scene="jingle"]:has(#settings[open]) .jingle-
 .gift-party .gift-family { transition:filter .6s ease; }
 .gift-party[data-finale="true"] .gift-family { filter:drop-shadow(0 0 12px #ffd98acc); }
 @keyframes giftPoint { 0%,42%,100% {opacity:0;} 56%,82% {opacity:1;} 72% {transform:translate(-10%,-10%);} }
+/* Leave the lower right corner free for the two replay controls. */
+@media (orientation:landscape) and (min-height:501px) {
+  .gift-party .gift-family { top:17%; bottom:calc(var(--again) * 1.5 + 9px); grid-template-rows:55% 45%; }
+}
 @media (orientation:landscape) and (max-height:500px) and (min-width:700px) {
-  .gift-party .gift-family { left:18%; right:1%; top:auto; bottom:28%; height:48%; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:1fr; gap:0; }
+  .gift-party .gift-family { left:18%; right:1%; top:auto; bottom:max(28%,82px); height:48%; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:1fr; gap:0; }
   .gift-party button.hearth-santa { left:0; bottom:14%; width:14%; height:50%; }
   .gift-party button.gift-sack { left:10%; bottom:0; width:9%; height:27%; }
   .gift-party img.hearth-tree { width:16%; top:11%; height:45%; }

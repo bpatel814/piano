@@ -1,7 +1,7 @@
-import { sound } from './audio.mjs?v=cf50a0b';
-import { prefersStill, react } from './family_reactions.mjs?v=cf50a0b';
+import { sound } from './audio.mjs?v=48a8dc7';
+import { prefersStill, react } from './family_reactions.mjs?v=48a8dc7';
 
-const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5','Valley friend':'G5',Rayna:'F5'};
+const notes = {Daddy:'G4',Mommy:'C5',Ba:'A4',Hiralba:'E5',Grandpa:'B4',Veer:'D5',Ishan:'E5',Fia:'D5','Valley friend':'G5',Rayna:'F5'};
 
 export function initPartyTouches() {
   let beat = 0, lastBeat = -Infinity;

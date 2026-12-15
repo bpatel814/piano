@@ -1,5 +1,4 @@
-/* A single hillside. Four smaller figures stand farther up the hill, with
-   five close enough to read expressions across the foreground. */
+/* Two rows of five share the hillside. */
 body.choosing:not(.selecting) #birthday-pictures,
 body.choosing.selecting #birthday-pictures {
   inset: 42% max(3vw,12px) 3% max(7vw,70px);
@@ -12,22 +11,20 @@ body.choosing #birthday-pictures button[data-who] {
   grid-column: span 2;
 }
 body.choosing:not(.selecting) #birthday-pictures button[data-who] { pointer-events:auto; }
-body.choosing #birthday-pictures button:is([data-who="Ba"],[data-who="Veer"],[data-who="Ishan"],[data-who="Valley friend"]) { grid-row: 1; }
-body.choosing #birthday-pictures [data-who="Ba"] { grid-column: 2 / span 2; }
-body.choosing #birthday-pictures [data-who="Veer"] { grid-column: 4 / span 2; }
-body.choosing #birthday-pictures [data-who="Ishan"] { grid-column: 6 / span 2; }
-body.choosing #birthday-pictures [data-who="Valley friend"] { grid-column: 8 / span 2; }
+@media (orientation:landscape) {
+  body.choosing #birthday-pictures button:is([data-who="Ba"],[data-group="2"]) { grid-row: 1; }
+}
 body.choosing #birthday-pictures button[data-who] > img:first-child { height: 96%; }
 body.choosing #birthday-pictures button[data-who="Ishan"] > img:first-child,
 body.choosing #birthday-pictures button[data-who="Valley friend"] > img:first-child { height: 79%; }
 @media (orientation: portrait) {
   body.choosing:not(.selecting) #birthday-pictures, body.choosing.selecting #birthday-pictures {
-    inset: 37% 3vw 8%; grid-template-columns: repeat(3,minmax(0,1fr)) !important; grid-template-rows: repeat(3,minmax(0,1fr));
+    inset: 37% 3vw 8%; grid-template-columns: repeat(3,minmax(0,1fr)) !important; grid-template-rows: repeat(4,minmax(0,1fr));
   }
   body.choosing #birthday-pictures button[data-who] { grid-row:auto; grid-column:auto; min-height:0; }
 }
 
-/* All nine portraits now share a page. Fade in without moving their touch targets. */
+/* All ten portraits now share a page. Fade in without moving their touch targets. */
 @keyframes groupIn { from {opacity:0;} to {opacity:1;} }
 
 /* Keep the key friends wide while giving the child a close view of the person. */
