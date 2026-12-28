@@ -9,7 +9,7 @@
 // (A Christmas picture is put away with the painted cross below, not a doorway: Dec 11.)
 // One doorway per view. The Valley's palm guard is for drawing; nothing here is drawn, so the Piano keeps its own
 // rule instead: Home needs a 1 s hold (P09), the room doorways a tap.
-import { sfx } from './audio.mjs?v=d79e055';
+import { sfx } from './audio.mjs?v=4b9d3f2';
 
 const hillArt = () => {
   const body = document.body.dataset;

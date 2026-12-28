@@ -8,7 +8,8 @@ export function installBreakTimer({ key, parent, pause, checked = false }) {
       if (s && [0, 10, 15].includes(s.minutes) && Number.isSafeInteger(s.start) &&
           Number.isSafeInteger(s.last) && s.last >= s.start && s.start >= 0) return s;
     } catch {}
-    return { minutes: 15, start: 0, last: 0 };
+    // A fresh choice is required after the automatic timers were retired.
+    return { minutes: 0, start: 0, last: 0 };
   };
   let state = read(), locked = false, pending = 0, priorFocus;
   const held = new Set();
@@ -47,13 +48,12 @@ export function installBreakTimer({ key, parent, pause, checked = false }) {
     if (priorFocus?.isConnected) priorFocus.focus({ preventScroll:true });
   }
   function rest() {
-    show('Time for a break', 'Let’s stretch and rest our eyes.');
-    button('Grown-ups', gate).focus();
+    gate();
   }
   function choose() {
     show('Break timer', 'Choose a new session for this game on this device. A full hour away resets the clock.');
     for (const minutes of [10, 15, 0]) {
-      button(minutes ? 'Start ' + minutes + ' min' : 'Timer off', () => {
+      button(minutes ? 'Start ' + minutes + ' min' : locked ? 'Resume without timer' : 'Timer off', () => {
         const now = minutes ? Date.now() : 0;
         state = {minutes, start: now, last: now};
         write();
@@ -65,22 +65,22 @@ export function installBreakTimer({ key, parent, pause, checked = false }) {
   }
   function gate() {
     const a = 10 + Math.floor(Math.random()*9), b = 3 + Math.floor(Math.random()*7);
-    show('Grown-ups', 'What is ' + a + ' + ' + b + '?');
-    const box = document.createElement('input');
-    box.type = 'text';
-    box.inputMode = 'numeric';
-    box.autocomplete = 'off';
-    box.maxLength = 2;
-    box.setAttribute('aria-label','Answer');
-    panel.querySelector('p').after(box);
-    const check = () => {
-      if (Number(box.value) === a+b) choose();
-      else { box.value = ''; box.placeholder = 'Try again'; box.focus(); }
-    };
-    box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
-    button('Continue', check);
-    button('Back', () => locked ? rest() : close());
-    box.focus();
+    show(locked ? 'Time for a break' : 'Break timer',
+      'Grown-ups, tap the answer to ' + (locked ? 'unlock play' : 'change the timer') + '.');
+    const question = document.createElement('p');
+    question.textContent = a + ' + ' + b + ' = ?';
+    question.setAttribute('aria-live', 'polite');
+    panel.querySelector('p').after(question);
+    const correct = a + b;
+    const first = correct - Math.floor(Math.random()*3);
+    for (let answer = first; answer < first + 3; answer++) {
+      button(String(answer), () => {
+        if (answer === correct) choose();
+        else question.textContent = 'Try again. ' + a + ' + ' + b + ' = ?';
+      });
+    }
+    if (!locked) button('Back', close);
+    panel.querySelector('button').focus();
   }
   row.onclick = () => checked ? choose() : gate();
   panel.addEventListener('cancel', e => { e.preventDefault(); if (locked) rest(); else close(); });

@@ -1,17 +1,17 @@
 // Must stay first: it decides whose save every other module opens.
-import { ownSaveKeys } from './player_store.mjs?v=d79e055';
-import { initPlayers } from './player_view.mjs?v=d79e055';
-import { shopInPiano } from './shop_orders.mjs?v=d79e055';
-import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=d79e055';
-import { displayName } from './people.mjs?v=d79e055';
-import { abandonTake } from './learn_progress.mjs?v=d79e055';
-import { initLineView } from './learn_view.mjs?v=d79e055';
-import { initTogether } from './together.mjs?v=d79e055';
-import { emit, songStart } from './events.mjs?v=d79e055';
-import { initSeason } from './season.mjs?v=d79e055';
-import { initAgainTakeover } from './again_takeover.mjs?v=d79e055';
-import { appleTouch, initHomeScreen, installedApp } from './home_screen.mjs?v=d79e055';
-import { initGarden } from './garden.mjs?v=d79e055';
+import { ownSaveKeys } from './player_store.mjs?v=4b9d3f2';
+import { initPlayers } from './player_view.mjs?v=4b9d3f2';
+import { shopInPiano } from './shop_orders.mjs?v=4b9d3f2';
+import { readKeyboardSave, writeKeyboardSave } from './keyboard_save.mjs?v=4b9d3f2';
+import { displayName } from './people.mjs?v=4b9d3f2';
+import { abandonTake } from './learn_progress.mjs?v=4b9d3f2';
+import { initLineView } from './learn_view.mjs?v=4b9d3f2';
+import { initTogether } from './together.mjs?v=4b9d3f2';
+import { emit, songStart } from './events.mjs?v=4b9d3f2';
+import { initSeason } from './season.mjs?v=4b9d3f2';
+import { initAgainTakeover } from './again_takeover.mjs?v=4b9d3f2';
+import { appleTouch, initHomeScreen, installedApp } from './home_screen.mjs?v=4b9d3f2';
+import { initGarden } from './garden.mjs?v=4b9d3f2';
 import {
   FAMILY,
   JAR_FULL,
@@ -28,11 +28,11 @@ import {
   validPerformance,
   validPlayedToday,
   validSongHits,
-} from '../song.mjs?v=d79e055';
-import { initMute, sfx } from './audio.mjs?v=d79e055';
-import { initCandles, renderCandles } from './candles.mjs?v=d79e055';
-import { initFamily } from './family.mjs?v=d79e055';
-import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=d79e055';
+} from '../song.mjs?v=4b9d3f2';
+import { initMute, sfx } from './audio.mjs?v=4b9d3f2';
+import { initCandles, renderCandles } from './candles.mjs?v=4b9d3f2';
+import { initFamily } from './family.mjs?v=4b9d3f2';
+import { initFreePlay, initKeyboard, interruptPiano } from './keyboard.mjs?v=4b9d3f2';
 import {
   activity,
   handCue,
@@ -45,17 +45,17 @@ import {
   startPiece,
   syncAutoSwitch,
   updateParentNote,
-} from './ladder.mjs?v=d79e055';
-import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=d79e055';
-import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=d79e055';
-import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=d79e055';
-import { renderJar, showStickers } from './rewards.mjs?v=d79e055';
-import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=d79e055';
-import { mountSettings } from './settings-view.mjs?v=d79e055';
-import { installBreakTimer } from './break.mjs?v=d79e055';
-import { setBreakAudio } from './audio.mjs?v=d79e055';
+} from './ladder.mjs?v=4b9d3f2';
+import { initFullscreen, initPanel, initStages, openStageSettings, updateStagePictures } from './panel.mjs?v=4b9d3f2';
+import { endCelebration, renderStars, restoreFinale } from './party.mjs?v=4b9d3f2';
+import { chooseSong, initPicker, openPicker, wobbleSongChoice } from './picker.mjs?v=4b9d3f2';
+import { renderJar, showStickers } from './rewards.mjs?v=4b9d3f2';
+import { game, helpLines, songCompletionStatus, status, todayKey } from './state.mjs?v=4b9d3f2';
+import { mountSettings } from './settings-view.mjs?v=4b9d3f2';
+import { installBreakTimer } from './break.mjs?v=4b9d3f2';
+import { setBreakAudio } from './audio.mjs?v=4b9d3f2';
 // The Piano's ice cream shop is retired (see js/shop_orders.mjs). It loads only when switched back on.
-if (shopInPiano) import('./shop.mjs?v=d79e055');
+if (shopInPiano) import('./shop.mjs?v=4b9d3f2');
 
 const lines = [
   ['Hap', 'py', 'birth', 'day', 'to', 'you'],
@@ -441,6 +441,6 @@ initTogether();
 finishBoot();
 
 installBreakTimer({
-  key: 'birthday-piano-play-session-v1', parent: document.querySelector('#settings-view'),
+  key: 'birthday-piano-play-session-v2', parent: document.querySelector('#settings-view'),
   checked: true, pause: setBreakAudio
 });

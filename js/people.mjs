@@ -1,4 +1,4 @@
-import { familyPoses } from './family_pose_catalog.mjs?v=d79e055';
+import { familyPoses } from './family_pose_catalog.mjs?v=4b9d3f2';
 
 // Save IDs and card IDs keep their original spelling. Only labels use the family names Rayna says.
 const names = { Mommy:'Mama', Grandpa:'Dada', Hiralba:'Hiral Ba', 'Valley friend':'Pip' };
