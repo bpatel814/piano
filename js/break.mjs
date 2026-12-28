@@ -127,18 +127,24 @@ export function installBreakTimer({ key, parent, pause, checked = false }) {
     state = next;
     if (changed) refresh(); else tick();
   });
-  for (const name of ['pointerdown','pointerup','pointercancel','keydown','keyup','click']) {
-    window.addEventListener(name, e => {
-      if (panel.open && panel.contains(e.target)) return;
-      const id = e.pointerId ?? e.code;
-      if (name === 'pointerdown' || name === 'keydown') {
-        tick(true);
-        if (!locked && !panel.open) held.add(id);
-      } else if (name !== 'click') held.delete(id);
-      if (locked || panel.open) { e.stopImmediatePropagation(); e.preventDefault(); }
-    }, true);
+  // Child input doesn't bubble into the piano. Count it on the same opt-in clock,
+  // including the first tap after a long rest or a visit restored on reload.
+  function watch(target) {
+    for (const name of ['pointerdown','pointerup','pointercancel','keydown','keyup','click']) {
+      target.addEventListener(name, e => {
+        if (panel.open && panel.contains(e.target)) return;
+        const id = e.pointerId ?? e.code;
+        if (name === 'pointerdown' || name === 'keydown') {
+          tick(true);
+          if (!locked && !panel.open) held.add(id);
+        } else if (name !== 'click') held.delete(id);
+        if (locked || panel.open) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, true);
+    }
+    target.addEventListener('blur', () => held.clear());
   }
-  window.addEventListener('blur', () => held.clear());
+  watch(window);
+  document.addEventListener('piano:visit-ready', event => watch(event.detail));
   window.addEventListener('pageshow', () => tick());
   document.addEventListener('visibilitychange', () => { held.clear(); tick(); });
   setInterval(() => tick(), 500);

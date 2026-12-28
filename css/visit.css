@@ -1,0 +1,94 @@
+/* The ornament still goes to the decorating room. The entire evergreen visits the house. */
+@media (orientation:landscape) and (max-width:660px) {
+  body[data-house-door].choosing #song-choices {margin-left:-5vw}
+}
+body[data-house-door] #christmas-hill .hill-tree { min-width:68px; min-height:72px; cursor:pointer; }
+body[data-house-door] #christmas-hill .tree-cottage {
+  position:absolute; width:72%; height:53%; left:14%; bottom:-1%;
+  filter:drop-shadow(0 1px 2px #4024169a) drop-shadow(0 0 4px #ffed91);
+}
+body[data-house-door] #christmas-hill :is(.hill-decorate,.hill-box) {
+  --parcel:clamp(54px,10vmin,98px);
+  width:var(--parcel); height:var(--parcel); left:calc(22% - var(--parcel) - 3px);
+  top:calc(34% - var(--parcel)/2); bottom:auto; cursor:pointer;
+  filter:drop-shadow(0 3px 2px #4e220d4a);
+}
+body[data-house-door] #christmas-hill .hill-tree:active .tree-cottage { scale:.91; }
+@media (prefers-reduced-motion:no-preference) {
+  #christmas-hill .tree-cottage { transform-origin:50% 100%; animation:cottage-welcome 3s ease-out 2; }
+  @keyframes cottage-welcome { 15%,38%,100% {transform:none} 26% {transform:translateY(-5%) scale(1.10)} }
+}
+body[data-visiting] > :not(#treehouse, #play-rest),body[data-visiting] > :not(#treehouse, #play-rest) * {
+  animation-play-state:paused !important; pointer-events:none !important;
+}
+#treehouse {
+  position:fixed;inset:0; width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;overflow:hidden;background:#113f46;color:#fff4c8;
+}
+#treehouse::backdrop {background:#113f46}
+#pair-house {margin-block:6px; min-height:44px; padding-inline:14px; font:inherit; border-radius:12px;}
+#house-setup {
+  padding:0; width:min(100%,520px); max-width:100%; height:min(100%,660px); max-height:100%;
+  border:0; border-radius:16px; background:#103d39; color:#fff8dd; text-align:center;
+}
+#house-setup::backdrop {background:#102023c4}
+#house-setup button {
+  font:600 16px system-ui,sans-serif; min-height:44px; padding-inline:18px; margin:6px 0;
+  border:0; border-radius:24px; color:#103d39; background:#fff4c8; cursor:pointer;
+}
+#house-setup iframe {display:block; width:100%; height:calc(100% - 56px); border:0;}
+.house-save-warning {
+  position:fixed; z-index:1000; left:50%; bottom:max(8px,env(safe-area-inset-bottom));
+  width:max-content; max-width:92vw; text-align:center; transform:translateX(-50%);
+  pointer-events:none; background:#522817; color:white; border-radius:12px;
+  padding:6px 12px; font:600 14px/1.3 system-ui,sans-serif;
+}
+#treehouse-game {position:absolute;inset:0;width:100%;height:100%;border:none;z-index:1;}
+html[data-ipad-chrome] #back-to-piano {top:var(--ipad-home-top)}
+html[data-ipad-chrome] #treehouse-game {top:var(--ipad-status);height:calc(100% - var(--ipad-status))}
+#treehouse [hidden] {display:none!important}
+#treehouse .house-status {
+  position:absolute;inset:0;display:grid;align-content:center;justify-items:center;
+  gap:1em; font:bold clamp(18px,3.4vmin,28px) ui-rounded,system-ui,sans-serif;
+}
+#treehouse .house-status button,#back-to-piano {
+  cursor:pointer;touch-action:manipulation;
+  border:2px solid #ffdb83;background:linear-gradient(#ffffe9,#ffe39e);
+  box-shadow:inset 0 0 0 2px #b96c26,0 3px 0 1px #75411a,0 5px 9px #41230850;
+  color:#124c48;border-radius:90px;font:800 clamp(15px,2.4vmin,22px) ui-rounded,"Trebuchet MS",sans-serif;
+}
+#treehouse .house-status button {padding:.8em 1.5em}
+#back-to-piano {
+  position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));
+  z-index:3;display:flex;align-items:center;justify-content:space-evenly;
+  gap:2px;height:clamp(52px,8.7vmin,76px);width:clamp(106px,18vmin,160px);padding:3px 10px 3px 3px;
+}
+#back-to-piano img {height:100%;max-width:50%;object-fit:contain;pointer-events:none}
+#back-to-piano span {display:grid;justify-items:center;line-height:1.05;}
+#back-to-piano span::before {
+  content:"";display:block;width:2.55em;height:1em;border:2px solid #614120;border-radius:4px;margin-bottom:2px;
+  background:linear-gradient(90deg,transparent 14%,#163f3c 14% 25%,transparent 25% 35%,#163f3c 35% 45%,transparent 45% 74%,#163f3c 74% 85%,transparent 85%) top/100% 60% no-repeat,
+    repeating-linear-gradient(90deg,#fffdf3 0 calc(20% - 1px),#614120 calc(20% - 1px) 20%);
+}
+#back-to-piano:active {scale:.95;}
+#back-to-piano:focus-visible {outline:4px solid white;outline-offset:4px;}
+/* Let a narrow phone start and finish the trip upright. The keyboard still asks to rotate. */
+@media (orientation:portrait) and (max-width:560px) {
+  body[data-house-door].choosing[data-season=xmas] #turn-sideways {display:none}
+  body[data-house-door].choosing[data-season=xmas] main {visibility:visible}
+  body[data-house-door].choosing[data-season=xmas] #song-choices {
+    top:max(8px,env(safe-area-inset-top)); left:3vw; right:3vw; transform:none;
+    width:94vw; gap:1.2vw;justify-content:space-evenly;
+  }
+  body[data-house-door].choosing[data-season=xmas] #song-choices button {width:16vw;height:16vw;min-width:0;min-height:0;}
+  body[data-house-door].choosing[data-season=xmas] .topbar {top:calc(19vw + max(8px,env(safe-area-inset-top)));right:2vw;}
+  body[data-house-door].choosing[data-season=xmas] #christmas-hill .hill-tree {top:19%;height:19%;width:24vw;left:23%;}
+  body[data-house-door].choosing[data-season=xmas] #christmas-hill :is(.hill-decorate,.hill-box) {top:25%;left:4vw;}
+  body[data-house-door].choosing[data-season=xmas] #christmas-hill .hill-santa {top:25%;right:8%;}
+  body[data-house-door].choosing[data-season=xmas] #birthday-pictures {
+    inset:39% 3vw 2% 3vw;width:94vw;height:auto;padding:0;gap:0;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:repeat(4,minmax(0,1fr));align-items:end;
+  }
+  body[data-house-door].choosing[data-season=xmas] #birthday-pictures button {height:100%;width:100%;min-width:0;min-height:0;}
+}

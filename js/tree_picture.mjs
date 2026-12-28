@@ -1,6 +1,6 @@
-import {image as picture} from './keepsake_scene.mjs?v=4b9d3f2';
-import {personArt} from './people.mjs?v=4b9d3f2';
-import {learnedBells} from './xmas_tree.mjs?v=4b9d3f2';
+import {image as picture} from './keepsake_scene.mjs?v=5109452';
+import {personArt} from './people.mjs?v=5109452';
+import {learnedBells} from './xmas_tree.mjs?v=5109452';
 const seasonArt = name => './art/season/'+name+'.webp';
 function positioned(img,x,y) {
   img.style.left=(x*100)+'%'; img.style.top=(y*100)+'%';

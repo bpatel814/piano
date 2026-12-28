@@ -1,5 +1,5 @@
-import { emit, songDetail } from './events.mjs?v=4b9d3f2';
-import { observeTap } from './learn_progress.mjs?v=4b9d3f2';
+import { emit, songDetail } from './events.mjs?v=5109452';
+import { observeTap } from './learn_progress.mjs?v=5109452';
 import {
   JAR_FULL,
   SONG_ID,
@@ -10,17 +10,17 @@ import {
   practicePress,
   press,
   validPerformance,
-} from '../song.mjs?v=4b9d3f2';
-import { silencePiano, sound } from './audio.mjs?v=4b9d3f2';
-import { scene, startScene, resetScene } from './song_scenes.mjs?v=4b9d3f2';
-import { guestHop, singNote } from './family.mjs?v=4b9d3f2';
-import { showCue } from './keyboard.mjs?v=4b9d3f2';
-import { consumeEchoKey } from './together.mjs?v=4b9d3f2';
-import { activity, copyAfterTap, glowAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=4b9d3f2';
-import { save, words } from './main.mjs?v=4b9d3f2';
-import { shootingStars } from './party.mjs?v=4b9d3f2';
-import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=4b9d3f2';
-import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=4b9d3f2';
+} from '../song.mjs?v=5109452';
+import { silencePiano, sound } from './audio.mjs?v=5109452';
+import { scene, startScene, resetScene } from './song_scenes.mjs?v=5109452';
+import { guestHop, singNote } from './family.mjs?v=5109452';
+import { showCue } from './keyboard.mjs?v=5109452';
+import { consumeEchoKey } from './together.mjs?v=5109452';
+import { activity, copyAfterTap, glowAfterMiss, hints, refreshNextCue, showPaw, updateParentNote } from './ladder.mjs?v=5109452';
+import { save, words } from './main.mjs?v=5109452';
+import { shootingStars } from './party.mjs?v=5109452';
+import { burstJar, flyToJar, renderJar, showStickers } from './rewards.mjs?v=5109452';
+import { box, game, helpLines, settingsPanel, songCompletionStatus, status, todayKey } from './state.mjs?v=5109452';
 
 let wrongStreak = 0;
 

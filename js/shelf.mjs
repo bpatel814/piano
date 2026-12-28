@@ -1,6 +1,6 @@
-import { SONG_ID, SONGS, useSong } from '../song.mjs?v=4b9d3f2';
-import { soundWithTone } from './audio.mjs?v=4b9d3f2';
-import { noteCardClosed, paintClose } from './way_back.mjs?v=4b9d3f2';
+import { SONG_ID, SONGS, useSong } from '../song.mjs?v=5109452';
+import { soundWithTone } from './audio.mjs?v=5109452';
+import { noteCardClosed, paintClose } from './way_back.mjs?v=5109452';
 
 let pendingSong;
 const hillSongs = ['birthday', 'jingle', 'twinkle', 'anthem'];
@@ -124,4 +124,10 @@ function initShelf() {
   document.querySelector('#stages').addEventListener('pointerdown', stopPreview);
 }
 
-export { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice };
+export function restoreCover(song) {
+  if (Object.hasOwn(SONGS, song)) {
+    pendingSong = song;
+    markSongChoice(song);
+  }
+}
+export { chooseSong, confirmSong, initShelf, syncShelf, wobbleSongChoice, stopPreview };

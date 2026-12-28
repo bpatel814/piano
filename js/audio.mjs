@@ -1,7 +1,7 @@
-import { tuneBack } from './events.mjs?v=4b9d3f2';
-import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=4b9d3f2';
-import { save } from './main.mjs?v=4b9d3f2';
-import { box, game, status } from './state.mjs?v=4b9d3f2';
+import { tuneBack } from './events.mjs?v=5109452';
+import { SONGS, SONG_ID, chordFor } from '../song.mjs?v=5109452';
+import { save } from './main.mjs?v=5109452';
+import { box, game, status } from './state.mjs?v=5109452';
 
 const freq = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.50 };
 
@@ -99,13 +99,13 @@ function resumeAudio(ctx) {
 // Off-target notes in Magic play are about 8 dB softer, never harsh. At most 6 melody notes and 4 pad notes ring at once.
 // One audio engine for notes and effects; created on the first touch (audio unlock), resumed if the device suspended it.
 let onBreak = false;
-export function setBreakAudio(stopped) {
+function setBreakAudio(stopped) {
   onBreak = stopped;
   if (stopped) { silencePiano(); restAudio(); }
 }
 
 function audioReady() {
-  if (onBreak) return false;
+  if (onBreak || game.visitingTreehouse) return false;
   if (needsTouch || document.hidden) return false;
   if (game.audio?.state === 'closed') retireAudio();
   if (!game.audio) {
@@ -534,7 +534,7 @@ function initMute() {
   // Use capture so a key's own listener schedules its attack exactly once
   // on the new graph. On iPad activation can be deferred until touchend.
   function wake(event) {
-    if (!event.isTrusted || document.hidden) return;
+    if (!event.isTrusted || document.hidden || game.visitingTreehouse) return;
     const returning = needsTouch;
     needsTouch = false;
     if (game.muted || event.target.closest?.('#mute')) return;
@@ -554,18 +554,28 @@ function initMute() {
     if (!needsTouch && !document.hidden && !game.muted && game.audio && game.audio.state !== 'running')
       resumeAudio(game.audio);
   }, {capture:true, passive:true});
-  document.querySelector('#mute').onclick = () => {
-    game.muted = !game.muted;
+  document.querySelector('#mute').onclick = () => setQuiet(!game.muted);
+}
+
+function setQuiet(value, persist = true) {
+    game.muted = !!value;
+    if (persist && document.body.hasAttribute('data-house-door')) {
+      try { localStorage.setItem('birthday-piano-x-quiet', String(game.muted)); } catch {}
+    }
     if (game.muted) {
       silencePiano(game.playback.length > 0 && !game.songbookPlaying);
       retireAudio();
       setSoundFault(false);
-    } else audioReady();
+    } else if (!game.visitingTreehouse) audioReady();
     const b = document.querySelector('#mute');
     b.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h12l13-12v38L22 39H10Z"/><path d="${game.muted ? 'm44 24 13 16m0-16L44 40' : 'M43 22q12 10 0 20M51 14q21 18 0 36'}"/></svg><span>${game.muted ? 'Muted' : 'Sound'}</span>`;
     b.setAttribute('aria-pressed', String(game.muted));
     b.setAttribute('aria-label', game.muted ? 'Turn sound on' : 'Mute sound');
-  };
 }
 
-export { soundWithTone, selectedTone, audioReady, sustainVoice, releaseJamVoice, applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime };
+function sleepPiano() {
+  silencePiano();
+  restAudio();
+}
+
+export { soundWithTone, selectedTone, audioReady, sustainVoice, releaseJamVoice, applyVolume, initMute, selectTone, sfx, silencePiano, sound, starChime, setBreakAudio, setQuiet, sleepPiano };

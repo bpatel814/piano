@@ -1,12 +1,12 @@
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=4b9d3f2';
-import { KEYS, SONGS } from '../song.mjs?v=4b9d3f2';
-import { musicBox } from './keepsake_voice.mjs?v=4b9d3f2';
-import { keepConcert } from './keepsake_store.mjs?v=4b9d3f2';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=4b9d3f2';
-import { displayName, personArt, personImage } from './people.mjs?v=4b9d3f2';
-import { closeStageSettings } from './panel.mjs?v=4b9d3f2';
-import { game } from './state.mjs?v=4b9d3f2';
-import { roomDoor } from './way_back.mjs?v=4b9d3f2';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=5109452';
+import { KEYS, SONGS } from '../song.mjs?v=5109452';
+import { musicBox } from './keepsake_voice.mjs?v=5109452';
+import { keepConcert } from './keepsake_store.mjs?v=5109452';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=5109452';
+import { displayName, personArt, personImage } from './people.mjs?v=5109452';
+import { closeStageSettings } from './panel.mjs?v=5109452';
+import { game } from './state.mjs?v=5109452';
+import { roomDoor } from './way_back.mjs?v=5109452';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Fia', 'Valley friend'];
@@ -102,7 +102,9 @@ export function initTreeConcert() {
     session?.clean();
     session = null;
     dialog.replaceChildren();
-    (origin?.isConnected ? origin : document.querySelector('#stages'))?.focus({preventScroll:true});
+    // The close event may run a frame after the player already moved to a new control.
+    if (document.activeElement === document.body || dialog.contains(document.activeElement))
+      (origin?.isConnected ? origin : document.querySelector('#stages'))?.focus({preventScroll:true});
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) session?.pause(); });
   window.addEventListener('blur', () => session?.pause());

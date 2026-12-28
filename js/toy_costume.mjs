@@ -1,4 +1,4 @@
-import { personArt } from './people.mjs?v=4b9d3f2';
+import { personArt } from './people.mjs?v=5109452';
 
 // The toes and hair move in the winter paintings. Coordinates are percentages
 // of the painted figure, independent of the size of the guest's place on stage.

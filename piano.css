@@ -2488,6 +2488,10 @@ body.choosing:not(.selecting) #stage { visibility: hidden; }
 
 /* A short, local play session. */
 #break-time { width:100%; grid-column:1/-1; min-height:44px; margin:6px 0 10px; border-radius:16px; color:inherit; font:inherit; font-weight:600; background:rgba(160,145,135,.13); }
+@media (min-width:850px) and (min-height:500px) {
+  #settings-view #break-time { grid-column:1; margin:0; }
+  #settings-view #players:not([open]) { grid-column:2; align-self:center; }
+}
 #play-rest { box-sizing:border-box; position:fixed; inset:0; margin:auto; padding:clamp(14px,3vmin,26px); width:min(92vw,435px); max-height:90vh; height:fit-content; overflow:auto; background:#fff8e9; color:#392b46; border:2px solid #f0dbb6; border-radius:26px; text-align:center; font:17px/1.35 system-ui,sans-serif; touch-action:pan-y; }
 #play-rest::backdrop { background:rgba(29,24,48,.88); }
 #play-rest .rest-moon { color:#956128; font-size:44px; line-height:1; }

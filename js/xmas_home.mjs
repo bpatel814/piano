@@ -1,11 +1,12 @@
-import {branches,ornamentArt} from './tree_picture.mjs?v=4b9d3f2';
-import {rememberTreePicture} from './garden_store.mjs?v=4b9d3f2';
-import {initTreeConcert} from './tree_concert.mjs?v=4b9d3f2';
-import {currentSeason} from './season.mjs?v=4b9d3f2';
-import {displayName,personImage} from './people.mjs?v=4b9d3f2';
-import {sound} from './audio.mjs?v=4b9d3f2';
-import {roomDoor} from './way_back.mjs?v=4b9d3f2';
-import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=4b9d3f2';
+import {branches,ornamentArt} from './tree_picture.mjs?v=5109452';
+import {rememberTreePicture} from './garden_store.mjs?v=5109452';
+import {initTreeConcert} from './tree_concert.mjs?v=5109452';
+import {currentSeason} from './season.mjs?v=5109452';
+import {displayName,personImage} from './people.mjs?v=5109452';
+import {sound} from './audio.mjs?v=5109452';
+import {roomDoor} from './way_back.mjs?v=5109452';
+import {visitTreehouse, paired} from './visit.mjs?v=5109452';
+import {firstFamily,readTree,changeTree,addSongGift,rememberBell,learnedBells,hangHere} from './xmas_tree.mjs?v=5109452';
 
 const seasonArt = name => './art/season/'+name+'.webp';
 const sceneArt = name => './art/xmas/'+name+'.webp';
@@ -157,15 +158,25 @@ export function initChristmasHill() {
   function render() {
     const {season,day,phase}=currentSeason();
     hill.replaceChildren();
+    document.body.toggleAttribute('data-house-door', !!season && paired());
     if(!season){delete hill.dataset.invitation;if(room.open)room.close();return;}
     const data=readTree();
     rememberTreePicture(data,learnedBells(data));
     hill.dataset.invitation = data.ornaments.some(o=>!o.at) ? 'box' :
       phase==='eve' && !(data.cookie && data.milk && data.star) ? 'eve' : '';
-    const tree=button('Visit your Christmas tree',()=>openRoom(),null,'hill-tree');
-    tree.append(branches(data));hill.append(tree);
+    const available = paired();
+    const tree = available ? button('Visit Rayna’s Treehouse',visitTreehouse,null,'hill-tree') :
+      button('Visit your Christmas tree',()=>openRoom(),null,'hill-tree');
+    tree.append(branches(data));
+    if (available) {
+      const cottage=picture('./art/hill/greenhouse.webp');
+      cottage.className='tree-cottage';
+      tree.append(cottage);
+    }
+    hill.append(tree);
     if(data.ornaments.some(o=>!o.at))hill.append(button('Open your ornament box',()=>openRoom(true),seasonArt('gift-closed'),'hill-box'));
     else if(hill.dataset.invitation==='eve'||phase==='day') hill.append(button(phase==='eve'?'Set out cookies for Santa':'Visit your Christmas stocking',()=>openRoom(),seasonArt(phase==='eve'?'cookie':'stocking'),'hill-box'));
+    else if(available) hill.append(button('Decorate your Christmas tree',()=>openRoom(),seasonArt('ornament-red'),'hill-decorate'));
     if(data.santaDay!==day){
       const santa=button('Say hello to Santa',()=>{
         changeTree(d=>{d.santaDay=day;});santa.replaceChildren(picture(seasonArt('santa-laugh')));reply('G4');
@@ -176,6 +187,13 @@ export function initChristmasHill() {
     }
     if(room.open)renderRoom(data,phase);
   }
+  const syncDoor = () => {
+    if (document.body.hasAttribute('data-house-door') !== (paired() && !!currentSeason().season)) render();
+  };
+  window.addEventListener('storage', syncDoor);
+  window.addEventListener('pageshow', syncDoor);
+  document.addEventListener('visibilitychange', syncDoor);
+  document.addEventListener('piano:pairing', syncDoor);
   room.addEventListener('close',()=>{room.replaceChildren();render();});
   document.addEventListener('piano:season',render);
   document.addEventListener('piano:picker',e=>{

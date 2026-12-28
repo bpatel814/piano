@@ -1,7 +1,7 @@
-import { lineProgress, learningOn } from './learn_progress.mjs?v=4b9d3f2';
-import { PHRASES, SONGS } from '../song.mjs?v=4b9d3f2';
-import { game } from './state.mjs?v=4b9d3f2';
-import { prefersStill, react } from './family_reactions.mjs?v=4b9d3f2';
+import { lineProgress, learningOn } from './learn_progress.mjs?v=5109452';
+import { PHRASES, SONGS } from '../song.mjs?v=5109452';
+import { game } from './state.mjs?v=5109452';
+import { prefersStill, react } from './family_reactions.mjs?v=5109452';
 
 const art = {
   birthday:'./art/valley/flame-glow.webp', jingle:'./art/songs/bell.webp',
