@@ -1,12 +1,12 @@
-import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=48a8dc7';
-import { KEYS, SONGS } from '../song.mjs?v=48a8dc7';
-import { musicBox } from './keepsake_voice.mjs?v=48a8dc7';
-import { keepConcert } from './keepsake_store.mjs?v=48a8dc7';
-import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=48a8dc7';
-import { displayName, personArt, personImage } from './people.mjs?v=48a8dc7';
-import { closeStageSettings } from './panel.mjs?v=48a8dc7';
-import { game } from './state.mjs?v=48a8dc7';
-import { roomDoor } from './way_back.mjs?v=48a8dc7';
+import { anthemPose, makeAnthemMast } from './anthem_art.mjs?v=d79e055';
+import { KEYS, SONGS } from '../song.mjs?v=d79e055';
+import { musicBox } from './keepsake_voice.mjs?v=d79e055';
+import { keepConcert } from './keepsake_store.mjs?v=d79e055';
+import { learningOn, ownedLines, recordFor } from './learn_progress.mjs?v=d79e055';
+import { displayName, personArt, personImage } from './people.mjs?v=d79e055';
+import { closeStageSettings } from './panel.mjs?v=d79e055';
+import { game } from './state.mjs?v=d79e055';
+import { roomDoor } from './way_back.mjs?v=d79e055';
 
 const cast = ['Mommy', 'Daddy', 'Grandpa', 'Hiralba', 'Ba'];
 const relatives = ['Veer', 'Ishan', 'Fia', 'Valley friend'];

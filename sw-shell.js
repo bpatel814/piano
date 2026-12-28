@@ -475,6 +475,7 @@ const SHELL = [
   "./js/beat_sound.mjs",
   "./js/beat_timing.mjs",
   "./js/bedtime.mjs",
+  "./js/break.mjs",
   "./js/candles.mjs",
   "./js/coach.mjs",
   "./js/events.mjs",

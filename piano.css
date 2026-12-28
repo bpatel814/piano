@@ -2485,3 +2485,16 @@ body.choosing:not(.selecting) #stage { visibility: hidden; }
 @media (orientation: landscape) and (min-height: 700px) {
   body.twinkle:not(.cake-stage) { --cake-w: calc(36vh * 0.78 * 1.5); }
 }
+
+/* A short, local play session. */
+#break-time { width:100%; grid-column:1/-1; min-height:44px; margin:6px 0 10px; border-radius:16px; color:inherit; font:inherit; font-weight:600; background:rgba(160,145,135,.13); }
+#play-rest { box-sizing:border-box; position:fixed; inset:0; margin:auto; padding:clamp(14px,3vmin,26px); width:min(92vw,435px); max-height:90vh; height:fit-content; overflow:auto; background:#fff8e9; color:#392b46; border:2px solid #f0dbb6; border-radius:26px; text-align:center; font:17px/1.35 system-ui,sans-serif; touch-action:pan-y; }
+#play-rest::backdrop { background:rgba(29,24,48,.88); }
+#play-rest .rest-moon { color:#956128; font-size:44px; line-height:1; }
+#play-rest h2 { color:inherit; font:700 26px/1.2 system-ui,sans-serif; margin:6px 0; }
+#play-rest p { color:inherit; font:inherit; margin:10px 0 18px; }
+#play-rest .rest-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+#play-rest button { position:static; min-width:110px; min-height:46px; margin:0; padding:10px 16px; border:0; border-radius:22px; background:#4d3963; box-shadow:none; color:white; font:600 16px/1.3 system-ui,sans-serif; touch-action:manipulation; }
+#play-rest button + button:last-child { color:#463154; background:#eee2cf; }
+#play-rest input { display:block; box-sizing:border-box; width:150px; margin:0 auto 16px; padding:9px; border-radius:12px; background:white; color:#392b46; border:2px solid #926b4c; font:20px system-ui; text-align:center; user-select:text; -webkit-user-select:text; touch-action:manipulation; }
+@media(max-height:430px) { #play-rest .rest-moon { display:none; } #play-rest p {margin:5px 0 10px;} }

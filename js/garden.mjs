@@ -1,11 +1,11 @@
-import { SONGS } from '../song.mjs?v=48a8dc7';
-import { sound } from './audio.mjs?v=48a8dc7';
-import { displayName, personImage } from './people.mjs?v=48a8dc7';
-import { currentSeason } from './season.mjs?v=48a8dc7';
-import { image, pictureButton } from './keepsake_scene.mjs?v=48a8dc7';
-import { branches } from './tree_picture.mjs?v=48a8dc7';
-import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=48a8dc7';
-import { paintArrow, paintClose, roomDoor } from './way_back.mjs?v=48a8dc7';
+import { SONGS } from '../song.mjs?v=d79e055';
+import { sound } from './audio.mjs?v=d79e055';
+import { displayName, personImage } from './people.mjs?v=d79e055';
+import { currentSeason } from './season.mjs?v=d79e055';
+import { image, pictureButton } from './keepsake_scene.mjs?v=d79e055';
+import { branches } from './tree_picture.mjs?v=d79e055';
+import { addFlower, bedSize, flowers, growGold, pastTrees, plant, spotPosition } from './garden_store.mjs?v=d79e055';
+import { paintArrow, paintClose, roomDoor } from './way_back.mjs?v=d79e055';
 
 const home = './art/valley/ui_home.webp';
 const gold = './art/garden/buttercup.webp';

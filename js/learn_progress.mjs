@@ -1,6 +1,6 @@
-import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=48a8dc7';
-import { emit, songDetail } from './events.mjs?v=48a8dc7';
-import { todayKey } from './state.mjs?v=48a8dc7';
+import { SONGS, SONG_ID, validPerformance } from '../song.mjs?v=d79e055';
+import { emit, songDetail } from './events.mjs?v=d79e055';
+import { todayKey } from './state.mjs?v=d79e055';
 
 const key = 'birthday-piano-x-lines-v1';
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
